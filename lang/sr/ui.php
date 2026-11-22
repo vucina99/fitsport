@@ -126,9 +126,16 @@ return [
 
     'home' => [
         'hero_kicker' => 'Pančevo · tri kluba',
-        'pick_hours' => 'Sva tri kluba',
+        'about_kicker' => 'O nama',
+        'about_title_1' => 'Pančevo trenira',
+        'about_title_2' => 'sa nama već 17 godina',
+        'about_lead' => 'Tri kluba, jedan tim i ista ideja od prvog dana: trening treba da se uklopi u tvoj život, a ne obrnuto.',
+        'about_more' => 'Više o nama',
+        'about_stat_years' => 'godina postojanja',
+        'about_stat_clubs' => 'lokacije za trening',
+        'about_stat_membership' => 'članarina za sve objekte',
+        'about_stat_hours' => 'radno vreme svih objekata',
         'choose_location' => 'Izaberi svoj klub',
-        'programs_line' => 'Teretana · HIIT · Tae Bo · Zumba · Personalni treninzi',
         'facts_equipment' => 'Technogym',
         'facts_equipment_sub' => 'oprema u celom klubu',
         'cta_pricing' => 'Pogledaj cene',

@@ -55,13 +55,6 @@
     gap: var(--s-3);
 }
 
-.fs-hero__programs {
-    margin: var(--s-8) 0 0;
-    font-size: var(--fs-sm);
-    font-variation-settings: 'wdth' var(--wdth-ui);
-    color: var(--on-night-3);
-}
-
 .fs-hero__mark {
     position: absolute;
     top: 50%;
@@ -123,28 +116,6 @@
         margin-top: -96px;
         padding-bottom: var(--s-12);
     }
-}
-
-.fs-pick__title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 var(--s-4);
-    font-family: var(--font-sans);
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    font-variation-settings: 'wdth' var(--wdth-ui);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--on-night-2);
-}
-
-.fs-pick__title::before {
-    content: '';
-    width: 3px;
-    height: 18px;
-    border-radius: 2px;
-    background: var(--accent);
 }
 
 .fs-pick__grid {
@@ -1436,4 +1407,114 @@ a.fs-way:hover .fs-way__arrow {
 
 .fs-way--social .fs-socials {
     margin-top: var(--s-2);
+}
+
+/* ---------- Home: about us, copy with a 2x2 grid of key numbers ---------- */
+.fs-about__grid {
+    display: grid;
+    gap: var(--s-12);
+    align-items: center;
+}
+
+@media (min-width: 992px) {
+    .fs-about__grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: var(--s-16);
+    }
+}
+
+.fs-about {
+    padding-top: var(--s-8);
+}
+
+.fs-about__title {
+    margin: 0 0 var(--s-6);
+    font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.375rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.fs-about__title em {
+    display: block;
+    font-style: normal;
+    color: var(--accent-ink);
+}
+
+.fs-about__lead {
+    max-width: 38rem;
+    margin: 0 0 var(--s-5);
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.fs-about__body {
+    max-width: 40rem;
+    margin-bottom: var(--s-4);
+    color: var(--ink-2);
+}
+
+.fs-about__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-about__stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    min-height: 180px;
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--paper-2);
+}
+
+.fs-about__stat strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+    white-space: nowrap;
+    font-weight: 400;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-dark);
+}
+
+.fs-about__stat strong small {
+    font-size: 0.55em;
+}
+
+.fs-about__stat span {
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--ink-2);
+}
+
+/* The lead number in the logo's orange */
+.fs-about__stat--lead {
+    border-color: transparent;
+    background: linear-gradient(135deg, #f7941d, #f15a29);
+}
+
+.fs-about__stat--lead strong {
+    font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+    color: var(--night-0);
+}
+
+.fs-about__stat--lead span {
+    font-weight: 600;
+    color: var(--night-1);
+}
+
+@media (max-width: 575.98px) {
+    .fs-about__stat {
+        min-height: 140px;
+        padding: var(--s-5);
+    }
 }

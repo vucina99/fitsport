@@ -126,9 +126,16 @@ return [
 
     'home' => [
         'hero_kicker' => 'Pančevo · three clubs',
-        'pick_hours' => 'All three clubs',
+        'about_kicker' => 'About us',
+        'about_title_1' => 'Pančevo has trained',
+        'about_title_2' => 'with us for 17 years',
+        'about_lead' => 'Three clubs, one team and the same idea since day one: training should fit into your life, not the other way round.',
+        'about_more' => 'More about us',
+        'about_stat_years' => 'years in business',
+        'about_stat_clubs' => 'training locations',
+        'about_stat_membership' => 'membership for every club',
+        'about_stat_hours' => 'opening hours at every club',
         'choose_location' => 'Choose your club',
-        'programs_line' => 'Gym floor · HIIT · Tae Bo · Zumba · Personal training',
         'facts_equipment' => 'Technogym',
         'facts_equipment_sub' => 'equipment across the club',
         'cta_pricing' => 'See prices',

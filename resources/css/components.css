@@ -1708,30 +1708,3 @@ select.fs-field__control + .fs-field__label {
     text-transform: none;
     color: var(--ink-2);
 }
-
-.fs-pick__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2) var(--s-6);
-    margin-bottom: var(--s-4);
-}
-
-.fs-pick__head .fs-pick__title {
-    margin: 0;
-}
-
-.fs-pick__hours {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--on-night-2);
-}
-
-.fs-pick__hours .fs-fa {
-    font-size: 15px;
-    color: var(--accent);
-}

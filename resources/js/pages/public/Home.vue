@@ -27,22 +27,13 @@
                         </Link>
                         <Link :href="$url('pricing')" class="fs-btn fs-btn--ghost">{{ $t('home.cta_pricing') }}</Link>
                     </div>
-                    <p class="fs-hero__programs">{{ $t('home.programs_line') }}</p>
                 </div>
             </div>
         </section>
 
         <section v-if="clubs.length" class="fs-pick" aria-labelledby="pick-title">
             <div class="container-xxl">
-                <div class="fs-pick__head">
-                    <h2 id="pick-title" class="fs-pick__title">{{ $t('home.choose_location') }}</h2>
-                    <p v-if="site.sharedHours" class="fs-pick__hours">
-                        <FaIcon :icon="clockIcon" />
-                        <span
-                            >{{ $t('home.pick_hours') }} · <span class="tabular">{{ site.sharedHours }}</span></span
-                        >
-                    </p>
-                </div>
+                <h2 id="pick-title" class="visually-hidden">{{ $t('home.choose_location') }}</h2>
                 <ul class="fs-pick__grid">
                     <li v-for="club in clubs" :key="club.slug" class="fs-pickcard">
                         <p class="fs-pickcard__brand">
@@ -91,6 +82,44 @@
                         </div>
                     </li>
                 </ul>
+            </div>
+        </section>
+
+        <section class="fs-section fs-about" aria-labelledby="about-title">
+            <div class="container-xxl">
+                <div class="fs-about__grid">
+                    <div class="fs-about__copy">
+                        <p class="fs-kicker">{{ $t('home.about_kicker') }}</p>
+                        <h2 id="about-title" class="fs-about__title">
+                            {{ $t('home.about_title_1') }}
+                            <em>{{ $t('home.about_title_2') }}</em>
+                        </h2>
+                        <p class="fs-about__lead">{{ $t('home.about_lead') }}</p>
+                        <div v-if="page.body" class="fs-prose fs-about__body" v-html="page.body"></div>
+                        <Link :href="$url('about')" class="fs-link-arrow mt-2">
+                            {{ $t('home.about_more') }}
+                            <ArrowIcon class-name="" />
+                        </Link>
+                    </div>
+                    <ul class="fs-about__stats">
+                        <li class="fs-about__stat fs-about__stat--lead">
+                            <strong>17</strong>
+                            <span>{{ $t('home.about_stat_years') }}</span>
+                        </li>
+                        <li class="fs-about__stat">
+                            <strong>{{ clubs.length || 3 }}</strong>
+                            <span>{{ $t('home.about_stat_clubs') }}</span>
+                        </li>
+                        <li class="fs-about__stat">
+                            <strong>1</strong>
+                            <span>{{ $t('home.about_stat_membership') }}</span>
+                        </li>
+                        <li class="fs-about__stat">
+                            <strong>06-23</strong>
+                            <span>{{ $t('home.about_stat_hours') }}</span>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </section>
 
@@ -190,10 +219,8 @@
 
 <script lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { faClock } from '@fortawesome/free-regular-svg-icons';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
-import FaIcon from '@/components/ui/FaIcon.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
 import ProgramGrid from '@/components/public/ProgramGrid.vue';
@@ -203,7 +230,7 @@ import type { SiteInfo, SiteLocation } from '@/types/models';
 
 export default defineComponent({
     name: 'HomePage',
-    components: { Link, ArrowIcon, CtaBand, FaIcon, NewsCard, ProgramGrid },
+    components: { Link, ArrowIcon, CtaBand, NewsCard, ProgramGrid },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },
@@ -213,9 +240,6 @@ export default defineComponent({
         pricesLocation: { type: String as PropType<string | null>, default: null },
         upcoming: { type: Array as PropType<SessionItem[]>, default: () => [] },
         news: { type: Array as PropType<NewsItem[]>, default: () => [] },
-    },
-    data() {
-        return { clockIcon: faClock };
     },
     computed: {
         site(): SiteInfo {

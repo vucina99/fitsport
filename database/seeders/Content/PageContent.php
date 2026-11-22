@@ -24,9 +24,12 @@ return [
             'sr' => 'Fit Sport ima tri kluba u Pančevu: Big Fashion, Nova Misa i Centar, nekadašnji Octagon. Izaberi klub koji ti je najbliži i javi se za probni trening.',
             'en' => 'Fit Sport has three clubs in Pančevo: Big Fashion, Nova Misa and Centar, formerly Octagon. Pick the club closest to you and get in touch to book a trial session.',
         ],
+        // Shown in the "O nama" section of the home page; editable in the CMS.
         'body' => [
-            'sr' => '<p>Kod nas treniraju i oni koji tek počinju i oni koji vežbaju godinama. Možeš da dođeš na slobodan trening u sali, da se priključiš grupnom programu ili da radiš sa trenerom jedan na jedan.</p><p>Ako nisi siguran odakle da kreneš, javi se i dogovorićemo probni trening.</p>',
-            'en' => '<p>Our members range from complete beginners to people who have trained for years. Come in for open gym training, join a group class or work one-to-one with a coach.</p><p>If you are not sure where to start, get in touch and we will arrange a trial session.</p>',
+            'sr' => '<p>Kod nas treniraju i oni koji tek počinju i oni koji se takmiče. U teretani radiš svojim tempom, na grupnim treninzima kao što su HIIT, Tae Bo, Zumba, kick box i boks dobijaš energiju grupe, a sa personalnim trenerom plan napravljen baš za tebe.</p>'
+                .'<p>Svaki klub ima svoj karakter. Big Fashion je teretana u tržnom centru sa besplatnim parkingom, Nova Misa je klub u naselju, a Centar, nekadašnji Octagon, ima 2000 m², salu za borilačke sportove i Synergy 360 kavez. Jedno je isto svuda: otvoreni smo svakog dana od 6 ujutru do 11 uveče.</p>',
+            'en' => '<p>Our members range from complete beginners to competitors. On the gym floor you train at your own pace, group classes such as HIIT, Tae Bo, Zumba, kickboxing and boxing give you the energy of the group, and a personal trainer builds a plan made just for you.</p>'
+                .'<p>Every club has its own character. Big Fashion is a gym inside a shopping centre with free parking, Nova Misa is a neighbourhood club, and Centar, the former Octagon, has 2000 m², a combat sports hall and a Synergy 360 rig. One thing is the same everywhere: we are open every day from 6am to 11pm.</p>',
         ],
         'seo_title' => ['sr' => 'Teretana Pančevo | Fit Sport, tri kluba', 'en' => 'Gym in Pančevo | Fit Sport, three clubs'],
         'seo_description' => [
