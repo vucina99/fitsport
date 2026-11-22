@@ -47,8 +47,10 @@ test.describe('club not yet verified', () => {
         const response = await page.goto('/lokacije/centar-pancevo');
         expect(response?.status()).toBe(200);
         await expect(page.locator('h1')).toContainText('Centar');
-        // A real club: no demo banner, but also no guessed address, phone or schema.
-        await expect(page.locator('.fs-demo-banner')).toHaveCount(0);
+        // With the design showcase seeded (DemoShowcaseSeeder) the club is a labelled demo;
+        // otherwise it is a real unverified club with no demo banner. Either way: noindex, no schema.
+        const showcase = (await page.locator('.fs-badge-demo, .fs-demo-badge').count()) > 0;
+        await expect(page.locator('.fs-demo-banner')).toHaveCount(showcase ? 1 : 0);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
         await expect(page.locator('script[type="application/ld+json"]', { hasText: 'ExerciseGym' })).toHaveCount(0);
     });

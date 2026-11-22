@@ -42,11 +42,12 @@ class LocationController extends PublicController
         $gallery = Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)
             ->where('location_id', $model->id)->orderBy('sort_order')->limit(8)->get();
 
-        $others = Location::query()->visibleToPublic()->ordered()->whereKeyNot($model->id)->with('openingHours')->get();
+        $others = Location::query()->visibleToPublic()->ordered()->whereKeyNot($model->id)->with(['openingHours', 'heroMedia'])->get();
 
-        // Any demo item on the page (sample sessions, prices, photos or demo sister locations)
+        // Any demo item on the page (hero photo, sample sessions, prices, photos or demo sister locations)
         // keeps the page out of the index, even for the verified location.
-        $showsDemo = $sessions->contains('is_demo', true)
+        $showsDemo = (bool) $model->heroMedia?->is_demo
+            || $sessions->contains('is_demo', true)
             || $plans->contains('is_demo', true)
             || $gallery->contains('is_demo', true)
             || $others->contains('is_demo', true);
