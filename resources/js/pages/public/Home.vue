@@ -94,7 +94,7 @@
             </div>
         </section>
 
-        <section v-if="programs.length" class="fs-section">
+        <section v-if="programs.length" class="fs-section fs-section--paper">
             <div class="container-xxl">
                 <header class="fs-section__head fs-section__head--split">
                     <div>
@@ -106,7 +106,7 @@
                         <ArrowIcon class-name="" />
                     </Link>
                 </header>
-                <ProgramRows :programs="programs" />
+                <ProgramGrid :programs="programs" />
             </div>
         </section>
 
@@ -196,14 +196,14 @@ import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import FaIcon from '@/components/ui/FaIcon.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
-import ProgramRows from '@/components/public/ProgramRows.vue';
+import ProgramGrid from '@/components/public/ProgramGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { LocationCard, NewsItem, PagePayload, PricePlanItem, Program, SessionItem } from '@/types/content';
 import type { SiteInfo, SiteLocation } from '@/types/models';
 
 export default defineComponent({
     name: 'HomePage',
-    components: { Link, ArrowIcon, CtaBand, FaIcon, NewsCard, ProgramRows },
+    components: { Link, ArrowIcon, CtaBand, FaIcon, NewsCard, ProgramGrid },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },

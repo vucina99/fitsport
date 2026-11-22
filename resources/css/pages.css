@@ -1134,3 +1134,220 @@ a.fs-way:hover .fs-way__arrow {
         top: calc(var(--header-h) + 56px + 24px);
     }
 }
+
+/* ---------- Home programmes: card grid, the first card leads in brand dark ---------- */
+.fs-progs {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 768px) {
+    .fs-progs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1200px) {
+    .fs-progs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--s-5);
+    }
+}
+
+.fs-prog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--paper);
+    color: var(--ink);
+    transition:
+        transform var(--dur-2) var(--ease),
+        box-shadow var(--dur-2) var(--ease),
+        border-color var(--dur-2) var(--ease);
+}
+
+.fs-prog:hover,
+.fs-prog:focus-within {
+    transform: translateY(-4px);
+    border-color: rgba(244, 121, 32, 0.55);
+    box-shadow: 0 20px 48px rgba(7, 20, 26, 0.12);
+}
+
+.fs-prog__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-8);
+}
+
+.fs-prog__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(244, 121, 32, 0.12);
+    color: var(--accent-ink);
+    font-size: 22px;
+    transition:
+        background-color var(--dur-2) var(--ease),
+        color var(--dur-2) var(--ease);
+}
+
+.fs-prog:hover .fs-prog__icon,
+.fs-prog:focus-within .fs-prog__icon {
+    background: var(--accent);
+    color: var(--night-0);
+}
+
+.fs-prog__time {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.fs-prog__name {
+    margin: 0 0 var(--s-3);
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+/* The title link covers the whole card */
+.fs-prog__link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.fs-prog__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.fs-prog__link:focus-visible {
+    outline: none;
+}
+
+.fs-prog:has(.fs-prog__link:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.fs-prog__text {
+    margin: 0 0 var(--s-6);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+.fs-prog__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-top: auto;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    color: var(--ink-2);
+}
+
+.fs-prog__level {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fs-prog__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+}
+
+.fs-prog__more svg {
+    width: 16px;
+    height: 12px;
+    transition: transform var(--dur-1) var(--ease);
+}
+
+.fs-prog:hover .fs-prog__more {
+    color: var(--accent-ink);
+}
+
+.fs-prog:hover .fs-prog__more svg {
+    transform: translateX(4px);
+}
+
+/* Lead card: brand dark, with the orange accents carried over */
+.fs-prog--lead {
+    border-color: transparent;
+    background: linear-gradient(160deg, var(--color-dark), var(--night-1));
+    color: var(--on-night);
+}
+
+.fs-prog--lead .fs-prog__icon {
+    background: var(--accent);
+    color: var(--night-0);
+}
+
+.fs-prog--lead .fs-prog__time {
+    border-color: var(--night-line);
+    color: var(--on-night-2);
+}
+
+.fs-prog--lead .fs-prog__text,
+.fs-prog--lead .fs-prog__foot {
+    color: var(--on-night-2);
+}
+
+.fs-prog--lead .fs-prog__foot {
+    border-top-color: var(--night-line);
+}
+
+.fs-prog--lead .fs-prog__more,
+.fs-prog--lead:hover .fs-prog__more {
+    color: var(--accent);
+}
+
+.fs-prog--lead .fs-meter i {
+    background: rgba(238, 243, 245, 0.2);
+}
+
+.fs-prog--lead .fs-meter i.is-on {
+    background: var(--accent);
+}
+
+@media (max-width: 767.98px) {
+    .fs-prog {
+        min-height: 0;
+        padding: var(--s-5);
+    }
+
+    .fs-prog__top {
+        margin-bottom: var(--s-5);
+    }
+
+    .fs-prog__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        font-size: 19px;
+    }
+}
