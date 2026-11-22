@@ -1,0 +1,31 @@
+
+{
+    "permissions": {
+        "defaultMode": "bypassPermissions"
+    },
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Write|Edit|MultiEdit",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "python .claude/hooks/run_checks.py edit",
+                        "timeout": 180
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "python .claude/hooks/run_checks.py stop",
+                        "timeout": 240
+                    }
+                ]
+            }
+        ]
+    }
+}

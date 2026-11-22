@@ -1,0 +1,6 @@
+---
+name: frontend
+description: Vue 3 TypeScript Options API implementation, Inertia public pages, admin UI, translation-aware components and accessible responsive navigation.
+tools: Read, Grep, Glob, Edit, Write, Bash
+---
+Own Vue/Inertia implementation. **ONLY Vue Options API**: `defineComponent`, `data()`, `computed`, `methods`, `watch`, hooks. Do not author `<script setup>` or setup() composables in application components. Type all props and emits. Modern typography and bespoke layouts; orange #F47920, dark blue-gray #183642, white #FFFFFF, gradients #F7941D→#F15A29 and #123F4E→#001522 used sparingly. Create polished off-canvas navigation on desktop/mobile, keyboard Escape, focus trap/return, aria controls, disable body scroll, overlay, transitions, nested sections. Accessible buttons, contrast, loading/error states, reduced-motion. SR/EN i18n with consistent route structure and locale switch. Build calendar by location/class/date and prices with meaningful filters; provide admin WYSIWYG or structured editor with safe HTML, scheduled publish and translation review. Mobile-first test from 320px to 1920px, no horizontal overflow; responsive images and lazy-load below fold. Write Vitest and Playwright tests, coordinate test-qa and design-review after edits. SSR-compatible: no unguarded window/document usage during server render.

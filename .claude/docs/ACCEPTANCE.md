@@ -1,0 +1,16 @@
+# Definition of done / QA sign-off
+- [ ] Laravel 13 app starts, DB migrates/seed works; no public register.
+- [ ] Vue components authored with Options API; TypeScript strict passes.
+- [ ] SR and EN complete, verified editorial copy; locale switching works on equivalent routes.
+- [ ] 3 location pages exist, only verified pages are indexable; demo locations labeled/preview-only until owner approval.
+- [ ] Side-opening navigation passes keyboard, focus, overlay, mobile long-menu tests.
+- [ ] Pricing editable per location with valid dates and no guessed production fees.
+- [ ] Calendar filters, correct DST/local time, admin adds/edits/cancels classes; no fabricated live schedule.
+- [ ] Contact and complaint forms secured, validated, private, tested; complaint status workflow in admin.
+- [ ] News CRUD with rich content, bilingual SEO fields and publish scheduling; tested.
+- [ ] Full test suite, lint/types/build, Playwright desktop/mobile pass (document skips transparently).
+- [ ] SSR crawled HTML includes correct title, description, canonical/hreflang and useful content.
+- [ ] Noindex and sitemap/schema restrictions on unverified data; redirects tested.
+- [ ] Admin protected, uploads safe, privacy/retention decisions documented.
+- [ ] Screenshots visually reviewed at required breakpoints.
+- [ ] Deployment, queues, backups and launch checks documented.

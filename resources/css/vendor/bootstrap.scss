@@ -1,0 +1,89 @@
+// Bootstrap 5.3 foundation, themed with Fit Sport tokens.
+// Only the parts the site uses are compiled. Visual identity lives in ../*.css.
+@import 'bootstrap/scss/functions';
+
+$primary: #f47920;
+$secondary: #183642;
+$dark: #183642;
+$light: #f4f2ee;
+$body-color: #183642;
+$body-bg: #ffffff;
+$link-color: #183642;
+$link-hover-color: #b5520c;
+$font-family-sans-serif:
+    'Archivo Variable',
+    'Archivo',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+$font-size-base: 1.0625rem;
+$line-height-base: 1.6;
+$headings-font-weight: 800;
+$headings-line-height: 1.05;
+$border-radius: 0.25rem;
+$border-radius-sm: 0.125rem;
+$border-radius-lg: 0.5rem;
+$border-color: rgba(24, 54, 66, 0.14);
+$enable-shadows: false;
+$enable-negative-margins: true;
+$focus-ring-color: rgba(244, 121, 32, 0.45);
+$focus-ring-width: 0.2rem;
+$input-border-color: rgba(24, 54, 66, 0.28);
+$input-focus-border-color: #f47920;
+$input-padding-y: 0.8rem;
+$input-padding-x: 1rem;
+$input-btn-focus-color: rgba(244, 121, 32, 0.35);
+$form-label-font-weight: 600;
+$btn-font-weight: 700;
+$btn-padding-y: 0.8rem;
+$btn-padding-x: 1.4rem;
+$offcanvas-horizontal-width: min(100vw, 980px);
+$offcanvas-bg-color: #0d2531;
+$offcanvas-color: #ffffff;
+$offcanvas-transition-duration: 0.45s;
+$grid-breakpoints: (
+    xs: 0,
+    sm: 576px,
+    md: 768px,
+    lg: 992px,
+    xl: 1200px,
+    xxl: 1440px,
+);
+$container-max-widths: (
+    sm: 540px,
+    md: 720px,
+    lg: 960px,
+    xl: 1160px,
+    xxl: 1360px,
+);
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/images';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/offcanvas';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';

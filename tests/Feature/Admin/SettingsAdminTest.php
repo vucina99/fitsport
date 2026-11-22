@@ -1,0 +1,120 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\ActivityLog;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class SettingsAdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::factory()->admin()->create();
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @param  array<string, bool>  $verified
+     * @return array<string, mixed>
+     */
+    private function payload(array $values = [], array $verified = []): array
+    {
+        return [
+            'values' => array_merge([
+                'site_name' => 'Fit Sport',
+                'contact_phone' => '+381 13 000 000',
+                'contact_email' => 'info@example.com',
+                'social_instagram' => 'https://www.instagram.com/example',
+                'social_facebook' => '',
+                'analytics_id' => '',
+            ], $values),
+            'verified' => $verified,
+        ];
+    }
+
+    public function test_guests_and_inactive_admins_are_rejected(): void
+    {
+        $this->get('/admin/settings')->assertRedirect('/admin/login');
+        $this->put('/admin/settings', $this->payload())->assertRedirect('/admin/login');
+        $this->actingAs(User::factory()->inactive()->create())->get('/admin/settings')->assertRedirect('/admin/login');
+        $this->assertDatabaseCount('settings', 0);
+    }
+
+    public function test_edit_shows_all_keys_with_verified_state(): void
+    {
+        Setting::query()->create(['key' => 'contact.phone', 'value' => '+381 13 111 111', 'is_verified' => true, 'note' => 'Sa starog sajta']);
+
+        $this->actingAs($this->admin())
+            ->get('/admin/settings')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/settings/Edit')
+                ->has('fields', 6)
+                ->where('fields.1.key', 'contact.phone')
+                ->where('fields.1.value', '+381 13 111 111')
+                ->where('fields.1.is_verified', true)
+                ->where('fields.1.note', 'Sa starog sajta'));
+    }
+
+    public function test_update_validates_values(): void
+    {
+        $this->actingAs($this->admin())
+            ->put('/admin/settings', $this->payload([
+                'site_name' => '',
+                'contact_email' => 'nije-email',
+                'social_instagram' => 'https://evil.example.com/profile',
+                'analytics_id' => 'UA-123',
+            ]))
+            ->assertSessionHasErrors(['values.site_name', 'values.contact_email', 'values.social_instagram', 'values.analytics_id']);
+
+        $this->assertDatabaseCount('settings', 0);
+    }
+
+    public function test_empty_value_cannot_be_marked_verified(): void
+    {
+        $this->actingAs($this->admin())
+            ->put('/admin/settings', $this->payload(['social_facebook' => ''], ['social_facebook' => true]))
+            ->assertSessionHasErrors('verified.social_facebook');
+    }
+
+    public function test_update_persists_values_and_verified_flags(): void
+    {
+        Setting::query()->create(['key' => 'contact.email', 'value' => 'old@example.com', 'is_verified' => true]);
+
+        $this->actingAs($this->admin())
+            ->put('/admin/settings', $this->payload(['analytics_id' => 'G-ABC1234'], ['contact_phone' => true, 'contact_email' => false]))
+            ->assertRedirect('/admin/settings')
+            ->assertSessionHas('success');
+
+        $this->assertSame('+381 13 000 000', Setting::get('contact.phone'));
+        $this->assertSame('G-ABC1234', Setting::get('analytics.id'));
+        $this->assertTrue(Setting::isVerified('contact.phone'));
+        $this->assertFalse(Setting::isVerified('contact.email'));
+        $this->assertNull(Setting::get('social.facebook'));
+
+        // Only verified values reach structured data.
+        $verified = Setting::verified();
+        $this->assertArrayHasKey('contact.phone', $verified);
+        $this->assertArrayNotHasKey('contact.email', $verified);
+
+        $log = ActivityLog::query()->where('action', 'settings.updated')->sole();
+        $this->assertContains('contact.phone', $log->properties['keys']);
+        $this->assertStringNotContainsString('000 000', json_encode($log->properties));
+    }
+
+    public function test_verified_organization_data_appears_on_home_only_when_confirmed(): void
+    {
+        Setting::query()->create(['key' => 'contact.phone', 'value' => '+381 13 999 999', 'is_verified' => false]);
+
+        $this->actingAs($this->admin())
+            ->put('/admin/settings', $this->payload(['contact_phone' => '+381 13 999 999'], ['contact_phone' => true]));
+
+        $this->assertSame(['contact.phone' => '+381 13 999 999'], array_intersect_key(Setting::verified(), ['contact.phone' => true]));
+    }
+}

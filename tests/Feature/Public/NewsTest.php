@@ -1,0 +1,165 @@
+<?php
+
+namespace Tests\Feature\Public;
+
+use App\Models\NewsPost;
+use App\Models\User;
+use App\Support\LocalizedRoutes;
+use Illuminate\Testing\TestResponse;
+
+class NewsTest extends PublicTestCase
+{
+    private function newsPost(array $attributes = []): NewsPost
+    {
+        return NewsPost::factory()->published()->approved()->create([
+            'slug' => ['sr' => 'nova-sprava', 'en' => 'new-machine'],
+            'title' => ['sr' => 'Stigla nova sprava', 'en' => 'A new machine arrived'],
+            'excerpt' => ['sr' => 'Kratko o spravi', 'en' => 'Short about the machine'],
+            ...$attributes,
+        ]);
+    }
+
+    private function show(string $locale, string $slug): TestResponse
+    {
+        return $this->get(LocalizedRoutes::url('news.show', $locale, ['slug' => $slug]));
+    }
+
+    public function test_serbian_slug_renders_article_with_reciprocal_hreflang(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        $this->newsPost();
+
+        $response = $this->show('sr', 'nova-sprava');
+
+        $response->assertOk();
+        $this->assertSame('public/NewsShow', $this->inertiaComponent($response));
+        $this->assertSame('sr-Latn-RS', $this->htmlLang($response));
+        $this->assertSame('Stigla nova sprava | Fit Sport Pančevo', $this->title($response));
+        $this->assertSame(LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-sprava']), $this->canonical($response));
+        $this->assertSame([
+            'sr-RS' => LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-sprava']),
+            'en' => LocalizedRoutes::url('news.show', 'en', ['slug' => 'new-machine']),
+            'x-default' => LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-sprava']),
+        ], $this->hreflangs($response));
+        $this->assertContains('NewsArticle', $this->jsonLdTypes($response));
+        $response->assertSee('<meta property="og:type" content="article"', false);
+
+        // language switcher points to the other locale's slug
+        $this->assertSame('/en/news/new-machine', $this->props($response)['alternates']['en']);
+    }
+
+    public function test_english_slug_renders_english_article(): void
+    {
+        $this->newsPost();
+
+        $response = $this->show('en', 'new-machine');
+
+        $response->assertOk();
+        $this->assertSame('en', $this->htmlLang($response));
+        $this->assertSame('A new machine arrived | Fit Sport Pančevo', $this->title($response));
+        $this->assertSame('/novosti/nova-sprava', $this->props($response)['alternates']['sr']);
+    }
+
+    public function test_wrong_language_slug_redirects_301_to_the_localized_slug(): void
+    {
+        $this->newsPost();
+
+        $this->show('sr', 'new-machine')
+            ->assertStatus(301)
+            ->assertRedirect(LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-sprava']));
+
+        $this->show('en', 'nova-sprava')
+            ->assertStatus(301)
+            ->assertRedirect(LocalizedRoutes::url('news.show', 'en', ['slug' => 'new-machine']));
+    }
+
+    public function test_unknown_slug_returns_404(): void
+    {
+        $this->show('sr', 'ne-postoji')->assertNotFound();
+    }
+
+    public function test_english_article_is_noindex_until_translation_is_approved(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        $this->newsPost(['translation_status' => 'needs_review']);
+
+        $sr = $this->show('sr', 'nova-sprava');
+        $this->assertSame('index, follow, max-image-preview:large', $this->robots($sr));
+        $this->assertSame([], $this->hreflangs($sr));
+
+        $en = $this->show('en', 'new-machine');
+        $en->assertOk();
+        $this->assertSame('noindex, nofollow', $this->robots($en));
+        $this->assertSame([], $this->hreflangs($en));
+    }
+
+    public function test_demo_post_is_404_when_demo_content_is_off(): void
+    {
+        $this->newsPost(['is_demo' => true]);
+
+        $this->show('sr', 'nova-sprava')->assertNotFound();
+        $this->show('en', 'new-machine')->assertNotFound();
+    }
+
+    public function test_demo_post_is_noindex_when_demo_content_is_on(): void
+    {
+        config(['seo.allow_indexing' => true, 'fitsport.show_demo_content' => true]);
+        $this->newsPost(['is_demo' => true]);
+
+        $response = $this->show('sr', 'nova-sprava');
+
+        $response->assertOk();
+        $this->assertSame('noindex, nofollow', $this->robots($response));
+        $this->assertSame([], $this->jsonLd($response));
+    }
+
+    public function test_draft_and_future_scheduled_posts_are_404_for_guests(): void
+    {
+        NewsPost::factory()->draft()->create(['slug' => ['sr' => 'nacrt', 'en' => 'draft']]);
+        NewsPost::factory()->scheduled(now()->addDays(3))->create(['slug' => ['sr' => 'uskoro', 'en' => 'soon']]);
+        NewsPost::factory()->published()->create(['slug' => ['sr' => 'buduce', 'en' => 'future'], 'published_at' => now()->addDay()]);
+
+        foreach ([['sr', 'nacrt'], ['en', 'draft'], ['sr', 'uskoro'], ['en', 'soon'], ['sr', 'buduce']] as [$locale, $slug]) {
+            $this->show($locale, $slug)->assertNotFound();
+        }
+    }
+
+    public function test_scheduled_post_goes_live_once_its_time_has_passed(): void
+    {
+        NewsPost::factory()->scheduled(now()->subMinute())->create(['slug' => ['sr' => 'objavljena', 'en' => 'published']]);
+
+        $this->show('sr', 'objavljena')->assertOk();
+    }
+
+    public function test_admin_can_preview_a_draft_and_it_is_noindex(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        NewsPost::factory()->draft()->approved()->create(['slug' => ['sr' => 'nacrt', 'en' => 'draft']]);
+
+        $response = $this->actingAs(User::factory()->admin()->create())->show('sr', 'nacrt');
+
+        $response->assertOk();
+        $this->assertSame('noindex, nofollow', $this->robots($response));
+    }
+
+    public function test_news_index_lists_only_live_posts_and_paged_views_are_noindex(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        $this->createPages();
+        $this->newsPost();
+        NewsPost::factory()->draft()->create(['title' => ['sr' => 'Skrivena vest', 'en' => 'Hidden news']]);
+
+        $response = $this->get(LocalizedRoutes::url('news', 'sr'));
+        $response->assertOk();
+        $this->assertSame('public/News', $this->inertiaComponent($response));
+        $titles = array_column($this->props($response)['posts'], 'title');
+        $this->assertContains('Stigla nova sprava', $titles);
+        $this->assertNotContains('Skrivena vest', $titles);
+        $this->assertSame('index, follow, max-image-preview:large', $this->robots($response));
+
+        $paged = $this->get(LocalizedRoutes::url('news', 'sr').'?page=2');
+        $paged->assertOk();
+        $this->assertSame('noindex, nofollow', $this->robots($paged));
+        $this->assertSame(LocalizedRoutes::url('news', 'sr'), $this->canonical($paged));
+    }
+}

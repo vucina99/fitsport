@@ -1,0 +1,143 @@
+/* Base typography and element defaults on top of Bootstrap reboot. */
+html {
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+}
+
+html.is-scroll-locked {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+body {
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    font-variation-settings: 'wdth' var(--wdth-text);
+    color: var(--ink);
+    background: var(--paper);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+.h1,
+.h2,
+.h3,
+.h4 {
+    color: inherit;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+h1,
+.h1 {
+    font-size: var(--fs-h1);
+    font-variation-settings: 'wdth' var(--wdth-display);
+    line-height: 0.98;
+}
+
+h2,
+.h2 {
+    font-size: var(--fs-h2);
+    font-variation-settings: 'wdth' var(--wdth-wide);
+    line-height: 1.02;
+}
+
+h3,
+.h3 {
+    font-size: var(--fs-h3);
+    font-variation-settings: 'wdth' var(--wdth-wide);
+    line-height: 1.12;
+}
+
+h4,
+.h4 {
+    font-size: var(--fs-h4);
+    line-height: 1.25;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    transition: color var(--dur-1) ease;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+}
+
+::selection {
+    background: var(--color-primary);
+    color: var(--ink-deep);
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: 2000;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-primary);
+    color: var(--ink-deep);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: var(--space-3);
+}
+
+.lead {
+    font-size: var(--fs-lead);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.text-soft {
+    color: var(--ink-soft);
+}
+
+.text-orange-ink {
+    color: var(--orange-ink);
+}
+
+/* Containers follow the fluid gutter so Bootstrap row gutters never overflow small screens. */
+.container,
+.container-xxl {
+    --bs-gutter-x: calc(var(--gutter) * 2);
+}
+
+html {
+    overflow-x: clip;
+}

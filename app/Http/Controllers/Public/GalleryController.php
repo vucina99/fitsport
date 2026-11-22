@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Enums\MediaCollection;
+use App\Models\Media;
+use App\Support\PublicContext;
+use Illuminate\Http\Request;
+use Inertia\Response;
+
+class GalleryController extends PublicController
+{
+    public function __invoke(Request $request, PublicContext $context): Response
+    {
+        $locale = $this->locale();
+        $page = $this->pageRecord('gallery');
+        $locations = $context->locations($locale);
+        $selected = collect($locations)->firstWhere('slug', $request->query('location'));
+        $visibleIds = array_column($locations, 'id');
+
+        $media = Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)
+            ->where(fn ($q) => $q->whereNull('location_id')->orWhereIn('location_id', $visibleIds))
+            ->when($selected, fn ($q) => $q->where('location_id', $selected['id']))
+            ->orderBy('sort_order')->orderByDesc('id')
+            ->paginate(24)->withQueryString();
+
+        $seo = $this->pageSeo('gallery', $page, hasDemoContent: collect($media->items())->contains('is_demo', true) || $media->isEmpty());
+        if ($request->hasAny(['location', 'page'])) {
+            $seo->noindex();
+        }
+
+        return $this->render('public/Gallery', $seo, [
+            'page' => $this->presenter->page($page, $locale),
+            'locations' => $locations,
+            'selected' => $selected['slug'] ?? null,
+            'items' => collect($media->items())->map(fn (Media $m) => $this->presenter->media($m, $locale))->all(),
+            'pagination' => [
+                'current' => $media->currentPage(),
+                'last' => $media->lastPage(),
+                'prev' => $media->previousPageUrl(),
+                'next' => $media->nextPageUrl(),
+            ],
+        ]);
+    }
+}
