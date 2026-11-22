@@ -3,10 +3,10 @@
         <div class="container-xxl fs-header__bar">
             <Link :href="$url('home')" class="fs-logo" :aria-label="$t('home_link')">
                 <img
-                    src="/img/brand/logo-negative-240.webp"
+                    src="/img/brand/logo-negative-480.webp"
                     alt="Fit Sport"
-                    width="104"
-                    height="40"
+                    width="144"
+                    height="55"
                     fetchpriority="high"
                 />
             </Link>

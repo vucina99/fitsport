@@ -11,6 +11,19 @@
                         loading="lazy"
                     />
                     <p>{{ $t('footer.tagline') }}</p>
+                    <div class="fs-footer__reach">
+                        <p v-if="site.email" class="fs-footer__mail">
+                            <a :href="`mailto:${site.email}`">{{ site.email }}</a>
+                        </p>
+                        <div v-if="site.socials.length">
+                            <h2>{{ $t('footer.follow') }}</h2>
+                            <ul>
+                                <li v-for="social in site.socials" :key="social.key">
+                                    <a :href="social.href" rel="noopener" target="_blank">{{ social.label }}</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
                 <nav :aria-label="$t('footer.explore')">
                     <h2>{{ $t('footer.explore') }}</h2>
@@ -31,17 +44,6 @@
                 <div>
                     <h2>{{ $t('footer.contact') }}</h2>
                     <ClubList />
-                    <p v-if="site.email" class="mt-4 mb-0">
-                        <a :href="`mailto:${site.email}`">{{ site.email }}</a>
-                    </p>
-                    <template v-if="site.socials.length">
-                        <h2 class="mt-4">{{ $t('footer.follow') }}</h2>
-                        <ul>
-                            <li v-for="social in site.socials" :key="social.key">
-                                <a :href="social.href" rel="noopener" target="_blank">{{ social.label }}</a>
-                            </li>
-                        </ul>
-                    </template>
                 </div>
             </div>
             <div class="fs-footer__bottom">
