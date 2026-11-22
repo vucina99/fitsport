@@ -734,59 +734,38 @@
     font-weight: 600;
 }
 
-/* ---------- Closing call to action: full-bleed orange, the colours of the logo's S ---------- */
+/* ---------- Closing call to action: compact orange band with a dark slanted panel ----------
+   The slant follows the angle of the letters in the logo; the actions sit on the dark panel. */
 .fs-ctaband {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding-block: clamp(72px, 48px + 6vw, 136px);
-    background: var(--gradient-orange);
+    padding-block: clamp(40px, 28px + 2.4vw, 64px);
+    background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0 18%, transparent 18% 100%),
+        linear-gradient(90deg, #f15a29 0%, #f47920 55%, #f7941d 100%);
     color: var(--night-0);
 }
 
-/* The FS monogram as a large dark silhouette bleeding off the right edge */
-.fs-ctaband__mark {
-    position: absolute;
-    z-index: -1;
-    top: 50%;
-    right: -8%;
-    width: min(70vw, 980px);
-    aspect-ratio: 1068 / 386;
-    transform: translateY(-50%);
-    background: var(--night-0);
-    opacity: 0.1;
-    -webkit-mask: url('/img/brand/monogram-negative-1080.webp') center / contain no-repeat;
-    mask: url('/img/brand/monogram-negative-1080.webp') center / contain no-repeat;
-    pointer-events: none;
-}
-
-.fs-ctaband__grid {
+.fs-ctaband__inner {
     display: grid;
-    gap: var(--s-12);
-}
-
-@media (min-width: 992px) {
-    .fs-ctaband__grid {
-        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-        gap: var(--s-16);
-        align-items: center;
-    }
+    gap: var(--s-6);
+    align-items: center;
 }
 
 .fs-ctaband h2 {
-    max-width: 16ch;
-    margin: 0 0 var(--s-5);
-    font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.25rem);
-    line-height: 1.1;
+    margin: 0 0 var(--s-2);
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    line-height: 1.15;
     text-transform: uppercase;
     color: var(--night-0);
 }
 
-.fs-ctaband__main > p {
-    max-width: 34rem;
-    margin: 0 0 var(--s-8);
-    font-size: var(--fs-lead);
-    line-height: 1.55;
+.fs-ctaband__copy p {
+    max-width: 36rem;
+    margin: 0;
+    font-size: var(--fs-md);
+    line-height: 1.5;
     color: var(--night-1);
 }
 
@@ -796,14 +775,16 @@
     gap: var(--s-3);
 }
 
-.fs-ctaband .fs-btn--dark {
+.fs-ctaband__primary {
     background: var(--night-0);
     border-color: var(--night-0);
+    color: var(--color-white);
 }
 
-.fs-ctaband .fs-btn--dark:hover {
+.fs-ctaband__primary:hover {
     background: var(--color-dark);
     border-color: var(--color-dark);
+    color: var(--color-white);
 }
 
 .fs-ctaband__ghost {
@@ -824,34 +805,50 @@
     }
 }
 
-.fs-ctaband__facts {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid rgba(7, 20, 26, 0.22);
-}
+@media (min-width: 992px) {
+    .fs-ctaband__inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--s-16);
+    }
 
-.fs-ctaband__facts li {
-    display: grid;
-    gap: 2px;
-    padding: var(--s-5) 0;
-    border-bottom: 1px solid rgba(7, 20, 26, 0.22);
-}
+    /* Dark slanted panel behind the actions */
+    .fs-ctaband::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 0 auto;
+        width: 42%;
+        background: linear-gradient(160deg, var(--color-dark), var(--night-0));
+        clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+    }
 
-.fs-ctaband__facts strong {
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-    font-weight: 400;
-    line-height: 1.15;
-    color: var(--night-0);
-}
+    .fs-ctaband__actions {
+        justify-content: flex-end;
+        padding-left: var(--s-8);
+    }
 
-.fs-ctaband__facts span {
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    font-variation-settings: 'wdth' var(--wdth-ui);
-    color: var(--night-1);
+    .fs-ctaband__primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--night-0);
+    }
+
+    .fs-ctaband__primary:hover {
+        background: #ff8a33;
+        border-color: #ff8a33;
+        color: var(--night-0);
+    }
+
+    .fs-ctaband__ghost {
+        border-color: rgba(238, 243, 245, 0.35);
+        color: var(--on-night);
+    }
+
+    .fs-ctaband__ghost:hover {
+        background: rgba(238, 243, 245, 0.08);
+        border-color: var(--on-night);
+        color: var(--on-night);
+    }
 }
 
 /* ---------- News ---------- */
@@ -1352,145 +1349,6 @@ a.fs-way:hover .fs-way__arrow {
     }
 }
 
-/* ---------- Location: visit band (hours once, directions, contact) ---------- */
-.fs-visit__title {
-    margin: 0 0 var(--s-8);
-}
-
-.fs-visit__grid {
-    display: grid;
-    gap: var(--s-4);
-}
-
-@media (min-width: 768px) {
-    .fs-visit__grid {
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    }
-}
-
-.fs-visit__card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: var(--s-6);
-    border: 1px solid var(--night-line);
-    border-radius: var(--r-card);
-    background: rgba(238, 243, 245, 0.04);
-}
-
-.fs-visit__icon {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-bottom: var(--s-5);
-    border-radius: 12px;
-    background: var(--accent);
-    color: var(--night-0);
-    font-size: 19px;
-}
-
-.fs-visit__card h3 {
-    margin: 0 0 var(--s-2);
-    font-family: var(--font-sans);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    font-variation-settings: 'wdth' var(--wdth-ui);
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--on-night-3);
-}
-
-.fs-visit__big {
-    margin: 0 0 var(--s-1);
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
-    line-height: 1.15;
-    color: var(--on-night);
-}
-
-.fs-visit__big--phone {
-    font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.5rem);
-    white-space: nowrap;
-}
-
-.fs-visit__big a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.fs-visit__big a:hover {
-    color: var(--accent);
-}
-
-.fs-visit__sub {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--on-night-2);
-}
-
-.fs-visit__text {
-    margin: 0 0 var(--s-4);
-    font-size: var(--fs-md);
-    line-height: 1.45;
-    color: var(--on-night);
-}
-
-.fs-visit__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--tap);
-    margin-top: auto;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: none;
-    overflow-wrap: anywhere;
-}
-
-.fs-visit__link svg {
-    width: 16px;
-    height: 12px;
-    transition: transform var(--dur-1) var(--ease);
-}
-
-.fs-visit__link:hover {
-    color: #ff9a4d;
-}
-
-.fs-visit__link:hover svg {
-    transform: translateX(3px);
-}
-
-.fs-visit__status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: var(--s-4) 0 0;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: rgba(238, 243, 245, 0.08);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--on-night-2);
-}
-
-.fs-visit__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--on-night-3);
-}
-
-.fs-visit__status.is-open {
-    color: #8fe3b6;
-}
-
-.fs-visit__status.is-open .fs-visit__dot {
-    background: #4cc38a;
-    box-shadow: 0 0 0 4px rgba(76, 195, 138, 0.18);
-}
-
 /* Location gallery tiles open the lightbox */
 .fs-gallery__open {
     display: block;
@@ -1515,4 +1373,67 @@ a.fs-way:hover .fs-way__arrow {
 .fs-gallery__open:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
+}
+
+/* Club page gallery: smaller tiles, four across on desktop */
+@media (min-width: 768px) {
+    .fs-gallery--club {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1200px) {
+    .fs-gallery--club {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--s-3);
+    }
+}
+
+/* ---------- Club contact cards (same look as the contact page) ---------- */
+.fs-clubcards {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+}
+
+.fs-clubcards__link {
+    display: inline-flex;
+    margin-top: 4px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--accent-ink);
+}
+
+.fs-clubcards__link:hover {
+    color: var(--ink);
+}
+
+.fs-clubcards__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+}
+
+.fs-clubcards__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-3);
+}
+
+.fs-clubcards__status.is-open {
+    color: var(--success);
+}
+
+.fs-clubcards__status.is-open .fs-clubcards__dot {
+    background: #2fa36b;
+    box-shadow: 0 0 0 3px rgba(47, 163, 107, 0.18);
+}
+
+.fs-way--social .fs-socials {
+    margin-top: var(--s-2);
 }

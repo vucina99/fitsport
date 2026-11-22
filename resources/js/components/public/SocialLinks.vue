@@ -2,12 +2,13 @@
     <ul v-if="links.length" class="fs-socials" :class="`fs-socials--${variant}`">
         <li v-for="link in links" :key="link.key">
             <a
-                :href="link.href"
-                rel="noopener"
-                target="_blank"
-                :aria-label="$t('social_open', { name: link.label })"
+                :href="link.href ?? '#'"
+                :rel="link.href ? 'noopener' : undefined"
+                :target="link.href ? '_blank' : undefined"
+                :aria-label="link.href ? $t('social_open', { name: link.label }) : link.label"
                 :title="link.label"
                 :tabindex="tabindex"
+                :data-placeholder="link.href ? undefined : 'true'"
             >
                 <FaIcon :icon="link.icon" />
             </a>
@@ -37,7 +38,7 @@ export default defineComponent({
         tabindex: { type: Number as PropType<number | undefined>, default: undefined },
     },
     computed: {
-        links(): { key: string; label: string; href: string; icon: IconDefinition }[] {
+        links(): { key: string; label: string; href: string | null; icon: IconDefinition }[] {
             const site = this.$page.props.site as SiteInfo;
             return (site?.socials ?? []).flatMap((social) => {
                 const icon = ICONS[social.key];

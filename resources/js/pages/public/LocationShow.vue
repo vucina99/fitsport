@@ -26,7 +26,7 @@
                         <p v-if="location.intro" class="lead">{{ location.intro }}</p>
                         <div class="fs-hero__actions mt-4">
                             <a href="#upit" class="fs-btn">
-                                {{ $t('locations.inquiry_title') }}
+                                {{ $t('contact.form_title') }}
                                 <ArrowIcon />
                             </a>
                             <a v-if="location.phoneHref" :href="location.phoneHref" class="fs-btn fs-btn--ghost">{{
@@ -136,8 +136,6 @@
             </div>
         </section>
 
-        <VisitBand :location="location" />
-
         <section id="cene" class="fs-section">
             <div class="container-xxl">
                 <div class="row g-4 g-lg-5">
@@ -186,7 +184,7 @@
                 <p class="fs-kicker">{{ $t('locations.section_gallery') }}</p>
                 <h2 class="mb-5">{{ location.name }}</h2>
                 <template v-if="gallery.length">
-                    <div class="fs-gallery">
+                    <div class="fs-gallery fs-gallery--club">
                         <figure v-for="(item, index) in galleryTiles" :key="item.id">
                             <button
                                 type="button"
@@ -209,7 +207,7 @@
                         </figure>
                     </div>
                     <Link :href="`${$url('gallery')}?location=${location.slug}`" class="fs-link-arrow mt-4">
-                        {{ $t('locations.all_photos', { count: gallery.length }) }}
+                        {{ $t('locations.all_photos', { count: galleryTotal || gallery.length }) }}
                         <ArrowIcon class-name="" />
                     </Link>
                 </template>
@@ -226,10 +224,9 @@
         <section id="upit" class="fs-section fs-section--paper">
             <div class="container-xxl">
                 <div class="fs-contact">
-                    <div>
-                        <p class="fs-kicker">{{ $t('locations.section_contact') }}</p>
-                        <h2>{{ $t('locations.inquiry_title') }}</h2>
-                        <p class="lead text-soft">{{ $t('locations.inquiry_text') }}</p>
+                    <div class="fs-contact__intro">
+                        <h2>{{ $t('locations.section_contact') }}</h2>
+                        <ClubContactCards :location="location" />
                     </div>
                     <div class="fs-panel">
                         <ContactForm
@@ -274,11 +271,11 @@ import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import ArtFrame, { type ArtImage } from '@/components/public/ArtFrame.vue';
 import GalleryLightbox from '@/components/content/GalleryLightbox.vue';
+import ClubContactCards from '@/components/public/ClubContactCards.vue';
 import ContactForm from '@/components/public/ContactForm.vue';
 import DemoBanner from '@/components/public/DemoBanner.vue';
 import LocationTile from '@/components/public/LocationTile.vue';
 import PriceList from '@/components/public/PriceList.vue';
-import VisitBand from '@/components/public/VisitBand.vue';
 import WeekSchedule, { type DayColumn } from '@/components/public/WeekSchedule.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { addDays, dayMonth, isoWeekday, todayInBelgrade } from '@/lib/dates';
@@ -290,12 +287,12 @@ export default defineComponent({
         Link,
         ArrowIcon,
         ArtFrame,
+        ClubContactCards,
         ContactForm,
         GalleryLightbox,
         DemoBanner,
         LocationTile,
         PriceList,
-        VisitBand,
         WeekSchedule,
     },
     layout: PublicLayout,
@@ -305,6 +302,7 @@ export default defineComponent({
         sessions: { type: Array as PropType<SessionItem[]>, default: () => [] },
         weekStart: { type: String, required: true },
         gallery: { type: Array as PropType<MediaItem[]>, default: () => [] },
+        galleryTotal: { type: Number, default: 0 },
         others: { type: Array as PropType<LocationCard[]>, default: () => [] },
         preview: { type: Boolean, default: false },
     },

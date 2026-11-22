@@ -81,7 +81,8 @@ class CentarMediaSeederTest extends TestCase
 
         foreach (Media::all() as $media) {
             $this->assertFalse($media->is_demo);
-            $this->assertSame('Fit Sport (Octagon Pančevo)', $media->credit);
+            // Own photos carry no credit line (owner's choice).
+            $this->assertNull($media->credit);
             $this->assertStringStartsWith('https://octagonpancevo.rs/slike/', $media->source_url);
             $this->assertNotEmpty($media->getTranslation('alt', 'sr', false));
             $this->assertNotEmpty($media->getTranslation('alt', 'en', false));
@@ -116,6 +117,7 @@ class CentarMediaSeederTest extends TestCase
         $this->assertSame('index, follow, max-image-preview:large', $m[1] ?? null);
         // Every club photo reaches the page so the lightbox can step through all of them.
         $this->assertCount(24, $response->viewData('page')['props']['gallery']);
+        $this->assertSame(24, $response->viewData('page')['props']['galleryTotal']);
     }
 
     public function test_fails_loudly_when_the_club_is_missing(): void

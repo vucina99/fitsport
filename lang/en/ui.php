@@ -152,19 +152,8 @@ return [
         'cta_button' => 'Book a time',
     ],
 
-    'cta' => [
-        'clubs_one' => 'club in Pančevo',
-        'clubs_few' => 'clubs in Pančevo',
-        'clubs_many' => 'clubs in Pančevo',
-        'every_day' => 'every day, at every club',
-        'trial_title' => 'Trial session',
-        'trial_text' => 'book a time that suits you',
-    ],
-
     'locations' => [
         'all_photos' => 'All photos of the club (:count)',
-        'visit_title' => 'Visit the club',
-        'every_day_weekend' => 'Every day, weekends included',
         'open_maps' => 'Open in Google Maps',
         'open_now' => 'Open now',
         'closed_now' => 'Closed right now',
@@ -191,8 +180,6 @@ return [
         'no_pricing' => 'Prices for this location have not been published yet.',
         'no_schedule' => 'The schedule for this week has not been published yet.',
         'no_gallery' => 'Photos of the space are coming soon.',
-        'inquiry_title' => 'A question about this club?',
-        'inquiry_text' => 'Send us a message, we reply during opening hours.',
         'other_locations' => 'Other locations',
         'empty' => 'There are no published locations at the moment.',
     ],

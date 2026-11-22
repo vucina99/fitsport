@@ -85,6 +85,8 @@ class PublicContext
         $phone = Setting::get('contact.phone') ?? $location?->phone;
         $locations = $this->locations($locale);
 
+        // All three networks are always shown (owner, 22.11.2026); a profile not entered in
+        // the settings yet has href null and renders as a placeholder icon.
         $socials = collect([
             'instagram' => 'Instagram',
             'facebook' => 'Facebook',
@@ -92,8 +94,8 @@ class PublicContext
         ])->map(fn (string $label, string $key) => [
             'key' => $key,
             'label' => $label,
-            'href' => Setting::get("social.{$key}"),
-        ])->filter(fn (array $social) => filled($social['href']))->values()->all();
+            'href' => filled($href = Setting::get("social.{$key}")) ? $href : null,
+        ])->values()->all();
 
         return [
             'name' => Setting::get('site.name') ?? 'Fit Sport',

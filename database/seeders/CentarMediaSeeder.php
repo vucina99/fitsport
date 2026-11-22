@@ -69,7 +69,7 @@ class CentarMediaSeeder extends ContentSeeder
      * @param  array<string, array{source: string, caption: string}>  $sources
      * @param  array<string, mixed>  $attributes
      */
-    private function photo(string $key, array $sources, string $credit, array $attributes): Media
+    private function photo(string $key, array $sources, ?string $credit, array $attributes): Media
     {
         $file = "{$key}.jpg";
         $source = $sources[$file]['source'] ?? throw new RuntimeException("{$file} is missing from public/img/octagon/sources.json");

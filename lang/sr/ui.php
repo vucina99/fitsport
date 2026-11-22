@@ -152,19 +152,8 @@ return [
         'cta_button' => 'Zakaži termin',
     ],
 
-    'cta' => [
-        'clubs_one' => 'klub u Pančevu',
-        'clubs_few' => 'kluba u Pančevu',
-        'clubs_many' => 'klubova u Pančevu',
-        'every_day' => 'svaki dan, u svim klubovima',
-        'trial_title' => 'Probni trening',
-        'trial_text' => 'zakaži termin koji ti odgovara',
-    ],
-
     'locations' => [
         'all_photos' => 'Sve fotografije kluba (:count)',
-        'visit_title' => 'Poseti klub',
-        'every_day_weekend' => 'Svaki dan, i vikendom',
         'open_maps' => 'Otvori u Google mapama',
         'open_now' => 'Otvoreno sada',
         'closed_now' => 'Trenutno zatvoreno',
@@ -191,8 +180,6 @@ return [
         'no_pricing' => 'Cene za ovu lokaciju još nisu objavljene.',
         'no_schedule' => 'Raspored za ovu nedelju još nije objavljen.',
         'no_gallery' => 'Fotografije prostora stižu uskoro.',
-        'inquiry_title' => 'Imaš pitanje za ovaj klub?',
-        'inquiry_text' => 'Pošalji poruku, odgovaramo u toku radnog vremena.',
         'other_locations' => 'Ostale lokacije',
         'empty' => 'Trenutno nema objavljenih lokacija.',
     ],

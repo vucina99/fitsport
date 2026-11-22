@@ -84,6 +84,9 @@ class LocationController extends PublicController
             'sessions' => $sessions->map(fn ($s) => $this->presenter->session($s, $locale))->values()->all(),
             'weekStart' => $weekStart->format('Y-m-d'),
             'gallery' => $gallery->map(fn (Media $m) => $this->presenter->media($m, $locale))->all(),
+            'galleryTotal' => $gallery->count() < self::GALLERY_LIMIT
+                ? $gallery->count()
+                : Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)->where('location_id', $model->id)->count(),
             'others' => $others->map(fn (Location $l) => $this->presenter->locationCard($l, $locale))->all(),
             'preview' => $model->isPreviewOnly(),
         ]);

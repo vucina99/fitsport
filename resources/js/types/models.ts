@@ -62,7 +62,8 @@ export interface SiteInfo {
     email: string | null;
     address: string | null;
     hoursSummary: string | null;
-    socials: { key: string; label: string; href: string }[];
+    /** href is null until the profile link is entered in the CMS settings. */
+    socials: { key: string; label: string; href: string | null }[];
     locations: SiteLocation[];
     /** Set when every club keeps the same hours, so they are shown once. */
     sharedHours: string | null;

@@ -19,7 +19,8 @@
 
 return [
 
-    'credit' => 'Fit Sport (Octagon Pančevo)',
+    // Our own photos: no credit line under them (owner, 22.11.2026).
+    'credit' => null,
 
     'hero' => 'centar-sprave-za-snagu',
 

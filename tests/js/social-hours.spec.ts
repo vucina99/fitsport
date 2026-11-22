@@ -27,6 +27,18 @@ describe('SocialLinks', () => {
         }
     });
 
+    it('keeps a placeholder icon for a network whose link is not entered yet', () => {
+        const wrapper = mountPage(SocialLinks, {
+            site: { socials: [{ key: 'tiktok', label: 'TikTok', href: null }] },
+        });
+        const link = wrapper.find('a');
+
+        expect(link.attributes('href')).toBe('#');
+        expect(link.attributes('target')).toBeUndefined();
+        expect(link.attributes('data-placeholder')).toBe('true');
+        expect(link.attributes('aria-label')).toBe('TikTok');
+    });
+
     it('renders nothing without social profiles', () => {
         const wrapper = mountPage(SocialLinks, { site: { socials: [] } });
         expect(wrapper.find('ul').exists()).toBe(false);
