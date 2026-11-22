@@ -41,8 +41,8 @@ return [
             'en' => 'Big Fashion',
         ],
         'tagline' => [
-            'sr' => 'Teretana u TC Big Fashion, otvorena svaki dan od 06:00 do 23:00.',
-            'en' => 'A gym inside the Big Fashion centre, open every day from 06:00 to 23:00.',
+            'sr' => 'Teretana u TC Big Fashion, sa besplatnim parkingom ispred centra.',
+            'en' => 'A gym inside the Big Fashion centre, with free parking out front.',
         ],
         'intro' => [
             'sr' => 'Sala sa Technogym spravama za snagu i kardio, slobodnim tegovima i prostorom za funkcionalni trening. Dolaziš kad tebi odgovara, od šest ujutru do jedanaest uveče, i radnim danima i vikendom, a parking ispred centra je besplatan.',
@@ -121,7 +121,7 @@ return [
         'is_demo' => false,
         'is_verified' => false,
         'is_indexable' => false,
-        'verification_note' => 'Prava lokacija. Uneti adresu, telefon, mejl i radno vreme u CMS-u, pa verifikovati lokaciju.',
+        'verification_note' => 'Prava lokacija. Radno vreme potvrdio vlasnik (svaki dan 06:00-23:00). Uneti adresu, telefon i mejl u CMS-u, pa verifikovati lokaciju.',
         'address_line' => null,
         'city' => 'Pančevo',
         'postal_code' => '26000',
@@ -136,8 +136,8 @@ return [
             'en' => 'Fit Sport in the Nova Misa neighbourhood.',
         ],
         'intro' => [
-            'sr' => 'Fit Sport teretana u naselju Nova Misa u Pančevu. Adresu, radno vreme, cene i raspored za ovu lokaciju uskoro objavljujemo ovde. Do tada nas pozovi ili pošalji poruku i rado ćemo odgovoriti.',
-            'en' => 'The Fit Sport gym in the Nova Misa neighbourhood of Pančevo. The address, opening hours, prices and schedule for this club will be published here soon. Until then, call us or send a message and we will be glad to help.',
+            'sr' => 'Fit Sport teretana u naselju Nova Misa u Pančevu. Adresu, cene i raspored za ovu lokaciju uskoro objavljujemo ovde. Do tada nas pozovi ili pošalji poruku i rado ćemo odgovoriti.',
+            'en' => 'The Fit Sport gym in the Nova Misa neighbourhood of Pančevo. The address, prices and schedule for this club will be published here soon. Until then, call us or send a message and we will be glad to help.',
         ],
         'story' => [
             'sr' => '<p>Ovo je jedna od tri Fit Sport lokacije u Pančevu. Detalje o prostoru, opremi i programima za Novu Misu dodajemo čim budu spremni.</p>',
@@ -150,10 +150,14 @@ return [
             'en' => 'Fit Sport Nova Misa, gym in Pančevo',
         ],
         'seo_description' => [
-            'sr' => 'Fit Sport u naselju Nova Misa u Pančevu. Adresa, radno vreme, cene i raspored za ovu lokaciju uskoro.',
-            'en' => 'Fit Sport in the Nova Misa neighbourhood of Pančevo. Address, opening hours, prices and schedule for this club coming soon.',
+            'sr' => 'Fit Sport u naselju Nova Misa u Pančevu. Adresa, cene i raspored za ovu lokaciju uskoro.',
+            'en' => 'Fit Sport in the Nova Misa neighbourhood of Pančevo. Address, prices and schedule for this club coming soon.',
         ],
-        'hours' => [],
+        // Owner, 2026-11-22: every club is open daily 06:00-23:00.
+        'hours' => [
+            1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'],
+            5 => ['06:00', '23:00'], 6 => ['06:00', '23:00'], 7 => ['06:00', '23:00'],
+        ],
         'hours_note' => null,
     ],
 
@@ -166,7 +170,7 @@ return [
         'is_demo' => false,
         'is_verified' => false,
         'is_indexable' => false,
-        'verification_note' => 'Prava lokacija (centar, nekadašnji Octagon). Uneti adresu, telefon, mejl i radno vreme u CMS-u, pa verifikovati lokaciju.',
+        'verification_note' => 'Prava lokacija (centar, nekadašnji Octagon). Radno vreme potvrdio vlasnik (svaki dan 06:00-23:00). Uneti adresu, telefon i mejl u CMS-u, pa verifikovati lokaciju.',
         'address_line' => null,
         'city' => 'Pančevo',
         'postal_code' => '26000',
@@ -181,8 +185,8 @@ return [
             'en' => 'Fit Sport in the centre of Pančevo, formerly Octagon.',
         ],
         'intro' => [
-            'sr' => 'Fit Sport u centru Pančeva, na mestu nekadašnjeg Octagona. Adresu, radno vreme, cene i raspored za ovu lokaciju uskoro objavljujemo ovde. Do tada nas pozovi ili pošalji poruku i rado ćemo odgovoriti.',
-            'en' => 'Fit Sport in the centre of Pančevo, in the club formerly known as Octagon. The address, opening hours, prices and schedule for this club will be published here soon. Until then, call us or send a message and we will be glad to help.',
+            'sr' => 'Fit Sport u centru Pančeva, na mestu nekadašnjeg Octagona. Adresu, cene i raspored za ovu lokaciju uskoro objavljujemo ovde. Do tada nas pozovi ili pošalji poruku i rado ćemo odgovoriti.',
+            'en' => 'Fit Sport in the centre of Pančevo, in the club formerly known as Octagon. The address, prices and schedule for this club will be published here soon. Until then, call us or send a message and we will be glad to help.',
         ],
         'story' => [
             'sr' => '<p>Ovo je jedna od tri Fit Sport lokacije u Pančevu. Članovi koji su trenirali u Octagonu prepoznaće mesto. Detalje o prostoru, opremi i programima dodajemo čim budu spremni.</p>',
@@ -195,10 +199,14 @@ return [
             'en' => 'Fit Sport Centar (formerly Octagon), Pančevo',
         ],
         'seo_description' => [
-            'sr' => 'Fit Sport u centru Pančeva, nekadašnji Octagon. Adresa, radno vreme, cene i raspored za ovu lokaciju uskoro.',
-            'en' => 'Fit Sport in the centre of Pančevo, formerly Octagon. Address, opening hours, prices and schedule for this club coming soon.',
+            'sr' => 'Fit Sport u centru Pančeva, nekadašnji Octagon. Adresa, cene i raspored za ovu lokaciju uskoro.',
+            'en' => 'Fit Sport in the centre of Pančevo, formerly Octagon. Address, prices and schedule for this club coming soon.',
         ],
-        'hours' => [],
+        // Owner, 2026-11-22: every club is open daily 06:00-23:00.
+        'hours' => [
+            1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'],
+            5 => ['06:00', '23:00'], 6 => ['06:00', '23:00'], 7 => ['06:00', '23:00'],
+        ],
         'hours_note' => null,
     ],
 

@@ -6,7 +6,7 @@
                 <span v-if="club.demo" class="fs-demo-badge">{{ $t('demo') }}</span>
             </div>
             <p v-if="club.address" class="fs-club__line">{{ club.address }}</p>
-            <p v-if="club.hoursSummary" class="fs-club__line tabular">{{ club.hoursSummary }}</p>
+            <p v-if="club.hoursSummary && !sharedHours" class="fs-club__line tabular">{{ club.hoursSummary }}</p>
             <p v-if="!club.address && !club.phone" class="fs-club__line fs-club__soon">
                 {{ $t('locations.details_soon') }}
             </p>
@@ -35,7 +35,7 @@ import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import type { SiteLocation } from '@/types/models';
 
-/** Every club with its own address, hours and phone (each location has its own number). */
+/** Every club with its own address and phone; hours only when the clubs differ. */
 export default defineComponent({
     name: 'ClubList',
     components: { Link },
@@ -44,6 +44,10 @@ export default defineComponent({
         tabindex: { type: Number as PropType<number | undefined>, default: undefined },
     },
     computed: {
+        /** Hours shared by every club are shown once elsewhere, not repeated here. */
+        sharedHours(): string | null {
+            return this.$page.props.site?.sharedHours ?? null;
+        },
         clubs(): SiteLocation[] {
             return this.$page.props.site?.locations ?? [];
         },

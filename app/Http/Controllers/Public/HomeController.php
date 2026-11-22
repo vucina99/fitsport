@@ -72,6 +72,7 @@ class HomeController extends PublicController
             'sameAs' => array_values(array_filter([
                 $verified['social.instagram'] ?? null,
                 $verified['social.facebook'] ?? null,
+                $verified['social.tiktok'] ?? null,
             ])) ?: null,
         ]);
 

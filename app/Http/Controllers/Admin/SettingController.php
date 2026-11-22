@@ -23,6 +23,7 @@ class SettingController extends Controller
         'contact_email' => ['label' => 'Glavna e-adresa', 'help' => 'Javna adresa za kontakt.'],
         'social_instagram' => ['label' => 'Instagram profil', 'help' => 'Puna adresa, npr. https://www.instagram.com/...'],
         'social_facebook' => ['label' => 'Facebook stranica', 'help' => 'Puna adresa, npr. https://www.facebook.com/...'],
+        'social_tiktok' => ['label' => 'TikTok profil', 'help' => 'Puna adresa, npr. https://www.tiktok.com/@nalog'],
         'analytics_id' => ['label' => 'Google Analytics ID', 'help' => 'Oblik G-XXXXXXX. Merenje se uključuje tek uz pristanak posetioca na kolačiće.'],
     ];
 

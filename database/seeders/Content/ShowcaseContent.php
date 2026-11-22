@@ -44,8 +44,8 @@ return [
             'phone' => '+381 13 000 0201',
             'email' => 'novamisa@fitsport.test',
             'tagline' => [
-                'sr' => 'Mirnija sala u naselju, sa kardio zonom i jutarnjim terminima.',
-                'en' => 'A quieter neighbourhood gym with a cardio area and early sessions.',
+                'sr' => 'Mirnija sala u naselju, sa kardio zonom i studijom za grupne treninge.',
+                'en' => 'A quieter neighbourhood gym with a cardio area and a group class studio.',
             ],
             'intro' => [
                 'sr' => 'Klub za one koji žele da treniraju blizu kuće. Prostrana kardio zona, sprave za ceo trup i mali studio za grupne treninge, uz parking u dvorištu zgrade.',
@@ -72,13 +72,13 @@ return [
             'highlights' => [
                 'sr' => [
                     ['title' => 'Dnevno svetlo', 'text' => 'Sala u prizemlju sa velikim prozorima.'],
-                    ['title' => 'Jutarnji termini', 'text' => 'Otvoreno od 07:00 radnim danima.'],
+                    ['title' => 'Rani termini', 'text' => 'Sala je otvorena od 06:00, i vikendom.'],
                     ['title' => 'Mali studio', 'text' => 'Grupni treninzi do dvanaest ljudi.'],
                     ['title' => 'Parking u dvorištu', 'text' => 'Mesto za auto i bicikl ispred ulaza.'],
                 ],
                 'en' => [
                     ['title' => 'Daylight', 'text' => 'A ground floor gym with large windows.'],
-                    ['title' => 'Early sessions', 'text' => 'Open from 07:00 on weekdays.'],
+                    ['title' => 'Early sessions', 'text' => 'Open from 06:00, weekends included.'],
                     ['title' => 'Small studio', 'text' => 'Group classes of up to twelve people.'],
                     ['title' => 'Courtyard parking', 'text' => 'Space for cars and bikes by the entrance.'],
                 ],
@@ -87,7 +87,7 @@ return [
                 'sr' => ['Kardio zona', 'Kružni trening', 'Studio za grupne treninge', 'Svlačionice sa tuševima', 'Parking', 'Probni trening'],
                 'en' => ['Cardio area', 'Circuit training', 'Group class studio', 'Changing rooms with showers', 'Parking', 'Trial session'],
             ],
-            'hours' => [1 => ['07:00', '22:00'], 2 => ['07:00', '22:00'], 3 => ['07:00', '22:00'], 4 => ['07:00', '22:00'], 5 => ['07:00', '22:00'], 6 => ['08:00', '20:00'], 7 => null],
+            'hours' => [1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'], 5 => ['06:00', '23:00'], 6 => ['06:00', '23:00'], 7 => ['06:00', '23:00']],
         ],
 
         'centar-pancevo' => [
@@ -124,13 +124,13 @@ return [
                 'sr' => [
                     ['title' => 'Ring za boks', 'text' => 'Ring i džakovi za borilačke treninge.'],
                     ['title' => 'Platforme za snagu', 'text' => 'Četiri mesta za čučanj, mrtvo i benč.'],
-                    ['title' => 'Do 23:00', 'text' => 'Treninzi i kasno uveče radnim danima.'],
+                    ['title' => 'Do 23:00', 'text' => 'Trening i kasno uveče, svakog dana.'],
                     ['title' => 'Centar grada', 'text' => 'Dva minuta od glavnog trga.'],
                 ],
                 'en' => [
                     ['title' => 'Boxing ring', 'text' => 'A ring and bags for combat training.'],
                     ['title' => 'Lifting platforms', 'text' => 'Four stations for squat, deadlift and bench.'],
-                    ['title' => 'Until 23:00', 'text' => 'Late evening sessions on weekdays.'],
+                    ['title' => 'Until 23:00', 'text' => 'Late evening training, every day.'],
                     ['title' => 'City centre', 'text' => 'Two minutes from the main square.'],
                 ],
             ],
@@ -138,7 +138,7 @@ return [
                 'sr' => ['Ring za boks', 'Platforme za dizanje', 'Kardio zona', 'Grupni treninzi', 'Personalni treninzi', 'Svlačionice sa tuševima'],
                 'en' => ['Boxing ring', 'Lifting platforms', 'Cardio area', 'Group classes', 'Personal training', 'Changing rooms with showers'],
             ],
-            'hours' => [1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'], 5 => ['06:00', '23:00'], 6 => ['08:00', '22:00'], 7 => ['09:00', '21:00']],
+            'hours' => [1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'], 5 => ['06:00', '23:00'], 6 => ['06:00', '23:00'], 7 => ['06:00', '23:00']],
         ],
     ],
 
@@ -173,8 +173,8 @@ return [
             'title' => ['sr' => 'Radno vreme tokom novogodišnjih praznika', 'en' => 'Opening hours over the New Year holidays'],
             'excerpt' => ['sr' => 'Svi klubovi rade i za praznike, uz skraćeno radno vreme prvog januara.', 'en' => 'All clubs stay open over the holidays, with shorter hours on 1 January.'],
             'body' => [
-                'sr' => '<p>Klubovi rade tokom celih praznika. Jedina promena je prvi januar, kada su sva tri kluba otvorena od 10:00 do 18:00.</p><p>Grupni treninzi se ne održavaju 1. i 2. januara, a od 3. januara raspored je ponovo uobičajen.</p>',
-                'en' => '<p>The clubs stay open throughout the holidays. The only change is 1 January, when all three clubs open from 10:00 to 18:00.</p><p>There are no group classes on 1 and 2 January; the usual timetable is back from 3 January.</p>',
+                'sr' => '<p>Klubovi rade tokom celih praznika, kao i obično od 06:00 do 23:00. Jedina promena je prvi januar, kada su sva tri kluba otvorena od 10:00 do 18:00.</p><p>Grupni treninzi se ne održavaju 1. i 2. januara, a od 3. januara raspored je ponovo uobičajen.</p>',
+                'en' => '<p>The clubs stay open throughout the holidays, as usual from 06:00 to 23:00. The only change is 1 January, when all three clubs open from 10:00 to 18:00.</p><p>There are no group classes on 1 and 2 January; the usual timetable is back from 3 January.</p>',
             ],
         ],
         [

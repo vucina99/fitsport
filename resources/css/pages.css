@@ -398,6 +398,14 @@
     aspect-ratio: auto;
 }
 
+/* Keeps the club name and text readable over any photo */
+.fs-loc__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 20, 26, 0.25) 0%, rgba(7, 20, 26, 0.55) 45%, rgba(7, 20, 26, 0.92) 100%);
+}
+
 .fs-loc__top {
     display: flex;
     align-items: center;

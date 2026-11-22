@@ -15,13 +15,14 @@
                         <p v-if="site.email" class="fs-footer__mail">
                             <a :href="`mailto:${site.email}`">{{ site.email }}</a>
                         </p>
+                        <div v-if="site.sharedHours">
+                            <h2>{{ $t('footer.hours') }}</h2>
+                            <p class="fs-footer__hours tabular">{{ site.sharedHours }}</p>
+                            <p class="fs-footer__note">{{ $t('footer.hours_all') }}</p>
+                        </div>
                         <div v-if="site.socials.length">
                             <h2>{{ $t('footer.follow') }}</h2>
-                            <ul>
-                                <li v-for="social in site.socials" :key="social.key">
-                                    <a :href="social.href" rel="noopener" target="_blank">{{ social.label }}</a>
-                                </li>
-                            </ul>
+                            <SocialLinks />
                         </div>
                     </div>
                 </div>
@@ -68,11 +69,12 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import ClubList from './ClubList.vue';
+import SocialLinks from './SocialLinks.vue';
 import type { SiteInfo } from '@/types/models';
 
 export default defineComponent({
     name: 'SiteFooter',
-    components: { Link, ClubList },
+    components: { Link, ClubList, SocialLinks },
     data() {
         return {
             exploreKeys: ['about', 'locations', 'equipment', 'gallery', 'corporate', 'partners', 'news'],

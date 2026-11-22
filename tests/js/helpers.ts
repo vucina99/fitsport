@@ -21,6 +21,7 @@ export const testSite: SiteInfo = {
     address: null,
     hoursSummary: null,
     socials: [],
+    sharedHours: null,
     locations: [
         {
             id: 1,

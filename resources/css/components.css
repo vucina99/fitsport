@@ -1590,3 +1590,148 @@ select.fs-field__control + .fs-field__label {
 .fs-clubs--light .fs-club__phone:hover {
     color: var(--accent-ink);
 }
+
+/* ---------- Font Awesome icons (inline SVG) and social links ---------- */
+.fs-fa {
+    display: block;
+    width: 1em;
+    height: 1em;
+}
+
+.fs-footer ul.fs-socials,
+.fs-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-footer .fs-socials a,
+.fs-socials a {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    min-height: 0;
+    border-radius: 50%;
+    font-size: 18px;
+    text-decoration: none;
+    transition:
+        background-color var(--dur-1) var(--ease),
+        border-color var(--dur-1) var(--ease),
+        color var(--dur-1) var(--ease);
+}
+
+.fs-socials--dark a {
+    border: 1px solid var(--night-line);
+    background: rgba(238, 243, 245, 0.06);
+    color: var(--on-night);
+}
+
+.fs-footer .fs-socials--dark a:hover,
+.fs-socials--dark a:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.fs-socials--light a {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--color-dark);
+}
+
+.fs-socials--light a:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+/* ---------- Opening hours shown once for all clubs ---------- */
+.fs-footer__hours {
+    margin: 0;
+    font-weight: 600;
+    color: var(--on-night);
+}
+
+.fs-footer__note {
+    margin: 2px 0 0;
+    font-size: var(--fs-sm);
+    color: var(--on-night-3);
+}
+
+.fs-hoursline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 var(--s-8);
+    padding: var(--s-3) var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+}
+
+.fs-hoursline .fs-fa {
+    font-size: 16px;
+    color: var(--accent-ink);
+}
+
+.fs-hoursline strong {
+    color: var(--ink);
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.fs-contact__facts {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+}
+
+.fs-way__icon .fs-fa {
+    font-size: 20px;
+}
+
+.fs-contact__social {
+    margin-top: var(--s-6);
+}
+
+.fs-contact__social h3 {
+    margin: 0 0 var(--s-3);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-2);
+}
+
+.fs-pick__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+    margin-bottom: var(--s-4);
+}
+
+.fs-pick__head .fs-pick__title {
+    margin: 0;
+}
+
+.fs-pick__hours {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--on-night-2);
+}
+
+.fs-pick__hours .fs-fa {
+    font-size: 15px;
+    color: var(--accent);
+}

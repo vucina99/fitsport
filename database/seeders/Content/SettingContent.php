@@ -17,5 +17,6 @@ return [
     'contact.email' => ['value' => 'kontakt@fitsport.co.rs', 'verified' => true, 'note' => $source],
     'social.instagram' => ['value' => 'https://www.instagram.com/fitsport.pancevo/', 'verified' => true, 'note' => $source],
     'social.facebook' => ['value' => 'https://www.facebook.com/FitSportHealthFitnessClub', 'verified' => true, 'note' => $source],
+    'social.tiktok' => ['value' => null, 'verified' => false, 'note' => 'Nije na starom sajtu. Uneti link TikTok profila u Podešavanjima.'],
     'analytics.id' => ['value' => null, 'verified' => false, 'note' => 'Nije podešeno. Analitika zahteva saglasnost za kolačiće.'],
 ];

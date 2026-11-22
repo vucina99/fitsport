@@ -13,7 +13,7 @@
             loading="lazy"
         />
         <div class="fs-loc__top">
-            <span v-if="location.hoursSummary" class="tabular">{{ location.hoursSummary }}</span>
+            <span v-if="location.hoursSummary && !sharedHours" class="tabular">{{ location.hoursSummary }}</span>
             <span v-else></span>
             <span v-if="location.demo" class="fs-demo-badge">{{ $t('demo') }}</span>
         </div>
@@ -43,6 +43,10 @@ export default defineComponent({
         index: { type: Number, default: 0 },
     },
     computed: {
+        /** Hours shared by every club are shown once elsewhere, not repeated here. */
+        sharedHours(): string | null {
+            return this.$page.props.site?.sharedHours ?? null;
+        },
         artImage(): ArtImage | null {
             const hero = this.location.hero;
             return hero

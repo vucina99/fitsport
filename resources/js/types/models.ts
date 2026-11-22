@@ -63,6 +63,8 @@ export interface SiteInfo {
     hoursSummary: string | null;
     socials: { key: string; label: string; href: string }[];
     locations: SiteLocation[];
+    /** Set when every club keeps the same hours, so they are shown once. */
+    sharedHours: string | null;
 }
 
 export interface FlashMessages {

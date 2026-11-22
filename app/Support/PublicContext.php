@@ -83,10 +83,12 @@ class PublicContext
     {
         $location = $this->primaryLocation();
         $phone = Setting::get('contact.phone') ?? $location?->phone;
+        $locations = $this->locations($locale);
 
         $socials = collect([
             'instagram' => 'Instagram',
             'facebook' => 'Facebook',
+            'tiktok' => 'TikTok',
         ])->map(fn (string $label, string $key) => [
             'key' => $key,
             'label' => $label,
@@ -101,8 +103,22 @@ class PublicContext
             'address' => $location ? $this->address($location) : null,
             'hoursSummary' => $location ? $this->hoursSummary($location, $locale) : null,
             'socials' => $socials,
-            'locations' => $this->locations($locale),
+            'locations' => $locations,
+            'sharedHours' => $this->sharedHours($locations),
         ];
+    }
+
+    /**
+     * One line for the whole site when every club keeps the same hours, so the
+     * hours are shown once instead of under each club.
+     *
+     * @param  list<array<string, mixed>>  $locations
+     */
+    public function sharedHours(array $locations): ?string
+    {
+        $summaries = array_unique(array_map(fn (array $club) => $club['hoursSummary'], $locations));
+
+        return count($locations) > 0 && count($summaries) === 1 ? $summaries[0] : null;
     }
 
     public function address(Location $location): ?string

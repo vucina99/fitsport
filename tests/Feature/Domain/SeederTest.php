@@ -123,7 +123,10 @@ class SeederTest extends TestCase
             $this->assertNull($location->latitude, $slug);
             $this->assertNull($location->longitude, $slug);
             $this->assertNull($location->map_url, $slug);
-            $this->assertSame(0, $location->openingHours()->count(), $slug);
+            // Hours were confirmed by the owner: every club is open daily 06:00-23:00.
+            $this->assertSame(7, $location->openingHours()->count(), $slug);
+            $this->assertSame(['06:00'], $location->openingHours->map->opensAtShort()->unique()->values()->all(), $slug);
+            $this->assertSame(['23:00'], $location->openingHours->map->closesAtShort()->unique()->values()->all(), $slug);
 
             // Placeholder prices and sessions for these clubs stay flagged as demo.
             $this->assertSame(0, $location->pricePlans()->where('is_demo', false)->count(), $slug);

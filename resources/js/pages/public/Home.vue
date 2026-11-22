@@ -34,7 +34,15 @@
 
         <section v-if="clubs.length" class="fs-pick" aria-labelledby="pick-title">
             <div class="container-xxl">
-                <h2 id="pick-title" class="fs-pick__title">{{ $t('home.choose_location') }}</h2>
+                <div class="fs-pick__head">
+                    <h2 id="pick-title" class="fs-pick__title">{{ $t('home.choose_location') }}</h2>
+                    <p v-if="site.sharedHours" class="fs-pick__hours">
+                        <FaIcon :icon="clockIcon" />
+                        <span
+                            >{{ $t('home.pick_hours') }} · <span class="tabular">{{ site.sharedHours }}</span></span
+                        >
+                    </p>
+                </div>
                 <ul class="fs-pick__grid">
                     <li v-for="club in clubs" :key="club.slug" class="fs-pickcard">
                         <p class="fs-pickcard__brand">
@@ -50,7 +58,7 @@
                                 <dt>{{ $t('locations.address') }}</dt>
                                 <dd>{{ club.address || $t('locations.details_soon') }}</dd>
                             </div>
-                            <div v-if="club.hoursSummary">
+                            <div v-if="club.hoursSummary && !site.sharedHours">
                                 <dt>{{ $t('locations.hours') }}</dt>
                                 <dd class="tabular">{{ club.hoursSummary }}</dd>
                             </div>
@@ -182,8 +190,10 @@
 
 <script lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { faClock } from '@fortawesome/free-regular-svg-icons';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
+import FaIcon from '@/components/ui/FaIcon.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
 import ProgramRows from '@/components/public/ProgramRows.vue';
@@ -193,7 +203,7 @@ import type { SiteInfo, SiteLocation } from '@/types/models';
 
 export default defineComponent({
     name: 'HomePage',
-    components: { Link, ArrowIcon, CtaBand, NewsCard, ProgramRows },
+    components: { Link, ArrowIcon, CtaBand, FaIcon, NewsCard, ProgramRows },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },
@@ -203,6 +213,9 @@ export default defineComponent({
         pricesLocation: { type: String as PropType<string | null>, default: null },
         upcoming: { type: Array as PropType<SessionItem[]>, default: () => [] },
         news: { type: Array as PropType<NewsItem[]>, default: () => [] },
+    },
+    data() {
+        return { clockIcon: faClock };
     },
     computed: {
         site(): SiteInfo {

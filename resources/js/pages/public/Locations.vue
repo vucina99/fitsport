@@ -9,6 +9,13 @@
 
         <section class="fs-section">
             <div class="container-xxl">
+                <p v-if="sharedHours && locations.length" class="fs-hoursline">
+                    <FaIcon :icon="clockIcon" />
+                    <span
+                        ><strong>{{ $t('footer.hours') }}</strong> {{ sharedHours }} ·
+                        {{ $t('footer.hours_all') }}</span
+                    >
+                </p>
                 <div v-if="locations.length" class="fs-locations">
                     <LocationTile v-for="location in locations" :key="location.id" :location="location" />
                 </div>
@@ -28,8 +35,10 @@
                         </h2>
                         <p class="fs-row__text">
                             <template v-if="location.address">{{ location.address }}</template>
-                            <template v-if="location.address && location.hoursSummary"><br /></template>
-                            <span v-if="location.hoursSummary" class="tabular">{{ location.hoursSummary }}</span>
+                            <template v-if="location.address && location.hoursSummary && !sharedHours"><br /></template>
+                            <span v-if="location.hoursSummary && !sharedHours" class="tabular">{{
+                                location.hoursSummary
+                            }}</span>
                         </p>
                         <span class="fs-row__meta">
                             <ArrowIcon class-name="fs-finder__arrow" />
@@ -45,8 +54,10 @@
 
 <script lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { faClock } from '@fortawesome/free-regular-svg-icons';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
+import FaIcon from '@/components/ui/FaIcon.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
 import LocationTile from '@/components/public/LocationTile.vue';
 import PageHead from '@/components/public/PageHead.vue';
@@ -55,11 +66,20 @@ import type { LocationCard, PagePayload } from '@/types/content';
 
 export default defineComponent({
     name: 'LocationsPage',
-    components: { Link, ArrowIcon, CtaBand, LocationTile, PageHead },
+    components: { Link, ArrowIcon, CtaBand, FaIcon, LocationTile, PageHead },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },
         locations: { type: Array as PropType<LocationCard[]>, default: () => [] },
+    },
+    data() {
+        return { clockIcon: faClock };
+    },
+    computed: {
+        /** Hours shared by every club are shown once elsewhere, not repeated here. */
+        sharedHours(): string | null {
+            return this.$page.props.site?.sharedHours ?? null;
+        },
     },
 });
 </script>

@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\ActivityLog;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\PublicContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -32,6 +33,7 @@ class SettingsAdminTest extends TestCase
                 'contact_email' => 'info@example.com',
                 'social_instagram' => 'https://www.instagram.com/example',
                 'social_facebook' => '',
+                'social_tiktok' => '',
                 'analytics_id' => '',
             ], $values),
             'verified' => $verified,
@@ -55,7 +57,7 @@ class SettingsAdminTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/settings/Edit')
-                ->has('fields', 6)
+                ->has('fields', 7)
                 ->where('fields.1.key', 'contact.phone')
                 ->where('fields.1.value', '+381 13 111 111')
                 ->where('fields.1.is_verified', true)
@@ -74,6 +76,23 @@ class SettingsAdminTest extends TestCase
             ->assertSessionHasErrors(['values.site_name', 'values.contact_email', 'values.social_instagram', 'values.analytics_id']);
 
         $this->assertDatabaseCount('settings', 0);
+    }
+
+    public function test_tiktok_accepts_only_a_tiktok_profile_and_reaches_the_site(): void
+    {
+        foreach (['https://evil.example.com/@fitsport', 'http://www.tiktok.com/@fitsport', 'https://www.tiktok.com/video/123'] as $bad) {
+            $this->actingAs($this->admin())
+                ->put('/admin/settings', $this->payload(['social_tiktok' => $bad]))
+                ->assertSessionHasErrors('values.social_tiktok');
+        }
+
+        $this->actingAs($this->admin())
+            ->put('/admin/settings', $this->payload(['social_tiktok' => 'https://www.tiktok.com/@fitsport.test']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('https://www.tiktok.com/@fitsport.test', Setting::get('social.tiktok'));
+        $socials = app(PublicContext::class)->site('sr')['socials'];
+        $this->assertContains('tiktok', array_column($socials, 'key'));
     }
 
     public function test_empty_value_cannot_be_marked_verified(): void

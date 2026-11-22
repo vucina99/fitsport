@@ -24,6 +24,7 @@ return [
     'draft_banner' => 'Draft document. The text is awaiting legal review and is not final.',
     'today' => 'Today',
     'rsd' => 'RSD',
+    'social_open' => ':name, opens in a new window',
     'opens_new_tab' => 'opens in a new tab',
 
     'nav' => [
@@ -95,6 +96,8 @@ return [
         'explore' => 'Explore',
         'training' => 'Training',
         'contact' => 'Contact',
+        'hours' => 'Opening hours',
+        'hours_all' => 'The same at all three clubs',
         'follow' => 'Follow us',
         'rights' => 'All rights reserved.',
         'legal' => 'Legal',
@@ -102,6 +105,7 @@ return [
 
     'home' => [
         'hero_kicker' => 'Pančevo · three clubs',
+        'pick_hours' => 'All three clubs',
         'choose_location' => 'Choose your club',
         'programs_line' => 'Gym floor · HIIT · Tae Bo · Zumba · Personal training',
         'facts_equipment' => 'Technogym',

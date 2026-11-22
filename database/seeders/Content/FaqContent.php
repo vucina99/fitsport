@@ -18,7 +18,7 @@ return [
     [
         'category' => 'opste', 'sort_order' => 2, 'status' => 'published', 'admin_note' => null,
         'question' => ['sr' => 'Koje je radno vreme?', 'en' => 'What are the opening hours?'],
-        'answer' => ['sr' => 'Teretana u TC Big Fashion radi svakog dana od 06:00 do 23:00, i radnim danima i vikendom.', 'en' => 'The gym at the Big Fashion centre is open every day from 06:00 to 23:00, on weekdays and at weekends.'],
+        'answer' => ['sr' => 'Sva tri kluba, Big Fashion, Nova Misa i Centar, rade svakog dana od 06:00 do 23:00, i radnim danima i vikendom.', 'en' => 'All three clubs, Big Fashion, Nova Misa and Centar, are open every day from 06:00 to 23:00, on weekdays and at weekends.'],
     ],
     [
         'category' => 'lokacija', 'sort_order' => 3, 'status' => 'published', 'admin_note' => null,

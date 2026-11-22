@@ -19,6 +19,7 @@ class SettingsRequest extends FormRequest
         'contact_email' => 'contact.email',
         'social_instagram' => 'social.instagram',
         'social_facebook' => 'social.facebook',
+        'social_tiktok' => 'social.tiktok',
         'analytics_id' => 'analytics.id',
     ];
 
@@ -39,6 +40,7 @@ class SettingsRequest extends FormRequest
             'values.contact_email' => ['nullable', 'email:rfc', 'max:255'],
             'values.social_instagram' => ['nullable', 'url:https', 'max:255', 'regex:#^https://(www\.)?instagram\.com/#i'],
             'values.social_facebook' => ['nullable', 'url:https', 'max:255', 'regex:#^https://(www\.|m\.)?facebook\.com/#i'],
+            'values.social_tiktok' => ['nullable', 'url:https', 'max:255', 'regex:#^https://(www\.)?tiktok\.com/@[A-Za-z0-9._]+/?$#i'],
             'values.analytics_id' => ['nullable', 'string', 'max:30', 'regex:/^(G|GT|AW)-[A-Z0-9]{4,20}$/'],
             'verified' => ['nullable', 'array'],
         ];
@@ -79,6 +81,7 @@ class SettingsRequest extends FormRequest
             'values.contact_email' => 'e-adresa',
             'values.social_instagram' => 'Instagram',
             'values.social_facebook' => 'Facebook',
+            'values.social_tiktok' => 'TikTok',
             'values.analytics_id' => 'Analytics ID',
         ];
     }
@@ -92,6 +95,7 @@ class SettingsRequest extends FormRequest
             'values.contact_phone.regex' => 'Telefon sme da sadrži samo cifre, razmake i znakove + ( ) / . -',
             'values.social_instagram.regex' => 'Unesite adresu profila na instagram.com.',
             'values.social_facebook.regex' => 'Unesite adresu stranice na facebook.com.',
+            'values.social_tiktok.regex' => 'Unesite adresu profila u obliku https://www.tiktok.com/@nalog.',
             'values.analytics_id.regex' => 'Unesite Google Analytics ID u obliku G-XXXXXXX.',
         ];
     }

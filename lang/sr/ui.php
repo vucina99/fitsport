@@ -24,6 +24,7 @@ return [
     'draft_banner' => 'Nacrt dokumenta. Tekst čeka pravnu proveru i nije konačan.',
     'today' => 'Danas',
     'rsd' => 'RSD',
+    'social_open' => ':name, otvara se u novom prozoru',
     'opens_new_tab' => 'otvara se u novom prozoru',
 
     'nav' => [
@@ -95,6 +96,8 @@ return [
         'explore' => 'Istraži',
         'training' => 'Trening',
         'contact' => 'Kontakt',
+        'hours' => 'Radno vreme',
+        'hours_all' => 'Isto u sva tri kluba',
         'follow' => 'Prati nas',
         'rights' => 'Sva prava zadržana.',
         'legal' => 'Pravno',
@@ -102,6 +105,7 @@ return [
 
     'home' => [
         'hero_kicker' => 'Pančevo · tri kluba',
+        'pick_hours' => 'Sva tri kluba',
         'choose_location' => 'Izaberi svoj klub',
         'programs_line' => 'Teretana · HIIT · Tae Bo · Zumba · Personalni treninzi',
         'facts_equipment' => 'Technogym',
