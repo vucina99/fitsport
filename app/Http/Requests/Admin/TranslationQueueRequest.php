@@ -14,7 +14,8 @@ class TranslationQueueRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->canAccessAdmin();
+        // The queue leads to content editors, so reception has no use for it.
+        return (bool) $this->user()?->canManageContent();
     }
 
     /**

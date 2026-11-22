@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class SeoAuditTest extends PublicTestCase
 {
-    private const LOCATION_SLUGS = ['big-fashion-pancevo', 'nova-misa-pancevo', 'zagrebacka-pancevo'];
+    private const LOCATION_SLUGS = ['big-fashion-pancevo', 'nova-misa-pancevo', 'centar-pancevo'];
 
     protected function setUp(): void
     {
@@ -122,8 +122,11 @@ class SeoAuditTest extends PublicTestCase
     public function test_location_landing_copy_is_substantive_distinct_and_uses_safe_markup(): void
     {
         $stories = [];
+        // Full landing copy is required once a club is verified and indexable.
+        $indexable = Location::query()->indexable()->pluck('slug')->all();
+        $this->assertNotEmpty($indexable);
 
-        foreach (self::LOCATION_SLUGS as $slug) {
+        foreach ($indexable as $slug) {
             $location = Location::query()->where('slug', $slug)->sole();
 
             foreach (['sr', 'en'] as $locale) {
@@ -159,26 +162,23 @@ class SeoAuditTest extends PublicTestCase
         }
     }
 
-    public function test_demo_location_copy_describes_a_concept_without_claiming_a_real_branch(): void
+    public function test_unverified_location_copy_states_no_unconfirmed_facts(): void
     {
-        $forbidden = ['posetite nas', 'poseti nas', 'nalazimo se', 'otvaramo', 'otvoreno od', 'uskoro', 'visit us', 'we are located', 'opening soon', 'now open', 'find us at'];
-
-        foreach (['nova-misa-pancevo', 'zagrebacka-pancevo'] as $slug) {
+        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
             $location = Location::query()->where('slug', $slug)->sole();
 
             foreach (['sr', 'en'] as $locale) {
-                $copy = mb_strtolower(implode(' ', [
+                $copy = implode(' ', [
                     $location->getTranslation('tagline', $locale),
                     $location->getTranslation('intro', $locale),
                     strip_tags((string) $location->getTranslation('story', $locale)),
+                    $location->getTranslation('seo_title', $locale),
                     $location->getTranslation('seo_description', $locale),
-                ]));
+                ]);
 
-                foreach ($forbidden as $phrase) {
-                    $this->assertStringNotContainsString($phrase, $copy, "{$slug} {$locale} demo copy claims a real branch: {$phrase}");
-                }
-                $this->assertStringContainsString('demo', $copy, "{$slug} {$locale} copy must say it is demo content");
-                $this->assertStringContainsString('demo', mb_strtolower($location->getTranslation('seo_title', $locale)));
+                // No opening times, phone numbers or street numbers until the owner confirms them.
+                $this->assertDoesNotMatchRegularExpression('/\d{1,2}[:.]\d{2}|\+381|\d{3}[ \/-]?\d{3}|\d+[a-z]?,/iu', $copy, "{$slug} {$locale} states an unconfirmed fact");
+                $this->assertStringNotContainsString('demo', mb_strtolower($copy), "{$slug} {$locale} is a real club, not a demo");
             }
         }
     }

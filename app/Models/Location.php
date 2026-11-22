@@ -146,13 +146,14 @@ class Location extends Model implements HasRichText
     }
 
     /**
-     * True when the page may only be shown as a labelled, noindex preview.
+     * True when the page may only be shown as a labelled, noindex preview (demo or unpublished).
+     * A published real club that is not verified yet is public, but stays noindex and
+     * without structured data (see isIndexable and allowsStructuredData).
      */
     public function isPreviewOnly(): bool
     {
         return $this->is_demo
-            || $this->status !== ContentStatus::Published
-            || ! $this->is_verified;
+            || $this->status !== ContentStatus::Published;
     }
 
     /**

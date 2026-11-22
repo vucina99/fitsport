@@ -63,7 +63,7 @@ test.describe('responsive layout', () => {
     test('primary tap targets are at least 44px on phones', async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 780 });
         await page.goto('/');
-        for (const selector of ['.fs-menu-btn', '.fs-hero__actions .fs-btn', '.fs-finder__item a']) {
+        for (const selector of ['.fs-menu-btn', '.fs-hero__actions .fs-btn', '.fs-pickcard__phone']) {
             const boxes = await page
                 .locator(selector)
                 .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));

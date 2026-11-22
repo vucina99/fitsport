@@ -11,7 +11,7 @@
                         {{ $t('home.cta_button') }}
                         <ArrowIcon />
                     </Link>
-                    <a v-if="site.phoneHref" :href="site.phoneHref" class="fs-btn fs-btn--ghost">{{ site.phone }}</a>
+                    <Link :href="$url('locations')" class="fs-btn fs-btn--ghost">{{ $t('locations.all_clubs') }}</Link>
                 </div>
             </div>
         </div>
@@ -22,7 +22,6 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
-import type { SiteInfo } from '@/types/models';
 
 export default defineComponent({
     name: 'CtaBand',
@@ -30,11 +29,6 @@ export default defineComponent({
     props: {
         title: { type: String, default: '' },
         text: { type: String, default: '' },
-    },
-    computed: {
-        site(): SiteInfo {
-            return this.$page.props.site;
-        },
     },
 });
 </script>

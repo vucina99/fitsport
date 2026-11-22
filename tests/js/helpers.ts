@@ -21,6 +21,34 @@ export const testSite: SiteInfo = {
     address: null,
     hoursSummary: null,
     socials: [],
+    locations: [
+        {
+            id: 1,
+            slug: 'big-fashion-pancevo',
+            name: 'Big Fashion',
+            demo: false,
+            verified: true,
+            address: 'Miloša Obrenovića 12, Pančevo',
+            phone: '013 000 000',
+            phoneHref: 'tel:+38113000000',
+            email: null,
+            hoursSummary: '06:00-23:00',
+            href: '/lokacije/big-fashion-pancevo',
+        },
+        {
+            id: 2,
+            slug: 'centar-pancevo',
+            name: 'Centar',
+            demo: false,
+            verified: false,
+            address: null,
+            phone: null,
+            phoneHref: null,
+            email: null,
+            hoursSummary: null,
+            href: '/lokacije/centar-pancevo',
+        },
+    ],
 };
 
 export interface MountPageOptions {

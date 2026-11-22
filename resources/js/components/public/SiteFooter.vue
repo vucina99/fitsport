@@ -30,14 +30,10 @@
                 </nav>
                 <div>
                     <h2>{{ $t('footer.contact') }}</h2>
-                    <address>
-                        <span v-if="site.address" class="d-block mb-2">{{ site.address }}</span>
-                        <span v-if="site.hoursSummary" class="d-block mb-2 tabular">{{ site.hoursSummary }}</span>
-                        <a v-if="site.phone && site.phoneHref" :href="site.phoneHref" class="d-block mb-1">{{
-                            site.phone
-                        }}</a>
-                        <a v-if="site.email" :href="`mailto:${site.email}`" class="d-block">{{ site.email }}</a>
-                    </address>
+                    <ClubList />
+                    <p v-if="site.email" class="mt-4 mb-0">
+                        <a :href="`mailto:${site.email}`">{{ site.email }}</a>
+                    </p>
                     <template v-if="site.socials.length">
                         <h2 class="mt-4">{{ $t('footer.follow') }}</h2>
                         <ul>
@@ -69,11 +65,12 @@
 <script lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
+import ClubList from './ClubList.vue';
 import type { SiteInfo } from '@/types/models';
 
 export default defineComponent({
     name: 'SiteFooter',
-    components: { Link },
+    components: { Link, ClubList },
     data() {
         return {
             exploreKeys: ['about', 'locations', 'equipment', 'gallery', 'corporate', 'partners', 'news'],

@@ -8,8 +8,8 @@ use App\Models\PriceCategory;
 use App\Models\PricePlan;
 
 /**
- * Price categories and per-location plans. Plans of demo locations are
- * always flagged is_demo; every seeded plan is needs_confirmation.
+ * Price categories and per-location plans. Plans of demo or not yet verified
+ * locations are always flagged is_demo; every seeded plan is needs_confirmation.
  */
 class PricingSeeder extends ContentSeeder
 {
@@ -45,7 +45,8 @@ class PricingSeeder extends ContentSeeder
                     'valid_from' => null,
                     'valid_until' => null,
                     'is_featured' => $row['is_featured'],
-                    'is_demo' => $location->is_demo,
+                    // Sample prices for a club the owner has not verified are never shown as real.
+                    'is_demo' => $location->is_demo || ! $location->is_verified,
                     'needs_confirmation' => true,
                     'confirmation_note' => $row['confirmation_note'],
                     'status' => 'published',

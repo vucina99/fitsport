@@ -73,15 +73,8 @@
 
                 <aside class="fs-drawer__aside">
                     <div class="fs-drawer__card">
-                        <h2>{{ $t('drawer.visit') }}</h2>
-                        <p v-if="site.address">{{ site.address }}</p>
-                        <p v-if="site.hoursSummary" class="tabular">{{ site.hoursSummary }}</p>
-                        <p v-if="site.phone && site.phoneHref">
-                            <a :href="site.phoneHref" :tabindex="open ? 0 : -1">{{ site.phone }}</a>
-                        </p>
-                        <p v-if="site.email">
-                            <a :href="`mailto:${site.email}`" :tabindex="open ? 0 : -1">{{ site.email }}</a>
-                        </p>
+                        <h2>{{ $t('locations.all_clubs') }}</h2>
+                        <ClubList :tabindex="open ? 0 : -1" />
                     </div>
                     <Link :href="$url('contact')" class="fs-btn" :tabindex="open ? 0 : -1">
                         {{ $t('drawer.cta') }}
@@ -102,6 +95,7 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
+import ClubList from './ClubList.vue';
 import LanguageSwitch from './LanguageSwitch.vue';
 import type { NavGroup, SiteInfo } from '@/types/models';
 
@@ -114,7 +108,7 @@ const FOCUSABLE =
  */
 export default defineComponent({
     name: 'SiteDrawer',
-    components: { Link, LanguageSwitch, ArrowIcon },
+    components: { Link, LanguageSwitch, ArrowIcon, ClubList },
     props: {
         open: { type: Boolean, required: true },
     },

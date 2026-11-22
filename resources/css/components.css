@@ -1485,3 +1485,108 @@ select.fs-field__control + .fs-field__label {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* ---------- Club list (every location with its own phone) ---------- */
+.fs-clubs {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-club {
+    display: grid;
+    gap: 2px;
+}
+
+.fs-club__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.fs-club__name {
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    text-decoration: none;
+}
+
+.fs-club__line {
+    margin: 0;
+    font-size: var(--fs-sm);
+}
+
+.fs-club__phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fs-club__phone svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fs-clubs--dark .fs-club + .fs-club {
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--night-line);
+}
+
+.fs-clubs--dark .fs-club__name,
+.fs-clubs--dark .fs-club__phone {
+    color: var(--on-night);
+}
+
+.fs-clubs--dark .fs-club__line {
+    color: var(--on-night-2);
+}
+
+.fs-clubs--dark .fs-club__soon {
+    color: var(--on-night-3);
+}
+
+.fs-clubs--dark a:hover {
+    color: var(--accent);
+}
+
+.fs-clubs--light {
+    gap: var(--s-3);
+}
+
+.fs-clubs--light .fs-club {
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--paper);
+}
+
+.fs-clubs--light .fs-club__name {
+    font-size: var(--fs-md);
+    color: var(--ink);
+}
+
+.fs-clubs--light .fs-club__name:hover {
+    color: var(--accent-ink);
+}
+
+.fs-clubs--light .fs-club__line {
+    color: var(--ink-2);
+}
+
+.fs-clubs--light .fs-club__soon {
+    color: var(--ink-3);
+}
+
+.fs-clubs--light .fs-club__phone {
+    margin-top: var(--s-2);
+    color: var(--color-dark);
+}
+
+.fs-clubs--light .fs-club__phone:hover {
+    color: var(--accent-ink);
+}

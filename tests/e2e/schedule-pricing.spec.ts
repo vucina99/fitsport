@@ -42,12 +42,36 @@ test.describe('pricing', () => {
     });
 });
 
-test.describe('demo location preview', () => {
-    test('is clearly labelled and never indexable', async ({ page }) => {
-        const response = await page.goto('/lokacije/nova-misa-pancevo');
-        test.skip(response?.status() === 404, 'Demo previews are disabled in this environment.');
-        await expect(page.locator('.fs-demo-banner')).toBeVisible();
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+test.describe('club not yet verified', () => {
+    test('is public, honest about missing details and never indexable', async ({ page }) => {
+        const response = await page.goto('/lokacije/centar-pancevo');
+        expect(response?.status()).toBe(200);
+        await expect(page.locator('h1')).toContainText('Centar');
+        // A real club: no demo banner, but also no guessed address, phone or schema.
+        await expect(page.locator('.fs-demo-banner')).toHaveCount(0);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
         await expect(page.locator('script[type="application/ld+json"]', { hasText: 'ExerciseGym' })).toHaveCount(0);
     });
+
+    test('the old Zagrebacka address redirects to Centar', async ({ page }) => {
+        await page.goto('/lokacije/zagrebacka-pancevo');
+        await expect(page).toHaveURL(/\/lokacije\/centar-pancevo$/);
+    });
+});
+
+test.describe('every club on home and contact', () => {
+    for (const path of ['/', '/kontakt']) {
+        test(`${path} lists all three clubs`, async ({ page }) => {
+            await page.goto(path);
+            for (const name of ['Big Fashion', 'Nova Misa', 'Centar']) {
+                await expect(
+                    page
+                        .locator('main')
+                        .getByRole('link', { name: new RegExp(name, 'i') })
+                        .first(),
+                ).toBeVisible();
+            }
+            await expect(page.locator('main a[href="tel:+38113332303"]').first()).toBeVisible();
+        });
+    }
 });

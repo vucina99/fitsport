@@ -100,34 +100,13 @@ return [
         'legal' => 'Pravno',
     ],
 
-    'mobile_cta' => [
-        'pricing' => 'Cene',
-        'call' => 'Pozovi',
-        'schedule' => 'Raspored',
-    ],
-
     'home' => [
-        'today_title' => 'Danas u klubu',
-        'open_now' => 'Otvoreno sada',
-        'closed_now' => 'Trenutno zatvoreno',
-        'hours_today' => 'Radno vreme danas',
-        'next_classes' => 'Sledeći grupni treninzi',
-        'facts_hours' => 'svaki dan',
-        'facts_parking' => 'Besplatan parking',
-        'facts_parking_sub' => 'ispred centra',
+        'hero_kicker' => 'Pančevo · tri kluba',
+        'choose_location' => 'Izaberi svoj klub',
+        'programs_line' => 'Teretana · HIIT · Tae Bo · Zumba · Personalni treninzi',
         'facts_equipment' => 'Technogym',
         'facts_equipment_sub' => 'oprema u celom klubu',
         'cta_pricing' => 'Pogledaj cene',
-        'cta_schedule' => 'Raspored treninga',
-        'finder_title' => 'Brzo do onoga što ti treba',
-        'finder_location' => 'Lokacije',
-        'finder_location_sub' => 'Adresa i radno vreme',
-        'finder_pricing' => 'Cene',
-        'finder_pricing_sub' => 'Od dnevnog termina do paketa',
-        'finder_schedule' => 'Raspored',
-        'finder_schedule_sub' => 'Grupni treninzi ove nedelje',
-        'finder_contact' => 'Kontakt',
-        'finder_contact_sub' => 'Pozovi ili pošalji poruku',
         'locations_kicker' => 'Lokacije',
         'locations_title' => 'Klub blizu tebe',
         'programs_kicker' => 'Programi',
@@ -135,7 +114,6 @@ return [
         'programs_all' => 'Svi programi',
         'pricing_kicker' => 'Cenovnik',
         'pricing_title' => 'Jasne cene, bez ugovora',
-        'pricing_from' => 'Mesečna članarina',
         'pricing_all' => 'Ceo cenovnik',
         'upcoming_kicker' => 'Uskoro u klubu',
         'upcoming_title' => 'Sledeći grupni treninzi',
@@ -150,6 +128,9 @@ return [
     ],
 
     'locations' => [
+        'details_soon' => 'Adresa i telefon uskoro',
+        'call' => 'Pozovi',
+        'all_clubs' => 'Naši klubovi',
         'open' => 'Pogledaj lokaciju',
         'address' => 'Adresa',
         'phone' => 'Telefon',
@@ -302,12 +283,13 @@ return [
     ],
 
     'contact' => [
+        'clubs_title' => 'Klubovi',
+        'general_title' => 'Opšti kontakt',
         'intro' => 'Najbrže je telefonom. Ako ti više odgovara poruka, piši nam i javljamo se u toku radnog vremena.',
         'form_intro' => 'Izaberi temu, ostavi kontakt i napiši šta te zanima.',
         'topics' => ['trial' => 'Probni trening', 'membership' => 'Članarina i cene', 'personal' => 'Personalni trening', 'corporate' => 'Paket za firmu', 'other' => 'Nešto drugo'],
         'form_title' => 'Pošalji poruku',
         'sent' => 'Hvala, poruka je poslata. Javićemo ti se u toku radnog vremena.',
-        'facts_title' => 'Gde i kada',
     ],
 
     'feedback' => [

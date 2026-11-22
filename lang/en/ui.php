@@ -100,34 +100,13 @@ return [
         'legal' => 'Legal',
     ],
 
-    'mobile_cta' => [
-        'pricing' => 'Prices',
-        'call' => 'Call',
-        'schedule' => 'Schedule',
-    ],
-
     'home' => [
-        'today_title' => 'Today at the club',
-        'open_now' => 'Open now',
-        'closed_now' => 'Closed right now',
-        'hours_today' => 'Opening hours today',
-        'next_classes' => 'Next group classes',
-        'facts_hours' => 'every day',
-        'facts_parking' => 'Free parking',
-        'facts_parking_sub' => 'in front of the centre',
+        'hero_kicker' => 'Pančevo · three clubs',
+        'choose_location' => 'Choose your club',
+        'programs_line' => 'Gym floor · HIIT · Tae Bo · Zumba · Personal training',
         'facts_equipment' => 'Technogym',
         'facts_equipment_sub' => 'equipment across the club',
         'cta_pricing' => 'See prices',
-        'cta_schedule' => 'Class schedule',
-        'finder_title' => 'Straight to what you need',
-        'finder_location' => 'Locations',
-        'finder_location_sub' => 'Address and opening hours',
-        'finder_pricing' => 'Prices',
-        'finder_pricing_sub' => 'From day passes to packages',
-        'finder_schedule' => 'Schedule',
-        'finder_schedule_sub' => 'Group classes this week',
-        'finder_contact' => 'Contact',
-        'finder_contact_sub' => 'Call or send a message',
         'locations_kicker' => 'Locations',
         'locations_title' => 'A club near you',
         'programs_kicker' => 'Programs',
@@ -135,7 +114,6 @@ return [
         'programs_all' => 'All programs',
         'pricing_kicker' => 'Pricing',
         'pricing_title' => 'Clear prices, no contracts',
-        'pricing_from' => 'Monthly membership',
         'pricing_all' => 'Full price list',
         'upcoming_kicker' => 'Coming up',
         'upcoming_title' => 'Next group classes',
@@ -150,6 +128,9 @@ return [
     ],
 
     'locations' => [
+        'details_soon' => 'Address and phone coming soon',
+        'call' => 'Call',
+        'all_clubs' => 'Our clubs',
         'open' => 'View location',
         'address' => 'Address',
         'phone' => 'Phone',
@@ -301,12 +282,13 @@ return [
     ],
 
     'contact' => [
+        'clubs_title' => 'Clubs',
+        'general_title' => 'General contact',
         'intro' => 'Calling is quickest. If you prefer to write, send a message and we reply during opening hours.',
         'form_intro' => 'Pick a topic, leave your details and tell us what you need.',
         'topics' => ['trial' => 'Trial session', 'membership' => 'Membership and prices', 'personal' => 'Personal training', 'corporate' => 'Company package', 'other' => 'Something else'],
         'form_title' => 'Send a message',
         'sent' => 'Thank you, your message has been sent. We will get back to you during opening hours.',
-        'facts_title' => 'Where and when',
     ],
 
     'feedback' => [

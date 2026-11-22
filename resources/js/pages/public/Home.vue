@@ -1,114 +1,88 @@
 <template>
     <div>
         <section class="fs-hero">
+            <img
+                class="fs-hero__mark"
+                src="/img/brand/monogram-negative-1080.webp"
+                alt=""
+                width="1068"
+                height="386"
+                fetchpriority="high"
+            />
             <div class="container-xxl">
-                <div class="fs-hero__grid">
-                    <div class="fs-hero__text">
-                        <p class="fs-kicker">{{ kicker }}</p>
-                        <h1 class="fs-display fs-hero__title">
-                            <span v-for="(line, index) in titleLines" :key="index" class="line">
-                                <em v-if="index === titleLines.length - 1 && titleLines.length > 1">{{ line }}</em>
-                                <template v-else>{{ line }}</template>
-                                {{ ' ' }}
-                            </span>
-                        </h1>
-                        <p v-if="page.lead" class="fs-hero__lead">{{ page.lead }}</p>
-                        <div class="fs-hero__actions">
-                            <Link :href="$url('contact')" class="fs-btn">
-                                {{ $t('drawer.cta') }}
-                                <ArrowIcon />
-                            </Link>
-                            <Link :href="$url('pricing')" class="fs-btn fs-btn--ghost">{{
-                                $t('home.cta_pricing')
-                            }}</Link>
-                        </div>
+                <div class="fs-hero__text">
+                    <p class="fs-kicker">{{ $t('home.hero_kicker') }}</p>
+                    <h1 class="fs-display fs-hero__title">
+                        <span v-for="(line, index) in titleLines" :key="index" class="line">
+                            <em v-if="index === titleLines.length - 1 && titleLines.length > 1">{{ line }}</em>
+                            <template v-else>{{ line }}</template>
+                            {{ ' ' }}
+                        </span>
+                    </h1>
+                    <p v-if="page.lead" class="fs-hero__lead">{{ page.lead }}</p>
+                    <div class="fs-hero__actions">
+                        <Link :href="$url('contact')" class="fs-btn">
+                            {{ $t('drawer.cta') }}
+                            <ArrowIcon />
+                        </Link>
+                        <Link :href="$url('pricing')" class="fs-btn fs-btn--ghost">{{ $t('home.cta_pricing') }}</Link>
                     </div>
-
-                    <div class="fs-hero__visual">
-                        <img
-                            class="fs-hero__mark"
-                            src="/img/brand/monogram-1280.webp"
-                            alt=""
-                            width="1280"
-                            height="452"
-                        />
-                        <aside class="fs-today" :aria-label="$t('home.today_title')">
-                            <div class="fs-today__head">
-                                <span class="fs-today__status" :class="{ 'is-open': openNow === true }">
-                                    <span class="fs-today__dot" aria-hidden="true"></span>
-                                    {{ statusLabel }}
-                                </span>
-                                <span v-if="hero.opens && hero.closes" class="fs-today__hours">
-                                    {{ hero.opens }}-{{ hero.closes }}
-                                </span>
-                            </div>
-                            <p class="fs-today__club">
-                                <strong>Fit Sport {{ primaryName }}</strong>
-                                <template v-if="site.address">{{ site.address }}</template>
-                            </p>
-
-                            <p class="fs-today__label">{{ $t('home.next_classes') }}</p>
-                            <ul v-if="nextClasses.length" class="fs-today__list">
-                                <li v-for="session in nextClasses" :key="session.id">
-                                    <time :datetime="session.iso">{{ session.start }}</time>
-                                    <span>
-                                        {{ session.type }}
-                                        <span v-if="session.demo" class="fs-demo-badge ms-1">{{ $t('demo') }}</span>
-                                    </span>
-                                    <small>{{ dayLabel(session) }}</small>
-                                </li>
-                            </ul>
-                            <p v-else class="fs-today__empty">{{ $t('home.upcoming_empty') }}</p>
-
-                            <Link v-if="featuredPrice" :href="$url('pricing')" class="fs-today__price">
-                                <span>
-                                    <small>{{ featuredPrice.name }}</small>
-                                    <strong>{{ featuredPrice.priceFormatted }} {{ $t('rsd') }}</strong>
-                                </span>
-                                <ArrowIcon class-name="" />
-                            </Link>
-                        </aside>
-                    </div>
+                    <p class="fs-hero__programs">{{ $t('home.programs_line') }}</p>
                 </div>
             </div>
         </section>
 
-        <nav class="fs-section--tight" :aria-label="$t('home.finder_title')">
+        <section v-if="clubs.length" class="fs-pick" aria-labelledby="pick-title">
             <div class="container-xxl">
-                <ul class="fs-quick">
-                    <li v-for="item in finder" :key="item.key">
-                        <Link :href="item.href">
-                            <span>
-                                <strong>{{ item.label }}</strong>
-                                <small>{{ item.sub }}</small>
-                            </span>
-                            <ArrowIcon class-name="" />
-                        </Link>
+                <h2 id="pick-title" class="fs-pick__title">{{ $t('home.choose_location') }}</h2>
+                <ul class="fs-pick__grid">
+                    <li v-for="club in clubs" :key="club.slug" class="fs-pickcard">
+                        <p class="fs-pickcard__brand">
+                            Fit Sport
+                            <span v-if="club.demo" class="fs-demo-badge ms-1">{{ $t('demo') }}</span>
+                        </p>
+                        <h3 class="fs-pickcard__name">
+                            <Link :href="club.href">{{ club.name }}</Link>
+                        </h3>
+                        <p v-if="club.tagline" class="fs-pickcard__tagline">{{ club.tagline }}</p>
+                        <dl class="fs-pickcard__facts">
+                            <div>
+                                <dt>{{ $t('locations.address') }}</dt>
+                                <dd>{{ club.address || $t('locations.details_soon') }}</dd>
+                            </div>
+                            <div v-if="club.hoursSummary">
+                                <dt>{{ $t('locations.hours') }}</dt>
+                                <dd class="tabular">{{ club.hoursSummary }}</dd>
+                            </div>
+                        </dl>
+                        <div class="fs-pickcard__actions">
+                            <a v-if="club.phone && club.phoneHref" :href="club.phoneHref" class="fs-pickcard__phone">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"
+                                    />
+                                </svg>
+                                {{ club.phone }}
+                            </a>
+                            <Link
+                                :href="club.href"
+                                class="fs-link-arrow"
+                                :aria-label="`${$t('locations.open')}: Fit Sport ${club.name}`"
+                            >
+                                {{ $t('locations.open') }}
+                                <ArrowIcon class-name="" />
+                            </Link>
+                        </div>
                     </li>
                 </ul>
-            </div>
-        </nav>
-
-        <section v-if="locations.length" class="fs-section fs-section--paper">
-            <div class="container-xxl">
-                <header class="fs-section__head fs-section__head--split">
-                    <div>
-                        <p class="fs-kicker">{{ $t('home.locations_kicker') }}</p>
-                        <h2>{{ $t('home.locations_title') }}</h2>
-                    </div>
-                    <Link :href="$url('locations')" class="fs-link-arrow">
-                        {{ $t('nav.locations') }}
-                        <ArrowIcon class-name="" />
-                    </Link>
-                </header>
-                <div class="fs-locations">
-                    <LocationTile
-                        v-for="(location, index) in locations"
-                        :key="location.id"
-                        :location="location"
-                        :index="index"
-                    />
-                </div>
             </div>
         </section>
 
@@ -211,45 +185,24 @@ import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
-import LocationTile from '@/components/public/LocationTile.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
 import ProgramRows from '@/components/public/ProgramRows.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { LocationCard, NewsItem, PagePayload, PricePlanItem, Program, SessionItem } from '@/types/content';
-import type { SiteInfo } from '@/types/models';
-
-/** Current wall-clock time in Pančevo as "HH:MM" (browser only). */
-function belgradeTime(): string {
-    return new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Europe/Belgrade',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-    }).format(new Date());
-}
+import type { SiteInfo, SiteLocation } from '@/types/models';
 
 export default defineComponent({
     name: 'HomePage',
-    components: { Link, ArrowIcon, CtaBand, LocationTile, NewsCard, ProgramRows },
+    components: { Link, ArrowIcon, CtaBand, NewsCard, ProgramRows },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },
-        hero: {
-            type: Object as PropType<{ hours: string | null; opens: string | null; closes: string | null }>,
-            required: true,
-        },
         locations: { type: Array as PropType<LocationCard[]>, default: () => [] },
         programs: { type: Array as PropType<Program[]>, default: () => [] },
         prices: { type: Array as PropType<PricePlanItem[]>, default: () => [] },
         pricesLocation: { type: String as PropType<string | null>, default: null },
         upcoming: { type: Array as PropType<SessionItem[]>, default: () => [] },
         news: { type: Array as PropType<NewsItem[]>, default: () => [] },
-    },
-    data() {
-        return {
-            // Known only in the browser, so server and client render the same first frame.
-            openNow: null as boolean | null,
-        };
     },
     computed: {
         site(): SiteInfo {
@@ -262,18 +215,10 @@ export default defineComponent({
                 .map((line) => line.trim())
                 .filter(Boolean);
         },
-        primaryName(): string {
-            return this.locations.find((location) => !location.demo)?.name ?? this.pricesLocation ?? '';
-        },
-        kicker(): string {
-            return this.primaryName ? `Pančevo · ${this.primaryName}` : 'Pančevo';
-        },
-        statusLabel(): string {
-            if (this.openNow === null) return this.$t('home.hours_today');
-            return this.openNow ? this.$t('home.open_now') : this.$t('home.closed_now');
-        },
-        nextClasses(): SessionItem[] {
-            return this.upcoming.filter((session) => !session.cancelled).slice(0, 3);
+        /** Every club with its own contact details; taglines come from the location cards. */
+        clubs(): (SiteLocation & { tagline: string | null })[] {
+            const taglines = new Map(this.locations.map((location) => [location.slug, location.tagline]));
+            return (this.site.locations ?? []).map((club) => ({ ...club, tagline: taglines.get(club.slug) ?? null }));
         },
         featuredPrice(): PricePlanItem | undefined {
             return this.prices.find((plan) => plan.featured) ?? this.prices[0];
@@ -281,40 +226,6 @@ export default defineComponent({
         otherPrices(): PricePlanItem[] {
             return this.prices.filter((plan) => plan !== this.featuredPrice).slice(0, 3);
         },
-        finder(): { key: string; label: string; sub: string; href: string }[] {
-            return [
-                {
-                    key: 'locations',
-                    label: this.$t('home.finder_location'),
-                    sub: this.$t('home.finder_location_sub'),
-                    href: this.$url('locations'),
-                },
-                {
-                    key: 'pricing',
-                    label: this.$t('home.finder_pricing'),
-                    sub: this.$t('home.finder_pricing_sub'),
-                    href: this.$url('pricing'),
-                },
-                {
-                    key: 'schedule',
-                    label: this.$t('home.finder_schedule'),
-                    sub: this.$t('home.finder_schedule_sub'),
-                    href: this.$url('schedule'),
-                },
-                {
-                    key: 'contact',
-                    label: this.$t('home.finder_contact'),
-                    sub: this.$t('home.finder_contact_sub'),
-                    href: this.$url('contact'),
-                },
-            ];
-        },
-    },
-    mounted() {
-        if (this.hero.opens && this.hero.closes) {
-            const now = belgradeTime();
-            this.openNow = now >= this.hero.opens && now < this.hero.closes;
-        }
     },
     methods: {
         dayLabel(session: SessionItem): string {

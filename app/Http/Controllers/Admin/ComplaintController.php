@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
 use App\Enums\ComplaintType;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
 use App\Models\ComplaintNote;
@@ -113,8 +112,7 @@ class ComplaintController extends Controller
                 'created_at' => $this->local($note->created_at),
             ])->all(),
             'admins' => User::query()
-                ->where('role', UserRole::Admin->value)
-                ->where('is_active', true)
+                ->inboxStaff()
                 ->orderBy('name')
                 ->get(['id', 'name'])
                 ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name])

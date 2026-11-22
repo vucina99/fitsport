@@ -75,8 +75,12 @@ class ContentVisibilityTest extends TestCase
         $this->assertTrue($real->allowsStructuredData());
         $this->assertTrue($demo->isPreviewOnly());
         $this->assertFalse($demo->allowsStructuredData());
-        $this->assertTrue($unverified->isPreviewOnly());
+        // A published real club awaiting verification is public, but not indexable and without schema.
+        $this->assertFalse($unverified->isPreviewOnly());
+        $this->assertFalse($unverified->isIndexable());
         $this->assertFalse($unverified->allowsStructuredData());
+        $draft = Location::factory()->create(['status' => 'draft', 'is_demo' => false]);
+        $this->assertTrue($draft->isPreviewOnly());
     }
 
     public function test_ordered_scope(): void

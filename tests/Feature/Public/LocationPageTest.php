@@ -197,7 +197,15 @@ class LocationPageTest extends PublicTestCase
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($big));
         $this->assertContains('ExerciseGym', $this->jsonLdTypes($big));
 
-        $this->show('nova-misa-pancevo')->assertNotFound();
-        $this->show('zagrebacka-pancevo')->assertNotFound();
+        // Real but unverified clubs are reachable from the menu, yet stay out of the index and schema.
+        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
+            $response = $this->show($slug);
+            $response->assertOk();
+            $this->assertStringContainsString('noindex', (string) $this->robots($response), $slug);
+            $this->assertNotContains('ExerciseGym', $this->jsonLdTypes($response), $slug);
+        }
+
+        $this->get('/lokacije/zagrebacka-pancevo')->assertRedirect('/lokacije/centar-pancevo')->assertStatus(301);
+        $this->get('/en/locations/zagrebacka-pancevo')->assertRedirect('/en/locations/centar-pancevo')->assertStatus(301);
     }
 }

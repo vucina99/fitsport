@@ -6,18 +6,18 @@ use App\Models\ActivityLog;
 use App\Models\User;
 
 /**
- * The audit log is read-only from the admin panel.
+ * The audit log is read-only and visible to administrators only.
  */
 class ActivityLogPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->canAccessAdmin();
+        return $user->canManageSettings();
     }
 
     public function view(User $user, ActivityLog $log): bool
     {
-        return $user->canAccessAdmin();
+        return $user->canManageSettings();
     }
 
     public function create(User $user): bool

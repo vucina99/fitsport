@@ -40,6 +40,20 @@ export interface OpeningHourRow {
     closed: boolean;
 }
 
+export interface SiteLocation {
+    id: number;
+    slug: string;
+    name: string;
+    demo: boolean;
+    verified: boolean;
+    address: string | null;
+    phone: string | null;
+    phoneHref: string | null;
+    email: string | null;
+    hoursSummary: string | null;
+    href: string;
+}
+
 export interface SiteInfo {
     name: string;
     phone: string | null;
@@ -48,6 +62,7 @@ export interface SiteInfo {
     address: string | null;
     hoursSummary: string | null;
     socials: { key: string; label: string; href: string }[];
+    locations: SiteLocation[];
 }
 
 export interface FlashMessages {
@@ -59,6 +74,17 @@ export interface AdminUser {
     id: number;
     name: string;
     email: string;
+    /** CMS role value (admin pages only); null when the stored role is unknown. */
+    role?: 'admin' | 'editor' | 'reception' | null;
+    roleLabel?: string | null;
+}
+
+/** What the signed-in CMS role may use. UI hints only; the server authorizes every request. */
+export interface AdminPermissions {
+    manageContent: boolean;
+    manageUsers: boolean;
+    useInbox: boolean;
+    manageSettings: boolean;
 }
 
 export interface SharedProps {
@@ -72,7 +98,7 @@ export interface SharedProps {
     t: Record<string, string>;
     flash: FlashMessages;
     showDemo: boolean;
-    auth: { user: AdminUser | null };
+    auth: { user: AdminUser | null; permissions?: AdminPermissions };
     seo?: SeoData;
     ziggy?: unknown;
 }

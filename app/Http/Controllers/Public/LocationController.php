@@ -93,8 +93,8 @@ class LocationController extends PublicController
         $location = Location::query()->where('slug', $slug)->first();
         abort_if($location === null, 404);
 
-        $isAdmin = (bool) auth()->user()?->canAccessAdmin();
-        if ($isAdmin) {
+        $canPreview = (bool) auth()->user()?->canManageContent();
+        if ($canPreview) {
             return $location;
         }
 

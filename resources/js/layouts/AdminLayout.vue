@@ -28,7 +28,16 @@
                 </template>
             </nav>
             <div class="adm-side__foot">
-                <div class="mb-1">{{ user?.name }}</div>
+                <div class="adm-side__user">
+                    <span class="adm-side__user-name">{{ user?.name }}</span>
+                    <span v-if="user?.roleLabel" class="adm-side__user-role">{{ user.roleLabel }}</span>
+                </div>
+                <Link
+                    :href="routeOrHash('admin.account.edit')"
+                    class="d-block"
+                    :aria-current="isActive('admin.account.edit') ? 'page' : undefined"
+                    >Moj nalog</Link
+                >
                 <a href="/" target="_blank" rel="noopener" class="d-block mb-2 text-white-50">Otvori sajt</a>
                 <button type="button" @click="logout">Odjava</button>
             </div>
@@ -65,13 +74,24 @@ import '../../css/vendor/bootstrap-admin.scss';
 import '../../css/admin.css';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
-import type { AdminUser, FlashMessages } from '@/types/models';
+import type { AdminPermissions, AdminUser, FlashMessages } from '@/types/models';
+
+type Permission = keyof AdminPermissions;
 
 interface NavItem {
     label: string;
     route: string;
     badge?: number;
+    /** Hidden unless the signed-in role has this permission (the server still authorizes). */
+    requires?: Permission;
 }
+
+const NO_PERMISSIONS: AdminPermissions = {
+    manageContent: false,
+    manageUsers: false,
+    useInbox: false,
+    manageSettings: false,
+};
 
 /**
  * Admin shell. Rendered as a wrapper component (not a persistent layout) so each
@@ -90,6 +110,9 @@ export default defineComponent({
         user(): AdminUser | null {
             return this.$page.props.auth?.user ?? null;
         },
+        permissions(): AdminPermissions {
+            return this.$page.props.auth?.permissions ?? NO_PERMISSIONS;
+        },
         flash(): FlashMessages {
             return this.$page.props.flash ?? {};
         },
@@ -102,42 +125,61 @@ export default defineComponent({
             );
         },
         nav(): { label: string; items: NavItem[] }[] {
+            return this.allNav
+                .map((group) => ({
+                    label: group.label,
+                    items: group.items.filter((item) => !item.requires || this.permissions[item.requires]),
+                }))
+                .filter((group) => group.items.length > 0);
+        },
+        allNav(): { label: string; items: NavItem[] }[] {
             return [
                 { label: 'Pregled', items: [{ label: 'Kontrolna tabla', route: 'admin.dashboard' }] },
                 {
                     label: 'Sadržaj',
                     items: [
-                        { label: 'Lokacije', route: 'admin.locations.index' },
-                        { label: 'Stranice', route: 'admin.pages.index' },
-                        { label: 'Novosti', route: 'admin.news.index' },
-                        { label: 'FAQ', route: 'admin.faqs.index' },
-                        { label: 'Partneri', route: 'admin.partners.index' },
-                        { label: 'Mediji i galerija', route: 'admin.media.index' },
+                        { label: 'Lokacije', route: 'admin.locations.index', requires: 'manageContent' },
+                        { label: 'Stranice', route: 'admin.pages.index', requires: 'manageContent' },
+                        { label: 'Novosti', route: 'admin.news.index', requires: 'manageContent' },
+                        { label: 'FAQ', route: 'admin.faqs.index', requires: 'manageContent' },
+                        { label: 'Partneri', route: 'admin.partners.index', requires: 'manageContent' },
+                        { label: 'Mediji i galerija', route: 'admin.media.index', requires: 'manageContent' },
                     ],
                 },
                 {
                     label: 'Ponuda',
                     items: [
-                        { label: 'Cenovnik', route: 'admin.prices.index' },
-                        { label: 'Programi', route: 'admin.training-types.index' },
-                        { label: 'Treneri', route: 'admin.trainers.index' },
-                        { label: 'Raspored', route: 'admin.sessions.index' },
+                        { label: 'Cenovnik', route: 'admin.prices.index', requires: 'manageContent' },
+                        { label: 'Programi', route: 'admin.training-types.index', requires: 'manageContent' },
+                        { label: 'Treneri', route: 'admin.trainers.index', requires: 'manageContent' },
+                        { label: 'Raspored', route: 'admin.sessions.index', requires: 'manageContent' },
                     ],
                 },
                 {
                     label: 'Prijemno sanduče',
                     items: [
-                        { label: 'Poruke', route: 'admin.messages.index', badge: this.badges.messages },
-                        { label: 'Žalbe i sugestije', route: 'admin.complaints.index', badge: this.badges.complaints },
+                        {
+                            label: 'Poruke',
+                            route: 'admin.messages.index',
+                            badge: this.badges.messages,
+                            requires: 'useInbox',
+                        },
+                        {
+                            label: 'Žalbe i sugestije',
+                            route: 'admin.complaints.index',
+                            badge: this.badges.complaints,
+                            requires: 'useInbox',
+                        },
                     ],
                 },
                 {
                     label: 'Podešavanja',
                     items: [
-                        { label: 'Prevodi', route: 'admin.translations.index' },
-                        { label: 'SEO i preusmerenja', route: 'admin.redirects.index' },
-                        { label: 'Podešavanja sajta', route: 'admin.settings.edit' },
-                        { label: 'Dnevnik aktivnosti', route: 'admin.activity.index' },
+                        { label: 'Prevodi', route: 'admin.translations.index', requires: 'manageContent' },
+                        { label: 'SEO i preusmerenja', route: 'admin.redirects.index', requires: 'manageSettings' },
+                        { label: 'Podešavanja sajta', route: 'admin.settings.edit', requires: 'manageSettings' },
+                        { label: 'Korisnici', route: 'admin.users.index', requires: 'manageUsers' },
+                        { label: 'Dnevnik aktivnosti', route: 'admin.activity.index', requires: 'manageSettings' },
                     ],
                 },
             ];

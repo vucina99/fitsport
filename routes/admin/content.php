@@ -28,9 +28,13 @@ Route::post('pages/{page:key}/legal-approve', [PageLegalApprovalController::clas
 
 Route::get('translations', TranslationQueueController::class)->name('translations.index');
 
-Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
-Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+// Administrators only. The controllers also authorize through SiteSettingsPolicy
+// and ActivityLogPolicy; the route middleware is defence in depth.
+Route::middleware('can:manage-settings')->group(function () {
+    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
 
-Route::resource('redirects', RedirectController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('redirects', RedirectController::class)->only(['index', 'store', 'update', 'destroy']);
 
-Route::get('activity', ActivityLogController::class)->name('activity.index');
+    Route::get('activity', ActivityLogController::class)->name('activity.index');
+});

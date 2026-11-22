@@ -224,7 +224,8 @@
     margin-top: 1rem;
 }
 
-.adm-card h2 {
+.adm-card h2,
+.adm-card legend.h2 {
     font-size: 1rem;
     font-weight: 800;
     font-variation-settings: 'wdth' 105;
@@ -633,4 +634,63 @@ a.adm-stat:hover {
 
 .adm-editor__content .ProseMirror > * + * {
     margin-top: 0.75em;
+}
+
+/* Signed-in user and role in the sidebar footer */
+.adm-side__user {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin-bottom: 0.35rem;
+}
+
+.adm-side__user-name {
+    color: var(--color-white);
+    font-weight: 700;
+}
+
+.adm-side__user-role {
+    color: rgb(255 255 255 / 72%);
+    font-size: 0.78rem;
+}
+
+/* Role picker on the user form: each choice shows what the role may do */
+.adm-role-option {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.adm-role-option + .adm-role-option {
+    margin-top: 0.5rem;
+}
+
+.adm-role-option:has(input:checked) {
+    border-color: var(--color-primary);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.adm-role-option:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.adm-role-option .form-check-input {
+    flex-shrink: 0;
+    margin: 0.2rem 0 0;
+}
+
+.adm-role-option__label {
+    display: block;
+    font-weight: 700;
+}
+
+.adm-role-option__text {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
 }

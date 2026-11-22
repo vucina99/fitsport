@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 | Big Fashion: exactly as listed on fitsport.co.rs/cenovnik on 21.11.2026,
 | all flagged needs_confirmation until the owner confirms current prices.
-| Nova Misa and Zagrebačka: DEMO prices (is_demo = true), not real offers.
+| Nova Misa and Centar: DEMO prices (is_demo = true), not real offers.
 | confirmation_note is internal (admin only).
 */
 
@@ -84,7 +84,7 @@ return [
             ],
         ],
 
-        // Nova Misa (DEMO)
+        // Nova Misa (sample prices, is_demo until the club is verified)
         'nova-misa-pancevo' => [
             ['category' => 'clanarine', 'sort_order' => 1, 'price' => 4800, 'unit' => 'month', 'is_featured' => true,
                 'name' => ['sr' => 'Mesečna članarina', 'en' => 'Monthly membership'],
@@ -112,8 +112,8 @@ return [
                 'conditions' => null, 'confirmation_note' => $demoNote],
         ],
 
-        // Zagrebačka (DEMO)
-        'zagrebacka-pancevo' => [
+        // Centar, formerly Octagon (sample prices, is_demo until the club is verified)
+        'centar-pancevo' => [
             ['category' => 'clanarine', 'sort_order' => 1, 'price' => 5200, 'unit' => 'month', 'is_featured' => true,
                 'name' => ['sr' => 'Mesečna članarina', 'en' => 'Monthly membership'],
                 'description' => ['sr' => 'Pristup sali u celom radnom vremenu, uključujući kasne termine.', 'en' => 'Gym access during all opening hours, including late evenings.'],

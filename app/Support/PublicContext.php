@@ -15,26 +15,43 @@ class PublicContext
     public function __construct(private readonly ContentCache $cache) {}
 
     /**
-     * Locations the current visitor may see, for navigation and switchers.
+     * Locations the current visitor may see, with their own contact details
+     * (each club has its own phone and address).
      *
-     * @return list<array{id: int, slug: string, name: string, demo: bool}>
+     * @return list<array{id: int, slug: string, name: string, demo: bool, verified: bool, address: ?string, phone: ?string, phoneHref: ?string, email: ?string, hoursSummary: ?string, href: string}>
      */
     public function locations(string $locale): array
     {
         $demo = (bool) config('fitsport.show_demo_content');
 
-        return $this->cache->remember("public.locations.{$locale}.".($demo ? 'demo' : 'live'), fn () => Location::query()
+        return $this->cache->remember("public.locations.v2.{$locale}.".($demo ? 'demo' : 'live'), fn () => Location::query()
             ->visibleToPublic()
             ->ordered()
-            ->get(['id', 'slug', 'name', 'is_demo'])
+            ->with('openingHours')
+            ->get()
             ->map(fn (Location $location) => [
                 'id' => $location->id,
                 'slug' => $location->slug,
                 'name' => $location->getTranslation('name', $locale),
                 'demo' => $location->is_demo,
+                'verified' => $location->is_verified,
+                'address' => $this->address($location),
+                'phone' => $location->phone,
+                'phoneHref' => $this->phoneHref($location->phone),
+                'email' => $location->email,
+                'hoursSummary' => $this->hoursSummary($location, $locale),
+                'href' => LocalizedRoutes::url('locations.show', $locale, ['location' => $location->slug], false),
             ])
             ->values()
             ->all());
+    }
+
+    /** A dialable tel: link, or null when the stored value is not a phone number. */
+    public function phoneHref(?string $phone): ?string
+    {
+        $digits = preg_replace('/[^\d+]/', '', (string) $phone) ?? '';
+
+        return strlen(ltrim($digits, '+')) >= 6 ? 'tel:'.$digits : null;
     }
 
     /** Memoised for the request: the first real, published location (reference for the contact block). */
@@ -79,16 +96,22 @@ class PublicContext
         return [
             'name' => Setting::get('site.name') ?? 'Fit Sport',
             'phone' => $phone,
-            'phoneHref' => $phone ? 'tel:'.preg_replace('/[^\d+]/', '', (string) $phone) : null,
+            'phoneHref' => $this->phoneHref($phone),
             'email' => Setting::get('contact.email') ?? $location?->email,
             'address' => $location ? $this->address($location) : null,
             'hoursSummary' => $location ? $this->hoursSummary($location, $locale) : null,
             'socials' => $socials,
+            'locations' => $this->locations($locale),
         ];
     }
 
     public function address(Location $location): ?string
     {
+        // Without a street address a bare postal code and city is not an address.
+        if (blank($location->address_line)) {
+            return null;
+        }
+
         $parts = array_filter([$location->address_line, trim(($location->postal_code ?? '').' '.($location->city ?? ''))]);
 
         return $parts ? implode(', ', $parts) : null;

@@ -49,12 +49,13 @@ class HandleInertiaRequests extends Middleware
         if ($request->is('admin', 'admin/*') && ! $request->attributes->get('fitsport.public_error')) {
             return [
                 ...$shared,
+                'auth' => fn () => $this->adminAuth($request),
                 'locale' => 'sr',
                 'htmlLang' => 'sr-Latn-RS',
                 'ziggy' => fn () => (new Ziggy(group: 'admin'))->toArray(),
                 'translationProviderConfigured' => config('fitsport.translation.provider') !== 'null'
                     && filled(config('fitsport.translation.anthropic.api_key')),
-                'adminBadges' => fn () => $request->user() ? [
+                'adminBadges' => fn () => $request->user()?->canUseInbox() ? [
                     'messages' => ContactMessage::query()->where('status', 'new')->count(),
                     'complaints' => Complaint::query()->where('status', 'new')->count(),
                 ] : null,
@@ -62,6 +63,38 @@ class HandleInertiaRequests extends Middleware
         }
 
         return [...$shared, ...$this->publicProps($request)];
+    }
+
+    /**
+     * Signed-in CMS user with role and what the role may use, so the admin UI
+     * can hide modules. Authorization itself always happens on the server.
+     * Only these explicit keys are sent: never the password or remember token.
+     *
+     * @return array{user: array<string, mixed>|null, permissions: array<string, bool>}
+     */
+    private function adminAuth(Request $request): array
+    {
+        $user = $request->hasSession() ? $request->user() : null;
+
+        if ($user === null) {
+            return ['user' => null, 'permissions' => ['manageContent' => false, 'manageUsers' => false, 'useInbox' => false, 'manageSettings' => false]];
+        }
+
+        return [
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->currentRole()?->value,
+                'roleLabel' => $user->currentRole()?->label(),
+            ],
+            'permissions' => [
+                'manageContent' => $user->canManageContent(),
+                'manageUsers' => $user->canManageUsers(),
+                'useInbox' => $user->canUseInbox(),
+                'manageSettings' => $user->canManageSettings(),
+            ],
+        ];
     }
 
     /**

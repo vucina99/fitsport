@@ -15,10 +15,10 @@
                 <ArrowIcon v-if="index === 0" />
             </Link>
         </div>
-        <ul v-if="showContact && (site.phoneHref || site.email)" class="fs-asidecta__contact">
-            <li v-if="site.phoneHref">
-                <span>{{ $t('locations.phone') }}</span>
-                <a :href="site.phoneHref">{{ site.phone }}</a>
+        <ul v-if="showContact && (clubPhones.length || site.email)" class="fs-asidecta__contact">
+            <li v-for="club in clubPhones" :key="club.slug">
+                <span>Fit Sport {{ club.name }}</span>
+                <a :href="club.phoneHref ?? undefined">{{ club.phone }}</a>
             </li>
             <li v-if="site.email">
                 <span>{{ $t('locations.email') }}</span>
@@ -32,7 +32,7 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
-import type { SiteInfo } from '@/types/models';
+import type { SiteInfo, SiteLocation } from '@/types/models';
 
 export interface AsideAction {
     label: string;
@@ -54,6 +54,10 @@ export default defineComponent({
     computed: {
         site(): SiteInfo {
             return this.$page.props.site;
+        },
+        /** Each club has its own line, so every published phone is listed. */
+        clubPhones(): SiteLocation[] {
+            return (this.site.locations ?? []).filter((club) => club.phone && club.phoneHref);
         },
         primaryClass(): string {
             return this.tone === 'orange' ? 'fs-btn--dark' : '';

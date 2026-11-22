@@ -53,7 +53,7 @@ class NewsController extends PublicController
         }
 
         $visible = NewsPost::query()->visibleToPublic()->whereKey($post->id)->exists();
-        abort_unless($visible || auth()->user()?->canAccessAdmin(), 404);
+        abort_unless($visible || auth()->user()?->canManageContent(), 404);
 
         $slugs = [
             'sr' => $post->getTranslation('slug', 'sr', false),

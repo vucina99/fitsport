@@ -1,37 +1,41 @@
 <template>
     <AdminLayout title="Kontrolna tabla">
         <div class="adm-stats mb-4">
-            <a
-                :href="safeRoute('admin.messages.index')"
-                class="adm-stat"
-                :class="{ 'is-alert': stats.newMessages > 0 }"
-            >
-                <strong>{{ stats.newMessages }}</strong><span>Nove poruke</span>
-            </a>
-            <a
-                :href="safeRoute('admin.complaints.index')"
-                class="adm-stat"
-                :class="{ 'is-alert': stats.newComplaints > 0 }"
-            >
-                <strong>{{ stats.newComplaints }}</strong><span>Nove žalbe i sugestije</span>
-            </a>
-            <div class="adm-stat">
-                <strong>{{ stats.openComplaints }}</strong><span>Otvorene žalbe</span>
-            </div>
-            <div class="adm-stat">
-                <strong>{{ stats.sessionsThisWeek }}</strong><span>Treninga u narednih 7 dana</span>
-            </div>
-            <div class="adm-stat">
-                <strong>{{ stats.draftNews }}</strong><span>Novosti u nacrtu</span>
-            </div>
-            <div class="adm-stat" :class="{ 'is-alert': stats.unconfirmedPrices > 0 }">
-                <strong>{{ stats.unconfirmedPrices }}</strong><span>Cene čekaju potvrdu</span>
-            </div>
+            <template v-if="permissions.useInbox">
+                <a
+                    :href="safeRoute('admin.messages.index')"
+                    class="adm-stat"
+                    :class="{ 'is-alert': (stats.newMessages ?? 0) > 0 }"
+                >
+                    <strong>{{ stats.newMessages ?? 0 }}</strong><span>Nove poruke</span>
+                </a>
+                <a
+                    :href="safeRoute('admin.complaints.index')"
+                    class="adm-stat"
+                    :class="{ 'is-alert': (stats.newComplaints ?? 0) > 0 }"
+                >
+                    <strong>{{ stats.newComplaints ?? 0 }}</strong><span>Nove žalbe i sugestije</span>
+                </a>
+                <div class="adm-stat">
+                    <strong>{{ stats.openComplaints ?? 0 }}</strong><span>Otvorene žalbe</span>
+                </div>
+            </template>
+            <template v-if="permissions.manageContent">
+                <div class="adm-stat">
+                    <strong>{{ stats.sessionsThisWeek ?? 0 }}</strong><span>Treninga u narednih 7 dana</span>
+                </div>
+                <div class="adm-stat">
+                    <strong>{{ stats.draftNews ?? 0 }}</strong><span>Novosti u nacrtu</span>
+                </div>
+                <div class="adm-stat" :class="{ 'is-alert': (stats.unconfirmedPrices ?? 0) > 0 }">
+                    <strong>{{ stats.unconfirmedPrices ?? 0 }}</strong><span>Cene čekaju potvrdu</span>
+                </div>
+            </template>
         </div>
 
         <div class="row g-3">
-            <div class="col-xl-7">
-                <section class="adm-card">
+            <div :class="permissions.manageContent ? 'col-xl-7' : 'col-12'">
+                <section v-if="permissions.manageContent" class="adm-card">
                     <h2>Lokacije i objava</h2>
                     <div class="adm-table-wrap">
                         <table class="adm-table">
@@ -72,7 +76,7 @@
                     </div>
                 </section>
 
-                <section class="adm-card">
+                <section v-if="permissions.useInbox" class="adm-card">
                     <h2>Najnovije žalbe i sugestije</h2>
                     <div v-if="recentComplaints.length" class="adm-table-wrap">
                         <table class="adm-table">
@@ -104,7 +108,7 @@
                 </section>
             </div>
 
-            <div class="col-xl-5">
+            <div v-if="permissions.manageContent" class="col-xl-5">
                 <section class="adm-card">
                     <h2>Prevodi koji čekaju proveru</h2>
                     <p class="small text-muted">
@@ -150,14 +154,16 @@
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import type { AdminPermissions } from '@/types/models';
 
+/** The server only sends the numbers the signed-in role may use. */
 interface Stats {
-    newMessages: number;
-    newComplaints: number;
-    openComplaints: number;
-    sessionsThisWeek: number;
-    draftNews: number;
-    unconfirmedPrices: number;
+    newMessages?: number;
+    newComplaints?: number;
+    openComplaints?: number;
+    sessionsThisWeek?: number;
+    draftNews?: number;
+    unconfirmedPrices?: number;
 }
 
 const STATUS: Record<string, string> = { new: 'Nova', in_review: 'U obradi', resolved: 'Rešena', closed: 'Zatvorena' };
@@ -193,6 +199,18 @@ export default defineComponent({
                 { id: number; when: string; type: string; location: string; cancelled: boolean; demo: boolean }[]
             >,
             default: () => [],
+        },
+    },
+    computed: {
+        permissions(): AdminPermissions {
+            return (
+                this.$page.props.auth?.permissions ?? {
+                    manageContent: false,
+                    manageUsers: false,
+                    useInbox: false,
+                    manageSettings: false,
+                }
+            );
         },
     },
     methods: {

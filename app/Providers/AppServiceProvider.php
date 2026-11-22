@@ -27,6 +27,7 @@ use App\Observers\RichTextObserver;
 use App\Policies\ActivityLogPolicy;
 use App\Policies\ContentPolicy;
 use App\Policies\InboxPolicy;
+use App\Policies\SiteSettingsPolicy;
 use App\Policies\UserPolicy;
 use App\Services\ContentCache;
 use App\Services\Media\MediaUploadService;
@@ -116,6 +117,10 @@ class AppServiceProvider extends ServiceProvider
             Gate::policy($model, ContentPolicy::class);
         }
 
+        // Site-wide configuration is for administrators only (overrides the content policy).
+        Gate::policy(Setting::class, SiteSettingsPolicy::class);
+        Gate::policy(Redirect::class, SiteSettingsPolicy::class);
+
         Gate::policy(Complaint::class, InboxPolicy::class);
         Gate::policy(ContactMessage::class, InboxPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
@@ -123,5 +128,6 @@ class AppServiceProvider extends ServiceProvider
 
         // Use as `can:access-admin` middleware on every /admin route.
         Gate::define('access-admin', fn (User $user) => $user->canAccessAdmin());
+        Gate::define('manage-settings', fn (User $user) => $user->canManageSettings());
     }
 }

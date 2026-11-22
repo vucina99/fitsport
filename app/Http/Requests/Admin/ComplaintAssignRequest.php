@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Assign to an active admin account (or null to unassign).
+ * Assign to an active CMS account that works the inbox (or null to unassign).
  */
 class ComplaintAssignRequest extends FormRequest
 {
@@ -28,7 +28,7 @@ class ComplaintAssignRequest extends FormRequest
         return [
             'user_id' => [
                 'nullable', 'integer',
-                Rule::exists(User::class, 'id')->where('role', UserRole::Admin->value)->where('is_active', true),
+                Rule::exists(User::class, 'id')->where('is_active', true)->whereIn('role', UserRole::inboxValues()),
             ],
         ];
     }
@@ -38,7 +38,7 @@ class ComplaintAssignRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['user_id' => 'zaduženi administrator'];
+        return ['user_id' => 'zadužena osoba'];
     }
 
     /**
@@ -46,6 +46,6 @@ class ComplaintAssignRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['user_id.exists' => 'Izaberite aktivan administratorski nalog.'];
+        return ['user_id.exists' => 'Izaberite aktivan nalog.'];
     }
 }

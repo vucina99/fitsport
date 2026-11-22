@@ -142,6 +142,15 @@ class NewsTest extends PublicTestCase
         $this->assertSame('noindex, nofollow', $this->robots($response));
     }
 
+    public function test_only_content_roles_can_preview_drafts(): void
+    {
+        NewsPost::factory()->draft()->approved()->create(['slug' => ['sr' => 'nacrt', 'en' => 'draft']]);
+
+        // Reception handles the inbox only, so unpublished content stays hidden from it.
+        $this->actingAs(User::factory()->reception()->create())->show('sr', 'nacrt')->assertNotFound();
+        $this->actingAs(User::factory()->editor()->create())->show('sr', 'nacrt')->assertOk();
+    }
+
     public function test_news_index_lists_only_live_posts_and_paged_views_are_noindex(): void
     {
         config(['seo.allow_indexing' => true]);

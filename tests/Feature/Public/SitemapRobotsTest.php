@@ -122,7 +122,7 @@ class SitemapRobotsTest extends PublicTestCase
         }
     }
 
-    public function test_seeded_sitemap_excludes_demo_locations_and_legal_drafts(): void
+    public function test_seeded_sitemap_excludes_unverified_locations_and_legal_drafts(): void
     {
         $this->seed(DatabaseSeeder::class);
         config(['seo.allow_indexing' => true]);
@@ -131,6 +131,7 @@ class SitemapRobotsTest extends PublicTestCase
 
         $this->assertStringContainsString('big-fashion-pancevo', $xml);
         $this->assertStringNotContainsString('nova-misa', $xml);
+        $this->assertStringNotContainsString('centar-pancevo', $xml);
         $this->assertStringNotContainsString('zagrebacka', $xml);
         $this->assertStringNotContainsString(LocalizedRoutes::url('privacy', 'sr'), $xml);
         $this->assertStringNotContainsString(LocalizedRoutes::url('terms', 'sr'), $xml);

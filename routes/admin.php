@@ -26,5 +26,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         require __DIR__.'/admin/content.php';
         require __DIR__.'/admin/offer.php';
         require __DIR__.'/admin/inbox.php';
+        require __DIR__.'/admin/users.php';
     });
 });

@@ -104,7 +104,7 @@ return [
         ],
         [
             'slug' => 'kondicioni-trening', 'sort_order' => 10, 'intensity' => 3, 'duration_minutes' => 45, 'status' => 'published', 'is_demo' => true,
-            'admin_note' => 'DEMO program za lokaciju Zagrebačka. Potvrditi pre objave.',
+            'admin_note' => 'DEMO program za lokaciju Centar. Potvrditi pre objave.',
             'name' => ['sr' => 'Kondicioni trening', 'en' => 'Conditioning'],
             'summary' => ['sr' => 'Kratki, intenzivni krugovi za izdržljivost i snagu.', 'en' => 'Short, intense circuits for endurance and strength.'],
             'description' => [

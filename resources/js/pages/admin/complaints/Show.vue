@@ -116,7 +116,7 @@
                         novalidate
                         @submit.prevent="post('admin.complaints.assign', { user_id: assignee })"
                     >
-                        <label class="form-label mb-0" for="assignee">Zaduženi administrator</label>
+                        <label class="form-label mb-0" for="assignee">Zadužena osoba</label>
                         <select
                             id="assignee"
                             v-model="assignee"

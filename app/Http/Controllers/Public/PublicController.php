@@ -36,7 +36,7 @@ abstract class PublicController extends Controller
         $page = Page::query()->forKey($key)->first();
 
         abort_if($page === null, 404);
-        abort_unless($page->isPublished() || auth()->user()?->canAccessAdmin(), 404);
+        abort_unless($page->isPublished() || auth()->user()?->canManageContent(), 404);
 
         return $page;
     }

@@ -39,7 +39,7 @@ return [
             [5, '08:00', 'funkcionalni-trening', 'demo-trener-snage', 8],
             [6, '09:30', 'mobilnost', 'demo-trener-mobilnosti', 8],
         ],
-        'zagrebacka-pancevo' => [
+        'centar-pancevo' => [
             [1, '19:00', 'kondicioni-trening', 'demo-trener-hiit', 14],
             [2, '20:30', 'hiit', 'demo-trener-hiit', 14],
             [3, '19:00', 'kondicioni-trening', 'demo-trener-hiit', 14],

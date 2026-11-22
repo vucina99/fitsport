@@ -106,41 +106,43 @@ class SeederTest extends TestCase
         $this->assertStringContainsString('bez doplate', $plans[7]->confirmation_note);
     }
 
-    public function test_demo_locations_are_flagged_and_have_no_real_contact_data(): void
+    public function test_unverified_real_locations_are_published_but_carry_no_invented_contact_data(): void
     {
-        foreach (['nova-misa-pancevo', 'zagrebacka-pancevo'] as $slug) {
+        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
             $location = Location::query()->where('slug', $slug)->sole();
 
-            $this->assertSame(ContentStatus::Draft, $location->status, $slug);
-            $this->assertTrue($location->is_demo);
-            $this->assertFalse($location->is_verified);
-            $this->assertFalse($location->is_indexable);
-            $this->assertNull($location->latitude);
-            $this->assertNull($location->longitude);
-            $this->assertNull($location->map_url);
-            $this->assertNull($location->phone);
-            $this->assertNull($location->email);
-            $this->assertStringContainsString('DEMO', $location->address_line);
-            $this->assertDoesNotMatchRegularExpression('/\d/', $location->address_line, 'No street numbers');
-            $this->assertTrue($location->isPreviewOnly());
+            $this->assertSame(ContentStatus::Published, $location->status, $slug);
+            $this->assertFalse($location->is_demo, $slug);
+            $this->assertFalse($location->is_verified, $slug);
+            $this->assertFalse($location->is_indexable, $slug);
+            $this->assertNotEmpty($location->verification_note, $slug);
+            // Owner enters these in the CMS; the seed never guesses them.
+            $this->assertNull($location->address_line, $slug);
+            $this->assertNull($location->phone, $slug);
+            $this->assertNull($location->email, $slug);
+            $this->assertNull($location->latitude, $slug);
+            $this->assertNull($location->longitude, $slug);
+            $this->assertNull($location->map_url, $slug);
+            $this->assertSame(0, $location->openingHours()->count(), $slug);
 
-            $this->assertTrue($location->pricePlans()->count() > 0);
-            $this->assertSame(0, $location->pricePlans()->where('is_demo', false)->count());
-            $this->assertSame(0, $location->classSessions()->where('is_demo', false)->count());
+            // Placeholder prices and sessions for these clubs stay flagged as demo.
+            $this->assertSame(0, $location->pricePlans()->where('is_demo', false)->count(), $slug);
+            $this->assertSame(0, $location->classSessions()->where('is_demo', false)->count(), $slug);
         }
 
+        $this->assertFalse(Location::query()->where('slug', 'zagrebacka-pancevo')->exists());
         $this->assertSame(['big-fashion-pancevo'], Location::query()->indexable()->pluck('slug')->all());
     }
 
-    public function test_demo_locations_have_distinct_hours_and_positioning(): void
+    public function test_unverified_locations_have_distinct_positioning(): void
     {
         $nm = Location::query()->where('slug', 'nova-misa-pancevo')->sole();
-        $zg = Location::query()->where('slug', 'zagrebacka-pancevo')->sole();
+        $centar = Location::query()->where('slug', 'centar-pancevo')->sole();
 
-        $this->assertTrue($nm->openingHours->firstWhere('day_of_week', 7)->is_closed);
-        $this->assertSame('23:30', $zg->openingHours->firstWhere('day_of_week', 1)->closesAtShort());
-        $this->assertNotSame($nm->getTranslation('intro', 'sr'), $zg->getTranslation('intro', 'sr'));
-        $this->assertNotSame($nm->getTranslation('seo_title', 'sr'), $zg->getTranslation('seo_title', 'sr'));
+        $this->assertStringContainsString('Octagon', $centar->getTranslation('tagline', 'sr'));
+        $this->assertNotSame($nm->getTranslation('intro', 'sr'), $centar->getTranslation('intro', 'sr'));
+        $this->assertNotSame($nm->getTranslation('seo_title', 'sr'), $centar->getTranslation('seo_title', 'sr'));
+        $this->assertNotSame($nm->getTranslation('seo_title', 'en'), $centar->getTranslation('seo_title', 'en'));
         $this->assertSame(['orange', 'teal', 'ink'], Location::query()->ordered()->pluck('accent')->all());
     }
 
@@ -238,7 +240,11 @@ class SeederTest extends TestCase
         $this->assertTrue(Setting::isVerified('contact.phone'));
         $this->assertFalse(Setting::isVerified('analytics.id'));
 
-        $this->assertSame([['/politika-kolacica', '/kolacici', 301]], Redirect::all()->map(fn ($r) => [$r->from_path, $r->to_path, $r->status_code])->all());
+        $this->assertSame([
+            ['/politika-kolacica', '/kolacici', 301],
+            ['/lokacije/zagrebacka-pancevo', '/lokacije/centar-pancevo', 301],
+            ['/en/locations/zagrebacka-pancevo', '/en/locations/centar-pancevo', 301],
+        ], Redirect::all()->map(fn ($r) => [$r->from_path, $r->to_path, $r->status_code])->all());
     }
 
     public function test_no_unverified_marketing_claims_in_public_copy(): void

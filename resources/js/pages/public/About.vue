@@ -95,7 +95,7 @@ export default defineComponent({
                 { title: this.$t('home.facts_equipment'), text: this.$t('home.facts_equipment_sub') },
                 { title: this.$t('nav.trainings'), text: this.$t('nav_desc.trainings') },
                 { title: this.$t('home.pricing_title'), text: this.$t('nav_desc.pricing') },
-                { title: this.$t('home.facts_parking'), text: this.$t('home.facts_parking_sub') },
+                { title: this.$t('nav.schedule'), text: this.$t('nav_desc.schedule') },
             ];
         },
     },

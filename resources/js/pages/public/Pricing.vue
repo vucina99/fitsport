@@ -28,7 +28,7 @@
                                     </Link>
                                 </div>
                             </template>
-                            <p v-if="selectedLocation?.demo" class="fs-note">{{ $t('pricing.demo_note') }}</p>
+                            <p v-if="showsDemo" class="fs-note">{{ $t('pricing.demo_note') }}</p>
                             <p class="text-soft">{{ $t('pricing.payment_note') }}</p>
                             <div v-if="page.body" class="fs-prose small" v-html="page.body"></div>
                             <Link :href="$url('contact')" class="fs-btn mt-3">
@@ -73,6 +73,13 @@ export default defineComponent({
     computed: {
         selectedLocation(): LocationOption | undefined {
             return this.locations.find((location) => location.slug === this.selected);
+        },
+        /** Sample prices (demo club, or a club whose prices are not confirmed yet) are always explained. */
+        showsDemo(): boolean {
+            return (
+                Boolean(this.selectedLocation?.demo) ||
+                this.groups.some((group) => group.plans.some((plan) => plan.demo))
+            );
         },
     },
     methods: {

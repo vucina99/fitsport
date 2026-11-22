@@ -46,6 +46,16 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => UserRole::Admin, 'is_active' => true]);
     }
 
+    public function editor(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Editor, 'is_active' => true]);
+    }
+
+    public function reception(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Reception, 'is_active' => true]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn () => ['is_active' => false]);

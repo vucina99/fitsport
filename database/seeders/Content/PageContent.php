@@ -20,21 +20,21 @@ return [
         'status' => 'published',
         // Display headline: "|" marks the designed line breaks, the last line is set in orange (Home.vue).
         'title' => [
-            'sr' => 'Teretana u Pančevu|otvorena svaki dan|od 06 do 23',
-            'en' => 'A Pančevo gym|open every day|from 6am to 11pm',
+            'sr' => 'Teretana u Pančevu|tri kluba|jedan Fit Sport',
+            'en' => 'Gyms in Pančevo|three clubs|one Fit Sport',
         ],
         'lead' => [
-            'sr' => 'Technogym sprave za snagu i kardio, slobodni tegovi, grupni programi i personalni treninzi u TC Big Fashion. Parking ispred centra je besplatan, a članarina je bez ugovora.',
-            'en' => 'Technogym strength and cardio machines, free weights, group classes and personal training inside the Big Fashion shopping centre. Parking in front of the centre is free and memberships come with no contract.',
+            'sr' => 'Fit Sport ima tri kluba u Pančevu: Big Fashion, Nova Misa i Centar, nekadašnji Octagon. Izaberi klub koji ti je najbliži i javi se za probni trening.',
+            'en' => 'Fit Sport has three clubs in Pančevo: Big Fashion, Nova Misa and Centar, formerly Octagon. Pick the club closest to you and get in touch to book a trial session.',
         ],
         'body' => [
             'sr' => '<p>Kod nas treniraju i oni koji tek počinju i oni koji vežbaju godinama. Možeš da dođeš na slobodan trening u sali, da se priključiš grupnom programu ili da radiš sa trenerom jedan na jedan.</p><p>Ako nisi siguran odakle da kreneš, javi se i dogovorićemo probni trening.</p>',
             'en' => '<p>Our members range from complete beginners to people who have trained for years. Come in for open gym training, join a group class or work one-to-one with a coach.</p><p>If you are not sure where to start, get in touch and we will arrange a trial session.</p>',
         ],
-        'seo_title' => ['sr' => 'Teretana Pančevo | Fit Sport Big Fashion', 'en' => 'Gym in Pančevo | Fit Sport Big Fashion'],
+        'seo_title' => ['sr' => 'Teretana Pančevo | Fit Sport, tri kluba', 'en' => 'Gym in Pančevo | Fit Sport, three clubs'],
         'seo_description' => [
-            'sr' => 'Fit Sport je teretana u Pančevu, u TC Big Fashion. Technogym oprema, grupni i personalni treninzi, članarina bez ugovora. Otvoreno svaki dan 06:00-23:00.',
-            'en' => 'Fit Sport is a gym in Pančevo at the Big Fashion centre. Technogym equipment, group and personal training, no-contract memberships. Open daily 06:00-23:00.',
+            'sr' => 'Fit Sport ima tri teretane u Pančevu: Big Fashion, Nova Misa i Centar (nekadašnji Octagon). Grupni i personalni treninzi, cene i raspored na jednom mestu.',
+            'en' => 'Fit Sport runs three gyms in Pančevo: Big Fashion, Nova Misa and Centar (formerly Octagon). Group and personal training, prices and class times in one place.',
         ],
     ],
 
@@ -42,12 +42,12 @@ return [
         'status' => 'published',
         'title' => ['sr' => 'O nama', 'en' => 'About us'],
         'lead' => [
-            'sr' => 'Fit Sport je teretana u Pančevu. Radimo u tržnom centru Big Fashion, svakog dana od 06:00 do 23:00.',
-            'en' => 'Fit Sport is a gym in Pančevo. We are based in the Big Fashion shopping centre and open every day from 06:00 to 23:00.',
+            'sr' => 'Fit Sport ima tri kluba u Pančevu: Big Fashion, Nova Misa i Centar, nekadašnji Octagon.',
+            'en' => 'Fit Sport has three clubs in Pančevo: Big Fashion, Nova Misa and Centar, formerly Octagon.',
         ],
         'body' => [
-            'sr' => '<h2>Kako radimo</h2><p>Trening treba da se uklopi u tvoj dan, zato je sala otvorena od šest ujutru do jedanaest uveče, i radnim danima i vikendom.</p><p>Neko dolazi da podigne kondiciju, neko da ojača leđa posle sedenja na poslu, neko se sprema za sezonu u svom sportu. Plan prilagođavamo cilju i iskustvu, a ne obrnuto.</p><h2>Prostor i oprema</h2><p>Sala ima zonu za trening snage, kardio deo i funkcionalnu zonu, sa Technogym spravama i slobodnim tegovima. Detalji su na stranici Oprema.</p><h2>Kako da počneš</h2><p>Članarina je bez ugovora, a pre prvog dolaska možeš da dogovoriš probni trening. Cene su u cenovniku, a termini grupnih treninga u rasporedu.</p>',
-            'en' => '<h2>How we work</h2><p>Training should fit into your day, so the gym is open from 6am to 11pm, on weekdays and at weekends.</p><p>Some people come to get fitter, some to strengthen their back after long days at a desk, and some are getting ready for the season in their sport. We fit the plan to your goal and experience, not the other way round.</p><h2>Space and equipment</h2><p>The gym has a strength area, a cardio section and a functional zone, with Technogym machines and free weights. See the Equipment page for details.</p><h2>How to start</h2><p>Memberships come with no contract, and you can arrange a trial session before your first visit. Prices are on the pricing page and group class times are on the timetable.</p>',
+            'sr' => '<h2>Kako radimo</h2><p>Trening treba da se uklopi u tvoj dan, zato je klub u Big Fashionu otvoren od šest ujutru do jedanaest uveče, i radnim danima i vikendom.</p><p>Neko dolazi da podigne kondiciju, neko da ojača leđa posle sedenja na poslu, neko se sprema za sezonu u svom sportu. Plan prilagođavamo cilju i iskustvu, a ne obrnuto.</p><h2>Prostor i oprema</h2><p>Sala ima zonu za trening snage, kardio deo i funkcionalnu zonu, sa Technogym spravama i slobodnim tegovima. Detalji su na stranici Oprema.</p><h2>Kako da počneš</h2><p>Članarina je bez ugovora, a pre prvog dolaska možeš da dogovoriš probni trening. Cene su u cenovniku, a termini grupnih treninga u rasporedu.</p>',
+            'en' => '<h2>How we work</h2><p>Training should fit into your day, so the Big Fashion club is open from 6am to 11pm, on weekdays and at weekends.</p><p>Some people come to get fitter, some to strengthen their back after long days at a desk, and some are getting ready for the season in their sport. We fit the plan to your goal and experience, not the other way round.</p><h2>Space and equipment</h2><p>The gym has a strength area, a cardio section and a functional zone, with Technogym machines and free weights. See the Equipment page for details.</p><h2>How to start</h2><p>Memberships come with no contract, and you can arrange a trial session before your first visit. Prices are on the pricing page and group class times are on the timetable.</p>',
         ],
         'seo_title' => ['sr' => 'O nama | Fit Sport Pančevo', 'en' => 'About us | Fit Sport Pančevo'],
         'seo_description' => [
@@ -225,17 +225,17 @@ return [
         'status' => 'published',
         'title' => ['sr' => 'Kontakt', 'en' => 'Contact'],
         'lead' => [
-            'sr' => 'TC Big Fashion, Miloša Obrenovića 12, lokal 23, Pančevo. Otvoreno svakog dana od 06:00 do 23:00, parking je besplatan.',
-            'en' => 'Big Fashion centre, Miloša Obrenovića 12, unit 23, Pančevo. Open every day from 06:00 to 23:00, with free parking.',
+            'sr' => 'Fit Sport ima tri kluba u Pančevu: Big Fashion, Nova Misa i Centar, nekadašnji Octagon. Svaki klub ima svoj telefon.',
+            'en' => 'Fit Sport has three clubs in Pančevo: Big Fashion, Nova Misa and Centar, formerly Octagon. Each club has its own phone line.',
         ],
         'body' => [
-            'sr' => '<p>Najbrže je da pozoveš. Ako pišeš preko forme, odgovaramo na e-mail koji ostaviš.</p>',
-            'en' => '<p>The quickest way is to call. If you write through the form, we will reply to the email address you leave.</p>',
+            'sr' => '<p>Najbrže je da pozoveš klub u koji dolaziš. Ako pišeš preko forme, izaberi klub i odgovorićemo na e-mail koji ostaviš.</p>',
+            'en' => '<p>The quickest way is to call the club you train at. If you write through the form, pick the club and we will reply to the email address you leave.</p>',
         ],
         'seo_title' => ['sr' => 'Kontakt i adresa | Fit Sport Pančevo', 'en' => 'Contact and address | Fit Sport Pančevo'],
         'seo_description' => [
-            'sr' => 'Kontakt Fit Sport teretane: TC Big Fashion, Miloša Obrenovića 12, lokal 23, Pančevo. Telefon +381 13 332 303. Otvoreno 06:00-23:00.',
-            'en' => 'Contact Fit Sport gym: Big Fashion centre, Miloša Obrenovića 12, unit 23, Pančevo. Phone +381 13 332 303. Open 06:00-23:00.',
+            'sr' => 'Kontakt Fit Sport klubova u Pančevu: Big Fashion, Nova Misa i Centar (nekadašnji Octagon). Telefoni, adrese i forma za poruku.',
+            'en' => 'Contact the Fit Sport clubs in Pančevo: Big Fashion, Nova Misa and Centar (formerly Octagon). Phone numbers, addresses and a message form.',
         ],
     ],
 

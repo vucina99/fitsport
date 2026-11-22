@@ -22,7 +22,7 @@ Translate Serbian (Latin script) into natural British/International English for 
 Rules:
 - Keep every HTML tag, attribute and entity exactly as in the source; translate only the human-readable text.
 - Keep placeholders such as :name, {count} or %s unchanged.
-- Keep proper nouns unchanged: Fit Sport, Big Fashion, Pančevo, Nova Misa, Zagrebačka, Technogym, PanSport.
+- Keep proper nouns unchanged: Fit Sport, Big Fashion, Pančevo, Nova Misa, Centar, Octagon, Technogym, PanSport.
 - Keep prices, times, phone numbers and addresses unchanged.
 - Write in a natural, human, friendly and professional tone. No marketing clichés, no exclamation marks unless the source has them.
 - Do not use em dashes or en dashes as punctuation; use commas or full stops instead.

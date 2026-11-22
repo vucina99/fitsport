@@ -43,11 +43,6 @@ class HomeController extends PublicController
 
         return $this->render('public/Home', $seo, [
             'page' => $this->presenter->page($page, $locale),
-            'hero' => [
-                'hours' => $primary ? $context->hoursSummary($primary, $locale) : null,
-                'opens' => $primary?->openingHours->first()?->opensAtShort(),
-                'closes' => $primary?->openingHours->first()?->closesAtShort(),
-            ],
             'locations' => $locations->map(fn (Location $l) => $this->presenter->locationCard($l, $locale))->all(),
             'programs' => $programs->map(fn ($t) => $this->presenter->trainingType($t, $locale))->all(),
             'prices' => $prices->map(fn ($p) => $this->presenter->pricePlan($p, $locale))->all(),
