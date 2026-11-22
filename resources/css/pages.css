@@ -705,8 +705,7 @@
     font-weight: 600;
 }
 
-/* ---------- Closing call to action: compact orange band with a dark slanted panel ----------
-   The slant follows the angle of the letters in the logo; the actions sit on the dark panel. */
+/* ---------- Closing call to action: compact orange band, copy left and actions right ---------- */
 .fs-ctaband {
     position: relative;
     isolation: isolate;
@@ -782,43 +781,8 @@
         gap: var(--s-16);
     }
 
-    /* Dark slanted panel behind the actions */
-    .fs-ctaband::after {
-        content: '';
-        position: absolute;
-        z-index: -1;
-        inset: 0 0 0 auto;
-        width: 42%;
-        background: linear-gradient(160deg, var(--color-dark), var(--night-0));
-        clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
-    }
-
     .fs-ctaband__actions {
         justify-content: flex-end;
-        padding-left: var(--s-8);
-    }
-
-    .fs-ctaband__primary {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--night-0);
-    }
-
-    .fs-ctaband__primary:hover {
-        background: #ff8a33;
-        border-color: #ff8a33;
-        color: var(--night-0);
-    }
-
-    .fs-ctaband__ghost {
-        border-color: rgba(238, 243, 245, 0.35);
-        color: var(--on-night);
-    }
-
-    .fs-ctaband__ghost:hover {
-        background: rgba(238, 243, 245, 0.08);
-        border-color: var(--on-night);
-        color: var(--on-night);
     }
 }
 
