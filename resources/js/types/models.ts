@@ -30,6 +30,7 @@ export interface SeoData {
     jsonLd: Record<string, unknown>[];
     ogImage: string | null;
     ogType: string;
+    siteName: string;
 }
 
 export interface OpeningHourRow {
@@ -65,6 +66,15 @@ export interface SiteInfo {
     locations: SiteLocation[];
     /** Set when every club keeps the same hours, so they are shown once. */
     sharedHours: string | null;
+    /** Tracking ids from the CMS; scripts load only after cookie consent. */
+    tracking: SiteTracking;
+}
+
+export interface SiteTracking {
+    /** Google Analytics 4 measurement id (G-...), null when not configured. */
+    gaId: string | null;
+    /** Meta Pixel id (digits), null when not configured. */
+    pixelId: string | null;
 }
 
 export interface FlashMessages {

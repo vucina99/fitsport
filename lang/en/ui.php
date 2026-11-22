@@ -46,7 +46,6 @@ return [
         'feedback' => 'Complaints and suggestions',
         'privacy' => 'Privacy policy',
         'cookies' => 'Cookies',
-        'terms' => 'Terms of use',
     ],
     'nav_desc' => [
         'home' => 'Where we are, when we open, what we offer',
@@ -67,7 +66,6 @@ return [
         'feedback' => 'Tell us what to improve',
         'privacy' => '',
         'cookies' => '',
-        'terms' => '',
     ],
     'nav_group' => [
         'club' => 'Club',
@@ -101,6 +99,29 @@ return [
         'follow' => 'Follow us',
         'rights' => 'All rights reserved.',
         'legal' => 'Legal',
+    ],
+
+    'consent' => [
+        'title' => 'Cookies',
+        'text' => 'We use essential cookies to keep the site working. Analytics (Google Analytics) and marketing (Meta Pixel) only run if you agree.',
+        'policy_link' => 'Cookie policy',
+        'accept_all' => 'Accept all',
+        'reject' => 'Reject',
+        'reject_all' => 'Reject all',
+        'settings' => 'Settings',
+        'open_settings' => 'Cookie settings',
+        'dialog_title' => 'Cookie settings',
+        'dialog_intro' => 'Choose which cookies you allow. You can change your choice at any time from the Cookie settings link at the bottom of every page.',
+        'close' => 'Close cookie settings',
+        'necessary' => 'Necessary',
+        'necessary_desc' => 'Session, form protection and remembering this choice. The site cannot work without them, so they are always on.',
+        'always_on' => 'Always on',
+        'analytics' => 'Analytics',
+        'analytics_desc' => 'Google Analytics 4 shows us how many people visit the site and which pages they read, so we can improve it.',
+        'marketing' => 'Marketing',
+        'marketing_desc' => 'Meta Pixel measures how our Facebook and Instagram ads perform and helps us show you ads you may care about.',
+        'save' => 'Save choice',
+        'saved' => 'Your choice has been saved.',
     ],
 
     'home' => [

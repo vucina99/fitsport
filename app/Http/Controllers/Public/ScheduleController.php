@@ -51,13 +51,19 @@ class ScheduleController extends PublicController
             ];
         }
 
-        // Filtered and paged views are not separate documents for search engines.
-        $isFiltered = $request->hasAny(['week', 'location', 'program', 'trainer']);
         $hasDemo = $sessions->contains('is_demo', true);
-
         $seo = $this->pageSeo('schedule', $page, hasDemoContent: $hasDemo);
-        if ($isFiltered) {
-            $seo->noindex();
+
+        // Another week or a filtered view is its own noindex document. Unknown values change
+        // nothing, so those URLs are duplicates and keep the clean canonical.
+        $variant = $this->variantUrl('schedule', [
+            'week' => $weekStart->isSameDay($today->startOfWeek()) ? null : $weekStart->format('o-\WW'),
+            'location' => $location['slug'] ?? null,
+            'program' => $type?->slug,
+            'trainer' => $trainer?->slug,
+        ]);
+        if ($variant !== null) {
+            $seo->variant($variant);
         }
 
         return $this->render('public/Schedule', $seo, [

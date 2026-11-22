@@ -18,10 +18,15 @@ class NewsController extends PublicController
         $posts = NewsPost::query()->visibleToPublic()->latestFirst()->with('cover')->paginate(9)->withQueryString();
         $items = collect($posts->items());
 
+        // A page past the end is a soft 404, answer it as a real one.
+        abort_if($posts->currentPage() > 1 && $posts->currentPage() > $posts->lastPage(), 404);
+
         // An empty or demo-only newsroom is not worth indexing.
         $seo = $this->pageSeo('news', $page, hasDemoContent: $items->contains('is_demo', true) || $items->isEmpty());
+
+        // Page 2+ is its own noindex document (canonical to itself); every post is in the sitemap.
         if ($posts->currentPage() > 1) {
-            $seo->noindex();
+            $seo->variant((string) $this->variantUrl('news', ['page' => $posts->currentPage()]));
         }
 
         return $this->render('public/News', $seo, [

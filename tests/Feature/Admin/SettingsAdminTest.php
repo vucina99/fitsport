@@ -35,6 +35,7 @@ class SettingsAdminTest extends TestCase
                 'social_facebook' => '',
                 'social_tiktok' => '',
                 'analytics_id' => '',
+                'meta_pixel_id' => '',
             ], $values),
             'verified' => $verified,
         ];
@@ -57,11 +58,46 @@ class SettingsAdminTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/settings/Edit')
-                ->has('fields', 7)
+                ->has('fields', 8)
                 ->where('fields.1.key', 'contact.phone')
                 ->where('fields.1.value', '+381 13 111 111')
                 ->where('fields.1.is_verified', true)
-                ->where('fields.1.note', 'Sa starog sajta'));
+                ->where('fields.1.note', 'Sa starog sajta')
+                ->where('fields.7.field', 'meta_pixel_id')
+                ->where('fields.7.key', 'meta.pixel_id')
+                ->where('fields.7.label', 'Meta Pixel ID')
+                ->where('fields.7.value', ''));
+    }
+
+    public function test_meta_pixel_id_accepts_only_digits(): void
+    {
+        foreach (['abc1234567890', '123456789', '123456789012345678901', '1234 5678 9012', '<script>1234567890</script>'] as $bad) {
+            $this->actingAs($this->admin())
+                ->put('/admin/settings', $this->payload(['meta_pixel_id' => $bad]))
+                ->assertSessionHasErrors(['values.meta_pixel_id' => 'Meta Pixel ID sadrži samo cifre, od 10 do 20 cifara.']);
+        }
+        $this->assertNull(Setting::get('meta.pixel_id'));
+
+        $this->actingAs($this->admin())
+            ->put('/admin/settings', $this->payload(['meta_pixel_id' => ' 1234567890123456 ']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('1234567890123456', Setting::get('meta.pixel_id'));
+
+        // Clearing the field removes the id again.
+        $this->actingAs($this->admin())
+            ->put('/admin/settings', $this->payload(['meta_pixel_id' => '']))
+            ->assertSessionHasNoErrors();
+        $this->assertNull(Setting::get('meta.pixel_id'));
+    }
+
+    public function test_blank_tracking_ids_are_shared_as_null(): void
+    {
+        Setting::query()->create(['key' => 'analytics.id', 'value' => '   ', 'is_verified' => false]);
+        Setting::query()->create(['key' => 'meta.pixel_id', 'value' => null, 'is_verified' => false]);
+
+        $this->assertSame(['gaId' => null, 'pixelId' => null], app(PublicContext::class)->tracking());
+        $this->assertSame(['gaId' => null, 'pixelId' => null], app(PublicContext::class)->site('sr')['tracking']);
     }
 
     public function test_update_validates_values(): void

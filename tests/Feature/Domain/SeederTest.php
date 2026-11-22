@@ -207,13 +207,31 @@ class SeederTest extends TestCase
             $this->assertCount(count(Page::KEYS), $descriptions->filter()->unique(), "Duplicate or empty SEO descriptions ({$locale})");
         }
 
+        // Owner approved the legal texts for publication (2026-11-22). Editing them in the CMS
+        // still clears the approval, because requires_legal_approval stays on.
         foreach (Page::LEGAL_KEYS as $key) {
             $page = Page::query()->forKey($key)->sole();
             $this->assertTrue($page->requires_legal_approval);
-            $this->assertTrue($page->isLegalDraft());
-            $this->assertFalse($page->isIndexableNow());
-            $this->assertStringContainsString('Nacrt, čeka pravnu proveru', $page->getTranslation('body', 'sr'));
+            $this->assertFalse($page->isLegalDraft());
+            $this->assertTrue($page->isIndexableNow());
+            foreach (['sr', 'en'] as $locale) {
+                $body = $page->getTranslation('body', $locale);
+                $this->assertStringNotContainsString('Nacrt', $body);
+                $this->assertStringNotContainsString('Draft', $body);
+                foreach (['Google Analytics', 'Meta Pixel', 'kontakt@fitsport.co.rs', 'fs_consent'] as $needle) {
+                    if ($key === 'privacy' && $needle === 'fs_consent') {
+                        continue;
+                    }
+                    $this->assertStringContainsString($needle, $body, "{$key} {$locale}");
+                }
+            }
         }
+
+        $privacy = Page::query()->forKey('privacy')->sole()->getTranslation('body', 'sr');
+        foreach (['Miloša Obrenovića 12', '24 meseca', '36 meseci', 'Povereniku', 'opozoveš pristanak'] as $needle) {
+            $this->assertStringContainsString($needle, $privacy);
+        }
+        $this->assertFalse(Page::query()->where('key', 'terms')->exists());
     }
 
     public function test_english_is_seeded_as_needs_review(): void
@@ -247,6 +265,8 @@ class SeederTest extends TestCase
             ['/politika-kolacica', '/kolacici', 301],
             ['/lokacije/zagrebacka-pancevo', '/lokacije/centar-pancevo', 301],
             ['/en/locations/zagrebacka-pancevo', '/en/locations/centar-pancevo', 301],
+            ['/uslovi-koriscenja', '/politika-privatnosti', 301],
+            ['/en/terms', '/en/privacy-policy', 301],
         ], Redirect::all()->map(fn ($r) => [$r->from_path, $r->to_path, $r->status_code])->all());
     }
 

@@ -83,7 +83,15 @@
                     <div class="fs-drawer__legal">
                         <Link :href="$url('privacy')" :tabindex="open ? 0 : -1">{{ $t('nav.privacy') }}</Link>
                         <Link :href="$url('cookies')" :tabindex="open ? 0 : -1">{{ $t('nav.cookies') }}</Link>
-                        <Link :href="$url('terms')" :tabindex="open ? 0 : -1">{{ $t('nav.terms') }}</Link>
+                        <button
+                            type="button"
+                            class="fs-linkbtn"
+                            aria-haspopup="dialog"
+                            :tabindex="open ? 0 : -1"
+                            @click="openCookieSettings"
+                        >
+                            {{ $t('consent.open_settings') }}
+                        </button>
                     </div>
                 </aside>
             </div>
@@ -95,6 +103,7 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
+import { openCookieSettings } from '@/lib/consent';
 import ClubList from './ClubList.vue';
 import LanguageSwitch from './LanguageSwitch.vue';
 import type { NavGroup, SiteInfo } from '@/types/models';
@@ -131,6 +140,14 @@ export default defineComponent({
     methods: {
         close(): void {
             this.$emit('close');
+        },
+        /**
+         * Close the menu first; the layout then returns focus to the menu button,
+         * which becomes the place focus goes back to when the cookie dialog closes.
+         */
+        openCookieSettings(): void {
+            this.close();
+            window.setTimeout(openCookieSettings, 0);
         },
         onKeydown(event: KeyboardEvent): void {
             if (!this.open) {

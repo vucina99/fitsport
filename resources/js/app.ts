@@ -8,6 +8,7 @@ import '../css/layout.css';
 import '../css/components.css';
 import '../css/pages.css';
 import '../css/content.css';
+import '../css/consent.css';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createSSRApp, h, type DefineComponent } from 'vue';
 import fitsport from './plugins/fitsport';

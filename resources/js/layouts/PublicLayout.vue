@@ -10,12 +10,14 @@
             <SiteFooter />
         </div>
         <SiteDrawer :open="menuOpen" @close="closeMenu" />
+        <CookieConsent :inert="menuOpen || undefined" />
     </div>
 </template>
 
 <script lang="ts">
 import { router } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
+import CookieConsent from '@/components/public/CookieConsent.vue';
 import SeoHead from '@/components/public/SeoHead.vue';
 import SiteDrawer from '@/components/public/SiteDrawer.vue';
 import SiteFooter from '@/components/public/SiteFooter.vue';
@@ -27,7 +29,7 @@ import SiteHeader from '@/components/public/SiteHeader.vue';
  */
 export default defineComponent({
     name: 'PublicLayout',
-    components: { SeoHead, SiteHeader, SiteDrawer, SiteFooter },
+    components: { SeoHead, SiteHeader, SiteDrawer, SiteFooter, CookieConsent },
     data() {
         return {
             menuOpen: false,

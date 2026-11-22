@@ -21,6 +21,7 @@ class SettingsRequest extends FormRequest
         'social_facebook' => 'social.facebook',
         'social_tiktok' => 'social.tiktok',
         'analytics_id' => 'analytics.id',
+        'meta_pixel_id' => 'meta.pixel_id',
     ];
 
     public function authorize(): bool
@@ -42,6 +43,7 @@ class SettingsRequest extends FormRequest
             'values.social_facebook' => ['nullable', 'url:https', 'max:255', 'regex:#^https://(www\.|m\.)?facebook\.com/#i'],
             'values.social_tiktok' => ['nullable', 'url:https', 'max:255', 'regex:#^https://(www\.)?tiktok\.com/@[A-Za-z0-9._]+/?$#i'],
             'values.analytics_id' => ['nullable', 'string', 'max:30', 'regex:/^(G|GT|AW)-[A-Z0-9]{4,20}$/'],
+            'values.meta_pixel_id' => ['nullable', 'string', 'regex:/^\d{10,20}$/'],
             'verified' => ['nullable', 'array'],
         ];
 
@@ -83,6 +85,7 @@ class SettingsRequest extends FormRequest
             'values.social_facebook' => 'Facebook',
             'values.social_tiktok' => 'TikTok',
             'values.analytics_id' => 'Analytics ID',
+            'values.meta_pixel_id' => 'Meta Pixel ID',
         ];
     }
 
@@ -97,6 +100,7 @@ class SettingsRequest extends FormRequest
             'values.social_facebook.regex' => 'Unesite adresu stranice na facebook.com.',
             'values.social_tiktok.regex' => 'Unesite adresu profila u obliku https://www.tiktok.com/@nalog.',
             'values.analytics_id.regex' => 'Unesite Google Analytics ID u obliku G-XXXXXXX.',
+            'values.meta_pixel_id.regex' => 'Meta Pixel ID sadrži samo cifre, od 10 do 20 cifara.',
         ];
     }
 

@@ -28,7 +28,6 @@ class SitemapRobotsTest extends PublicTestCase
         $this->createPages(overrides: [
             'privacy' => ['requires_legal_approval' => true, 'legal_approved_at' => null],
             'cookies' => ['requires_legal_approval' => true, 'legal_approved_at' => null],
-            'terms' => ['requires_legal_approval' => true, 'legal_approved_at' => null],
             'gallery' => ['translation_status' => 'needs_review'],
             'partners' => ['status' => 'draft'],
             'equipment' => ['is_indexable' => false],
@@ -64,7 +63,7 @@ class SitemapRobotsTest extends PublicTestCase
         $this->assertNotContains(LocalizedRoutes::url('gallery', 'en'), $locs);
 
         // legal drafts, draft and non-indexable pages: absent
-        foreach (['privacy', 'cookies', 'terms', 'partners', 'equipment'] as $key) {
+        foreach (['privacy', 'cookies', 'partners', 'equipment'] as $key) {
             $this->assertNotContains(LocalizedRoutes::url($key, 'sr'), $locs, "{$key} must not be in the sitemap");
             $this->assertNotContains(LocalizedRoutes::url($key, 'en'), $locs, "{$key} must not be in the sitemap");
         }
@@ -122,7 +121,7 @@ class SitemapRobotsTest extends PublicTestCase
         }
     }
 
-    public function test_seeded_sitemap_excludes_unverified_locations_and_legal_drafts(): void
+    public function test_seeded_sitemap_excludes_unverified_locations_and_lists_approved_legal_pages(): void
     {
         $this->seed(DatabaseSeeder::class);
         config(['seo.allow_indexing' => true]);
@@ -133,9 +132,10 @@ class SitemapRobotsTest extends PublicTestCase
         $this->assertStringNotContainsString('nova-misa', $xml);
         $this->assertStringNotContainsString('centar-pancevo', $xml);
         $this->assertStringNotContainsString('zagrebacka', $xml);
-        $this->assertStringNotContainsString(LocalizedRoutes::url('privacy', 'sr'), $xml);
-        $this->assertStringNotContainsString(LocalizedRoutes::url('terms', 'sr'), $xml);
-        $this->assertStringNotContainsString(LocalizedRoutes::url('cookies', 'sr'), $xml);
+        // Legal texts are approved for publication, so they are listed; the dropped terms page is not.
+        $this->assertStringContainsString(LocalizedRoutes::url('privacy', 'sr').'</loc>', $xml);
+        $this->assertStringNotContainsString('uslovi-koriscenja', $xml);
+        $this->assertStringContainsString(LocalizedRoutes::url('cookies', 'sr').'</loc>', $xml);
     }
 
     public function test_robots_txt_disallows_everything_when_indexing_is_off(): void

@@ -46,7 +46,6 @@ return [
         'feedback' => 'Žalbe i sugestije',
         'privacy' => 'Politika privatnosti',
         'cookies' => 'Kolačići',
-        'terms' => 'Uslovi korišćenja',
     ],
     'nav_desc' => [
         'home' => 'Gde smo, kada radimo i šta nudimo',
@@ -67,7 +66,6 @@ return [
         'feedback' => 'Reci nam šta da popravimo',
         'privacy' => '',
         'cookies' => '',
-        'terms' => '',
     ],
     'nav_group' => [
         'club' => 'Klub',
@@ -101,6 +99,29 @@ return [
         'follow' => 'Prati nas',
         'rights' => 'Sva prava zadržana.',
         'legal' => 'Pravno',
+    ],
+
+    'consent' => [
+        'title' => 'Kolačići',
+        'text' => 'Neophodne kolačiće koristimo da bi sajt radio. Analitiku (Google Analytics) i marketing (Meta Pixel) uključujemo samo ako se složiš.',
+        'policy_link' => 'Politika kolačića',
+        'accept_all' => 'Prihvati sve',
+        'reject' => 'Odbij',
+        'reject_all' => 'Odbij sve',
+        'settings' => 'Podešavanja',
+        'open_settings' => 'Podešavanja kolačića',
+        'dialog_title' => 'Podešavanja kolačića',
+        'dialog_intro' => 'Izaberi koje kolačiće dozvoljavaš. Izbor možeš da promeniš bilo kada preko linka Podešavanja kolačića u dnu stranice.',
+        'close' => 'Zatvori podešavanja kolačića',
+        'necessary' => 'Neophodni',
+        'necessary_desc' => 'Sesija, zaštita formulara i pamćenje ovog izbora. Bez njih sajt ne radi, pa su uvek uključeni.',
+        'always_on' => 'Uvek uključeno',
+        'analytics' => 'Analitika',
+        'analytics_desc' => 'Google Analytics 4 nam pokazuje koliko ljudi poseti sajt i koje stranice čitaju, da bismo ga poboljšali.',
+        'marketing' => 'Marketing',
+        'marketing_desc' => 'Meta Pixel meri kako rade naši oglasi na Facebooku i Instagramu i pomaže da ti prikažemo oglase koji te zanimaju.',
+        'save' => 'Sačuvaj izbor',
+        'saved' => 'Izbor je sačuvan.',
     ],
 
     'home' => [

@@ -21,7 +21,7 @@ class HandleRedirects
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! in_array($request->method(), ['GET', 'HEAD'], true) || $request->is('admin', 'admin/*', 'build/*', 'storage/*')) {
+        if (! in_array($request->method(), ['GET', 'HEAD'], true) || $request->is('build/*', 'storage/*')) {
             return $next($request);
         }
 
@@ -29,7 +29,8 @@ class HandleRedirects
 
         // The redirect table is checked first (with the normalized path) so
         // "/politika-kolacica/" goes straight to "/kolacici" in a single hop.
-        $map = $this->map();
+        // The web server does not strip slashes itself (see public/.htaccess).
+        $map = $request->is('admin', 'admin/*') ? [] : $this->map();
         $path = Redirect::normalizePath($rawPath);
 
         if (isset($map[$path])) {

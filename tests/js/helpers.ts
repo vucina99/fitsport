@@ -22,6 +22,7 @@ export const testSite: SiteInfo = {
     hoursSummary: null,
     socials: [],
     sharedHours: null,
+    tracking: { gaId: null, pixelId: null },
     locations: [
         {
             id: 1,

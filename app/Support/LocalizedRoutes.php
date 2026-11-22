@@ -36,13 +36,12 @@ final class LocalizedRoutes
         'feedback' => ['sr' => 'zalbe-i-sugestije', 'en' => 'feedback'],
         'privacy' => ['sr' => 'politika-privatnosti', 'en' => 'privacy-policy'],
         'cookies' => ['sr' => 'kolacici', 'en' => 'cookies'],
-        'terms' => ['sr' => 'uslovi-koriscenja', 'en' => 'terms'],
     ];
 
     /** Pages that have their own database "pages" record (SEO + copy). */
     public const STATIC_PAGE_KEYS = [
         'home', 'about', 'locations', 'pricing', 'trainings', 'schedule', 'equipment', 'gallery',
-        'corporate', 'partners', 'faq', 'news', 'contact', 'feedback', 'privacy', 'cookies', 'terms',
+        'corporate', 'partners', 'faq', 'news', 'contact', 'feedback', 'privacy', 'cookies',
     ];
 
     public static function isLocale(?string $locale): bool

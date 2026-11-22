@@ -4,6 +4,7 @@ namespace Tests\Feature\Public;
 
 use App\Http\Middleware\HandleRedirects;
 use App\Models\Redirect;
+use Database\Seeders\RedirectSeeder;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
@@ -101,5 +102,14 @@ class RedirectsTest extends PublicTestCase
     public function test_legacy_schedule_api_is_gone(): void
     {
         $this->get('/api/treninzi')->assertStatus(410);
+    }
+
+    public function test_dropped_terms_page_redirects_to_the_privacy_policy_in_both_locales(): void
+    {
+        $this->seed(RedirectSeeder::class);
+        $this->createPages();
+
+        $this->get('/uslovi-koriscenja')->assertStatus(301)->assertRedirect('/politika-privatnosti');
+        $this->get('/en/terms')->assertStatus(301)->assertRedirect('/en/privacy-policy');
     }
 }

@@ -8,8 +8,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#183642">
-    <link rel="icon" type="image/png" sizes="any" href="{{ asset('img/logoes/08_FS_monogram_gradijent.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('img/logoes/08_FS_monogram_gradijent.png') }}">
+    {{-- Favicon: brand monogram only, square sizes in multiples of 48px (Google favicon guidelines) --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('img/icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     {{-- SEO head is rendered here on the server so crawlers get it in the raw HTML.
          Keys match the Vue SeoHead component, which takes over on client navigation. --}}
     @if ($seo)
@@ -31,7 +34,11 @@
         @if (! empty($seo['ogImage']))
             <meta property="og:image" content="{{ $seo['ogImage'] }}" data-inertia="og-image">
         @endif
+        <meta property="og:site_name" content="{{ $seo['siteName'] ?? config('seo.site_name') }}" data-inertia="og-site-name">
         <meta property="og:locale" content="{{ ($props['locale'] ?? 'sr') === 'en' ? 'en_US' : 'sr_RS' }}" data-inertia="og-locale">
+        @if (! empty($seo['alternates']))
+            <meta property="og:locale:alternate" content="{{ ($props['locale'] ?? 'sr') === 'en' ? 'sr_RS' : 'en_US' }}" data-inertia="og-locale-alternate">
+        @endif
         @foreach ($seo['jsonLd'] ?? [] as $index => $schema)
             <script type="application/ld+json" data-inertia="jsonld-{{ $index }}">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @endforeach
@@ -39,11 +46,10 @@
         <title data-inertia="">{{ config('app.name') }}</title>
         <meta name="robots" content="noindex, nofollow" data-inertia="robots">
     @endif
-    {{-- Preload the two font files every page needs (Latin + Latin Extended for č ć š ž đ). --}}
-    @foreach (['latin', 'latin-ext'] as $subset)
-        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset("node_modules/@fontsource-variable/archivo/files/archivo-{$subset}-wdth-normal.woff2") }}">
+    {{-- Preload the font files every page needs; unresolvable files are skipped (never an empty href). --}}
+    @foreach (app(\App\Support\FontPreloads::class)->urls() as $fontUrl)
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ $fontUrl }}">
     @endforeach
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2') }}">
     @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
 </head>
 <body>

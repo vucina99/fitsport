@@ -1,0 +1,410 @@
+/* ---------- Cookie consent ----------
+   A small card at the bottom edge, never a full-screen overlay: the page stays
+   usable and scrollable. Accept and reject share one style so neither is pushed. */
+.fs-linkbtn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.fs-footer__bottom .fs-linkbtn,
+.fs-drawer__legal .fs-linkbtn {
+    color: var(--on-night-3);
+}
+
+.fs-footer__bottom .fs-linkbtn:hover,
+.fs-drawer__legal .fs-linkbtn:hover {
+    color: var(--on-night);
+}
+
+.fs-consent {
+    position: fixed;
+    left: var(--s-3);
+    right: var(--s-3);
+    bottom: var(--s-3);
+    z-index: 1040;
+    max-height: 40vh;
+    max-height: 40dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 14px 6px;
+    border: 1px solid var(--night-line);
+    border-radius: var(--r-card);
+    background: var(--color-dark);
+    color: var(--on-night-2);
+    box-shadow: var(--shadow-float);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.fs-consent__title {
+    margin: 0 0 2px;
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: 650;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-white);
+}
+
+.fs-consent__text {
+    margin: 0 0 var(--s-3);
+}
+
+/* Row one: the two choices, same size and colour. Row two: policy and settings, quieter. */
+.fs-consent__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--s-2);
+}
+
+.fs-consent__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--accent);
+    border-radius: var(--r);
+    background: var(--accent);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    line-height: 1.1;
+    cursor: pointer;
+    transition:
+        background-color var(--dur-1) var(--ease),
+        border-color var(--dur-1) var(--ease);
+}
+
+.fs-consent__btn:hover {
+    background: #ff8a33;
+    border-color: #ff8a33;
+}
+
+.fs-consent__more,
+.fs-consent__more:hover {
+    display: inline-flex;
+    align-items: center;
+    justify-self: center;
+    min-height: 44px;
+    padding: 0 var(--s-2);
+    border: 0;
+    background: none;
+    color: var(--color-white);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.fs-consent__more:hover {
+    text-decoration-color: var(--color-primary);
+}
+
+@media (min-width: 576px) {
+    .fs-consent {
+        left: var(--s-6);
+        right: auto;
+        bottom: var(--s-6);
+        width: min(440px, calc(100vw - 2 * var(--s-6)));
+        padding: var(--s-6) var(--s-6) var(--s-3);
+        font-size: var(--fs-sm);
+        line-height: 1.5;
+    }
+
+    .fs-consent__title {
+        margin-bottom: var(--s-1);
+        font-size: var(--fs-base);
+    }
+
+    .fs-consent__text {
+        margin-bottom: var(--s-4);
+    }
+
+    .fs-consent__actions {
+        gap: var(--s-1) var(--s-2);
+    }
+
+    .fs-consent__more {
+        justify-self: start;
+        padding: 0;
+    }
+
+    .fs-consent__more[data-consent] {
+        justify-self: end;
+    }
+}
+
+.fs-consent-enter-active,
+.fs-consent-leave-active {
+    transition:
+        opacity var(--dur-2) var(--ease),
+        transform var(--dur-2) var(--ease);
+}
+
+.fs-consent-enter-from,
+.fs-consent-leave-to {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+/* Settings dialog: opened on request only, so a modal is fine here. */
+.fs-consent-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.fs-consent-dialog__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 21, 34, 0.55);
+}
+
+.fs-consent-dialog__panel {
+    --panel-pad-x: var(--s-4);
+    --panel-pad-b: var(--s-4);
+    position: relative;
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--s-6) var(--panel-pad-x) var(--panel-pad-b);
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    background: var(--paper);
+    color: var(--ink-2);
+    box-shadow: var(--shadow-float);
+}
+
+.fs-consent-dialog__panel:focus {
+    outline: none;
+}
+
+.fs-consent-dialog__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-2);
+}
+
+.fs-consent-dialog__head h2 {
+    margin: 0;
+    padding-top: 10px;
+    font-size: var(--fs-h4);
+    color: var(--color-dark);
+}
+
+.fs-consent-dialog__close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.fs-consent-dialog__close svg {
+    width: 14px;
+    height: 14px;
+}
+
+.fs-consent-dialog__close:hover {
+    border-color: var(--ink-2);
+}
+
+.fs-consent-dialog__intro {
+    margin: 0 0 var(--s-4);
+    font-size: var(--fs-sm);
+}
+
+.fs-consent-dialog__intro a {
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.fs-consent-cats {
+    margin: 0 0 var(--s-2);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+
+.fs-consent-cat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.fs-consent-cat__text {
+    min-width: 0;
+}
+
+.fs-consent-cat__name {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 650;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    color: var(--color-dark);
+    cursor: pointer;
+}
+
+.fs-consent-cat__text p {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+}
+
+.fs-consent-cat__control {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-1);
+}
+
+.fs-consent-cat__locked {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+    white-space: nowrap;
+}
+
+/* Switch: a native checkbox with role="switch", so keyboard and screen readers work as usual. */
+.fs-consent-switch {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border: 1px solid var(--ink-3);
+    border-radius: 999px;
+    background: var(--paper-3);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color var(--dur-1) var(--ease);
+}
+
+.fs-consent-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    transition:
+        transform var(--dur-1) var(--ease),
+        background-color var(--dur-1) var(--ease);
+}
+
+.fs-consent-switch:checked {
+    border-color: var(--color-dark);
+    background: var(--color-dark);
+}
+
+.fs-consent-switch:checked::after {
+    background: var(--color-white);
+    transform: translateX(20px);
+}
+
+.fs-consent-switch:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.fs-consent-dialog__actions {
+    position: sticky;
+    bottom: calc(-1 * var(--panel-pad-b));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-2);
+    margin: 0 calc(-1 * var(--panel-pad-x)) calc(-1 * var(--panel-pad-b));
+    padding: var(--s-3) var(--panel-pad-x) var(--panel-pad-b);
+    background: var(--paper);
+}
+
+.fs-consent-dialog__actions [data-consent='save'] {
+    grid-column: 1 / -1;
+}
+
+.fs-consent__btn--quiet {
+    border-color: var(--ink-3);
+    background: transparent;
+    color: var(--ink);
+}
+
+.fs-consent__btn--quiet:hover {
+    border-color: var(--ink);
+    background: var(--paper-2);
+}
+
+@media (min-width: 576px) {
+    .fs-consent-dialog {
+        align-items: center;
+        padding: var(--s-6);
+    }
+
+    .fs-consent-dialog__panel {
+        --panel-pad-x: var(--s-8);
+        --panel-pad-b: var(--s-8);
+        max-width: 560px;
+        padding: var(--s-8);
+        border-radius: var(--r-panel);
+    }
+
+    .fs-consent-dialog__actions {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .fs-consent-dialog__actions [data-consent='save'] {
+        grid-column: auto;
+    }
+}
+
+.fs-consent-dialog-enter-active,
+.fs-consent-dialog-leave-active {
+    transition: opacity var(--dur-2) var(--ease);
+}
+
+.fs-consent-dialog-enter-active .fs-consent-dialog__panel,
+.fs-consent-dialog-leave-active .fs-consent-dialog__panel {
+    transition: transform var(--dur-2) var(--ease);
+}
+
+.fs-consent-dialog-enter-from,
+.fs-consent-dialog-leave-to {
+    opacity: 0;
+}
+
+.fs-consent-dialog-enter-from .fs-consent-dialog__panel,
+.fs-consent-dialog-leave-to .fs-consent-dialog__panel {
+    transform: translateY(16px);
+}

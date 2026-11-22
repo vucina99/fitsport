@@ -24,7 +24,8 @@ class SettingController extends Controller
         'social_instagram' => ['label' => 'Instagram profil', 'help' => 'Puna adresa, npr. https://www.instagram.com/...'],
         'social_facebook' => ['label' => 'Facebook stranica', 'help' => 'Puna adresa, npr. https://www.facebook.com/...'],
         'social_tiktok' => ['label' => 'TikTok profil', 'help' => 'Puna adresa, npr. https://www.tiktok.com/@nalog'],
-        'analytics_id' => ['label' => 'Google Analytics ID', 'help' => 'Oblik G-XXXXXXX. Merenje se uključuje tek uz pristanak posetioca na kolačiće.'],
+        'analytics_id' => ['label' => 'Google Analytics ID', 'help' => 'Oblik G-XXXXXXX. Merenje se uključuje tek uz pristanak posetioca na kolačiće. U GA4 isključite opciju "Page changes based on browser history events" (Enhanced measurement), jer sajt sam beleži prelaze između stranica.'],
+        'meta_pixel_id' => ['label' => 'Meta Pixel ID', 'help' => 'Samo cifre, nalazi se u Meta Events Manageru. Pixel se učitava tek kada posetilac prihvati marketinške kolačiće.'],
     ];
 
     public function edit(): Response

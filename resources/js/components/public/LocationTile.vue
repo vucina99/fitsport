@@ -22,6 +22,8 @@
             <p v-if="location.tagline">{{ location.tagline }}</p>
             <Link :href="location.href" class="fs-link-arrow stretched">
                 {{ $t('locations.open') }}
+                <!-- club name in the anchor so the link text describes its target, not only the card -->
+                <span class="visually-hidden">: {{ location.name }}</span>
                 <ArrowIcon class-name="" />
             </Link>
         </div>

@@ -105,6 +105,28 @@ class PublicContext
             'socials' => $socials,
             'locations' => $locations,
             'sharedHours' => $this->sharedHours($locations),
+            'tracking' => $this->tracking(),
+        ];
+    }
+
+    /**
+     * Only the ids the browser needs. The scripts themselves load client side,
+     * and only after the visitor consents to the matching cookie category.
+     *
+     * @return array{gaId: ?string, pixelId: ?string}
+     */
+    public function tracking(): array
+    {
+        $id = function (string $key): ?string {
+            $value = Setting::get($key);
+            $value = is_scalar($value) ? trim((string) $value) : '';
+
+            return $value === '' ? null : $value;
+        };
+
+        return [
+            'gaId' => $id('analytics.id'),
+            'pixelId' => $id('meta.pixel_id'),
         ];
     }
 

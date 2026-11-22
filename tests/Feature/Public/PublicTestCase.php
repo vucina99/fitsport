@@ -41,7 +41,6 @@ abstract class PublicTestCase extends TestCase
         'feedback' => 'public/Feedback',
         'privacy' => 'public/Legal',
         'cookies' => 'public/Legal',
-        'terms' => 'public/Legal',
     ];
 
     protected function setUp(): void

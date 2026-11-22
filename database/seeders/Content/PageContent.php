@@ -11,9 +11,6 @@
 | out. Legal pages are drafts that require legal approval.
 */
 
-$legalDraftSr = '<p><strong>Nacrt, čeka pravnu proveru.</strong> Ovaj tekst nije konačan i ne predstavlja važeću politiku. Konačnu verziju treba da odobri pravnik.</p>';
-$legalDraftEn = '<p><strong>Draft, pending legal review.</strong> This text is not final and is not a binding policy. The final version must be approved by a lawyer.</p>';
-
 return [
 
     'home' => [
@@ -260,76 +257,190 @@ return [
     'privacy' => [
         'status' => 'published',
         'requires_legal_approval' => true,
+        // Owner approved publication without the draft notice on 2026-11-22.
+        'legal_approved' => true,
         'title' => ['sr' => 'Politika privatnosti', 'en' => 'Privacy policy'],
         'lead' => [
-            'sr' => 'Koje podatke sajt prikuplja, zašto i koliko dugo ih čuvamo.',
-            'en' => 'What data the website collects, why, and how long we keep it.',
+            'sr' => 'Kako Fit Sport prikuplja, koristi i čuva podatke o ličnosti posetilaca sajta, i koja prava imaš u vezi sa tim.',
+            'en' => 'How Fit Sport collects, uses and stores the personal data of website visitors, and what rights you have.',
         ],
         'body' => [
-            'sr' => $legalDraftSr
-                .'<h2>Rukovalac podacima</h2><p>Fit Sport Pančevo, kontakt: kontakt@fitsport.co.rs. Naziv pravnog lica, matični broj, PIB i adresa sedišta čekaju potvrdu.</p>'
-                .'<h2>Kontakt forma</h2><p>Prikupljamo ime, e-mail, telefon (nije obavezan) i poruku, samo da bismo odgovorili na upit. Poruke se brišu posle 24 meseca.</p>'
-                .'<h2>Žalbe i sugestije</h2><p>Prikupljamo ime (nije obavezno), e-mail, telefon (nije obavezan) i sadržaj prijave. Rešene i zatvorene prijave brišu se posle 36 meseci.</p>'
-                .'<h2>Tehnički podaci</h2><p>IP adresu ne čuvamo u izvornom obliku, već samo kao jednosmerni otisak koji služi za zaštitu od zloupotrebe forme.</p>'
-                .'<h2>Prava</h2><p>Možeš da zatražiš pristup, ispravku ili brisanje podataka slanjem e-maila na kontakt@fitsport.co.rs.</p>',
-            'en' => $legalDraftEn
-                .'<h2>Data controller</h2><p>Fit Sport Pančevo, contact: kontakt@fitsport.co.rs. The legal entity name, registration number, tax ID and registered address are awaiting confirmation.</p>'
-                .'<h2>Contact form</h2><p>We collect your name, email, phone number (optional) and message, only to answer your enquiry. Messages are deleted after 24 months.</p>'
-                .'<h2>Complaints and suggestions</h2><p>We collect your name (optional), email, phone number (optional) and the content of your report. Resolved and closed reports are deleted after 36 months.</p>'
-                .'<h2>Technical data</h2><p>We do not store your IP address in its original form, only as a one-way fingerprint used to protect the forms from abuse.</p>'
-                .'<h2>Your rights</h2><p>You can ask for access to, correction of or deletion of your data by emailing kontakt@fitsport.co.rs.</p>',
+            'sr' => '<p>Ova politika privatnosti objašnjava kako obrađujemo podatke o ličnosti kada koristiš sajt fitsport.co.rs. Doneta je u skladu sa Zakonom o zaštiti podataka o ličnosti ("Službeni glasnik RS", br. 87/2018, u daljem tekstu: ZZPL) i Zakonom o elektronskim komunikacijama. Poslednja izmena: 22. novembar 2026.</p>'
+                .'<h2>1. Rukovalac podacima</h2>'
+                .'<p>Rukovalac je Fit Sport, Miloša Obrenovića 12, lokal 23 (TC Big Fashion), 26000 Pančevo. Za sva pitanja o obradi podataka i za ostvarivanje prava piši na <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a> ili pozovi +381 13 332 303.</p>'
+                .'<h2>2. Koje podatke obrađujemo i zašto</h2>'
+                .'<h3>Upiti preko kontakt forme</h3>'
+                .'<ul><li><strong>Podaci:</strong> ime i prezime, e-mail adresa, broj telefona (nije obavezan), izabrani klub, tema i sadržaj poruke.</li>'
+                .'<li><strong>Svrha:</strong> da odgovorimo na upit, zakažemo probni trening ili pošaljemo informacije o članarini.</li>'
+                .'<li><strong>Pravni osnov:</strong> preduzimanje radnji na tvoj zahtev pre zaključenja ugovora (član 12. stav 1. tačka 2) ZZPL) i tvoj pristanak koji daješ označavanjem saglasnosti u formi (član 12. stav 1. tačka 1) ZZPL).</li>'
+                .'<li><strong>Rok čuvanja:</strong> 24 meseca od prijema poruke, nakon čega se poruka automatski briše.</li></ul>'
+                .'<h3>Žalbe, sugestije i pohvale</h3>'
+                .'<ul><li><strong>Podaci:</strong> ime (nije obavezno), e-mail adresa, broj telefona (nije obavezan), vrsta prijave, tema i sadržaj, broj prijave koji ti dodeljujemo.</li>'
+                .'<li><strong>Svrha:</strong> da razmotrimo prijavu, odgovorimo ti i unapredimo uslugu.</li>'
+                .'<li><strong>Pravni osnov:</strong> legitimni interes da rešavamo primedbe članova i posetilaca (član 12. stav 1. tačka 6) ZZPL), a kada prijava predstavlja reklamaciju potrošača, i ispunjenje zakonske obaveze iz Zakona o zaštiti potrošača (član 12. stav 1. tačka 3) ZZPL).</li>'
+                .'<li><strong>Rok čuvanja:</strong> 36 meseci od rešavanja prijave, ili duže ako to nalaže zakon.</li></ul>'
+                .'<h3>Zaštita sajta i formi</h3>'
+                .'<ul><li><strong>Podaci:</strong> IP adresa, koju ne čuvamo u izvornom obliku već samo kao jednosmerni kriptografski otisak, i podaci o vremenu slanja forme.</li>'
+                .'<li><strong>Svrha:</strong> sprečavanje zloupotrebe formi, automatskih poruka i napada na sajt.</li>'
+                .'<li><strong>Pravni osnov:</strong> legitimni interes za bezbednost sajta (član 12. stav 1. tačka 6) ZZPL).</li>'
+                .'<li><strong>Rok čuvanja:</strong> isti kao rok čuvanja poruke ili prijave uz koju je otisak zabeležen.</li></ul>'
+                .'<h3>Analitika posećenosti (Google Analytics)</h3>'
+                .'<ul><li><strong>Podaci:</strong> pseudonimni identifikator pregledača, stranice koje si posetio, izvor posete, vrsta uređaja i pregledača, i približna lokacija (država i grad) koju Google izvodi iz IP adrese. Google Analytics 4 ne beleži niti čuva IP adrese.</li>'
+                .'<li><strong>Svrha:</strong> da razumemo kako se sajt koristi i da ga poboljšamo.</li>'
+                .'<li><strong>Pravni osnov:</strong> isključivo tvoj pristanak (član 12. stav 1. tačka 1) ZZPL). Bez pristanka se Google Analytics ne učitava.</li>'
+                .'<li><strong>Rok čuvanja:</strong> kolačići do 2 godine, a podaci u Google Analytics nalogu najduže 14 meseci.</li></ul>'
+                .'<h3>Merenje oglasa (Meta Pixel)</h3>'
+                .'<ul><li><strong>Podaci:</strong> identifikator pregledača, posećene stranice i radnje na sajtu, tehnički podaci o uređaju i pregledaču. Ako si prijavljen na Facebook ili Instagram, Meta te podatke može da poveže sa tvojim nalogom.</li>'
+                .'<li><strong>Svrha:</strong> merenje uspeha naših oglasa na Facebooku i Instagramu i prikazivanje oglasa osobama koje su posetile sajt.</li>'
+                .'<li><strong>Pravni osnov:</strong> isključivo tvoj pristanak (član 12. stav 1. tačka 1) ZZPL). Bez pristanka se Meta Pixel ne učitava. U delu prikupljanja i prenosa podataka Fit Sport i Meta Platforms Ireland Limited su zajednički rukovaoci; za dalju obradu odgovorna je Meta, u skladu sa svojom politikom privatnosti.</li>'
+                .'<li><strong>Rok čuvanja:</strong> kolačić do 90 dana.</li></ul>'
+                .'<h3>Društvene mreže</h3>'
+                .'<p>Na sajtu se nalaze samo linkovi ka našim profilima na Instagramu, Facebooku i TikToku. Sajt ne učitava njihove dodatke niti šalje podatke tim mrežama dok ne klikneš na link. Kada otvoriš profil, primenjuju se pravila privatnosti te mreže.</p>'
+                .'<h2>3. Ko još ima pristup podacima</h2>'
+                .'<p>Podatke ne prodajemo i ne ustupamo radi tuđeg marketinga. Pristup imaju samo ovlašćeni zaposleni Fit Sporta i pružaoci usluga koji podatke obrađuju po našem nalogu i uz ugovornu obavezu poverljivosti: pružalac usluge smeštaja sajta (hosting), pružalac usluge slanja e-pošte, Google Ireland Limited (Google Analytics) i Meta Platforms Ireland Limited (Meta Pixel). Podatke možemo dostaviti državnim organima samo kada to zakon nalaže.</p>'
+                .'<h2>4. Prenos podataka u druge države</h2>'
+                .'<p>Google i Meta mogu da obrađuju podatke i van Srbije, uključujući Sjedinjene Američke Države. Takav prenos vrši se samo uz mere zaštite koje predviđa ZZPL, kao što su standardne ugovorne klauzule i okvir za zaštitu podataka između EU i SAD (EU-U.S. Data Privacy Framework), kojem su ove kompanije pristupile.</p>'
+                .'<h2>5. Tvoja prava</h2>'
+                .'<ul><li>pravo na pristup podacima i kopiju podataka koje obrađujemo,</li>'
+                .'<li>pravo na ispravku i dopunu netačnih ili nepotpunih podataka,</li>'
+                .'<li>pravo na brisanje podataka,</li>'
+                .'<li>pravo na ograničenje obrade,</li>'
+                .'<li>pravo na prenosivost podataka,</li>'
+                .'<li>pravo na prigovor na obradu zasnovanu na legitimnom interesu,</li>'
+                .'<li>pravo da u svakom trenutku opozoveš pristanak, bez uticaja na zakonitost obrade pre opoziva. Pristanak za kolačiće menjaš preko linka "Podešavanja kolačića" u dnu svake stranice.</li></ul>'
+                .'<p>Zahtev pošalji na <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a>. Odgovaramo bez odlaganja, a najkasnije u roku od 30 dana od prijema zahteva. Taj rok možemo produžiti za još 60 dana kada je to neophodno zbog složenosti ili broja zahteva, o čemu ćemo te obavestiti.</p>'
+                .'<p>Ako smatraš da obrada nije zakonita, imaš pravo da podneseš pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti, Bulevar kralja Aleksandra 15, 11120 Beograd, <a href="https://www.poverenik.rs">www.poverenik.rs</a>.</p>'
+                .'<h2>6. Bezbednost podataka</h2>'
+                .'<p>Sajt koristi šifrovanu vezu (HTTPS). Poruke i prijave vide samo ovlašćeni zaposleni, sa nalozima koji imaju tačno određene uloge, a svaka radnja u administraciji se beleži. Podatke čuvamo samo onoliko dugo koliko je navedeno u ovoj politici, nakon čega se automatski brišu.</p>'
+                .'<h2>7. Maloletna lica</h2>'
+                .'<p>Sajt nije namenjen deci mlađoj od 15 godina. Ako je mlađe lice poslalo podatke bez saglasnosti roditelja ili staratelja, roditelj nam se može obratiti i podatke ćemo obrisati.</p>'
+                .'<h2>8. Automatizovano odlučivanje</h2>'
+                .'<p>Ne donosimo odluke isključivo na osnovu automatizovane obrade, uključujući profilisanje, koje bi proizvele pravne posledice po tebe.</p>'
+                .'<h2>9. Izmene politike</h2>'
+                .'<p>Ovu politiku možemo izmeniti kada se promeni način rada sajta ili propisi. Važeća verzija uvek je objavljena na ovoj stranici, sa datumom poslednje izmene na vrhu.</p>',
+            'en' => '<p>This privacy policy explains how we process personal data when you use the fitsport.co.rs website. It follows the Serbian Personal Data Protection Act (Official Gazette of RS no. 87/2018, the "PDPA") and the Electronic Communications Act. Last updated: 22 November 2026.</p>'
+                .'<h2>1. Data controller</h2>'
+                .'<p>The controller is Fit Sport, Miloša Obrenovića 12, unit 23 (Big Fashion centre), 26000 Pančevo, Serbia. For any question about data processing or to exercise your rights, email <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a> or call +381 13 332 303.</p>'
+                .'<h2>2. What data we process and why</h2>'
+                .'<h3>Contact form enquiries</h3>'
+                .'<ul><li><strong>Data:</strong> name, email address, phone number (optional), selected club, topic and message.</li>'
+                .'<li><strong>Purpose:</strong> to answer your enquiry, book a trial session or send membership information.</li>'
+                .'<li><strong>Legal basis:</strong> steps taken at your request before entering into a contract (Article 12(1)(2) PDPA) and your consent, given by ticking the box in the form (Article 12(1)(1) PDPA).</li>'
+                .'<li><strong>Retention:</strong> 24 months from receipt, after which the message is deleted automatically.</li></ul>'
+                .'<h3>Complaints, suggestions and praise</h3>'
+                .'<ul><li><strong>Data:</strong> name (optional), email address, phone number (optional), type of report, topic and content, and the reference number we assign.</li>'
+                .'<li><strong>Purpose:</strong> to review your report, reply to you and improve our service.</li>'
+                .'<li><strong>Legal basis:</strong> our legitimate interest in handling feedback from members and visitors (Article 12(1)(6) PDPA) and, where the report is a consumer complaint, compliance with the Consumer Protection Act (Article 12(1)(3) PDPA).</li>'
+                .'<li><strong>Retention:</strong> 36 months after the report is resolved, or longer where the law requires it.</li></ul>'
+                .'<h3>Website and form security</h3>'
+                .'<ul><li><strong>Data:</strong> your IP address, which we never store in its original form but only as a one-way cryptographic fingerprint, and the time the form was sent.</li>'
+                .'<li><strong>Purpose:</strong> preventing form abuse, automated messages and attacks on the website.</li>'
+                .'<li><strong>Legal basis:</strong> our legitimate interest in keeping the website secure (Article 12(1)(6) PDPA).</li>'
+                .'<li><strong>Retention:</strong> the same as the message or report the fingerprint belongs to.</li></ul>'
+                .'<h3>Visitor analytics (Google Analytics)</h3>'
+                .'<ul><li><strong>Data:</strong> a pseudonymous browser identifier, pages visited, how you reached the site, device and browser type, and an approximate location (country and city) that Google derives from your IP address. Google Analytics 4 does not log or store IP addresses.</li>'
+                .'<li><strong>Purpose:</strong> to understand how the website is used and improve it.</li>'
+                .'<li><strong>Legal basis:</strong> your consent only (Article 12(1)(1) PDPA). Without consent, Google Analytics is not loaded.</li>'
+                .'<li><strong>Retention:</strong> cookies for up to 2 years, data in the Google Analytics account for no longer than 14 months.</li></ul>'
+                .'<h3>Advertising measurement (Meta Pixel)</h3>'
+                .'<ul><li><strong>Data:</strong> a browser identifier, pages visited and actions on the site, and technical data about your device and browser. If you are logged in to Facebook or Instagram, Meta may link this data to your account.</li>'
+                .'<li><strong>Purpose:</strong> measuring how our Facebook and Instagram ads perform and showing ads to people who have visited the website.</li>'
+                .'<li><strong>Legal basis:</strong> your consent only (Article 12(1)(1) PDPA). Without consent, Meta Pixel is not loaded. For collecting and transmitting the data, Fit Sport and Meta Platforms Ireland Limited are joint controllers; Meta is responsible for any further processing under its own privacy policy.</li>'
+                .'<li><strong>Retention:</strong> the cookie lasts up to 90 days.</li></ul>'
+                .'<h3>Social networks</h3>'
+                .'<p>The website only links to our Instagram, Facebook and TikTok profiles. It does not load their plugins or send them any data until you click a link. Once you open a profile, that network&#39;s privacy rules apply.</p>'
+                .'<h2>3. Who else has access to the data</h2>'
+                .'<p>We do not sell personal data or share it for anyone else&#39;s marketing. Access is limited to authorised Fit Sport staff and to service providers that process data on our behalf under a contractual duty of confidentiality: our website hosting provider, our email delivery provider, Google Ireland Limited (Google Analytics) and Meta Platforms Ireland Limited (Meta Pixel). We disclose data to public authorities only where the law requires it.</p>'
+                .'<h2>4. International transfers</h2>'
+                .'<p>Google and Meta may process data outside Serbia, including in the United States. Such transfers take place only with the safeguards provided for in the PDPA, such as standard contractual clauses and the EU-U.S. Data Privacy Framework, in which these companies participate.</p>'
+                .'<h2>5. Your rights</h2>'
+                .'<ul><li>the right to access your data and receive a copy,</li>'
+                .'<li>the right to have inaccurate or incomplete data corrected,</li>'
+                .'<li>the right to erasure,</li>'
+                .'<li>the right to restrict processing,</li>'
+                .'<li>the right to data portability,</li>'
+                .'<li>the right to object to processing based on legitimate interest,</li>'
+                .'<li>the right to withdraw consent at any time, without affecting the lawfulness of processing before withdrawal. You can change your cookie choices through the "Cookie settings" link at the bottom of every page.</li></ul>'
+                .'<p>Send your request to <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a>. We reply without undue delay and no later than 30 days after receiving it. Where necessary because of the complexity or number of requests, we may extend this by a further 60 days and will let you know.</p>'
+                .'<p>If you believe the processing is unlawful, you may lodge a complaint with the Commissioner for Information of Public Importance and Personal Data Protection, Bulevar kralja Aleksandra 15, 11120 Belgrade, <a href="https://www.poverenik.rs">www.poverenik.rs</a>.</p>'
+                .'<h2>6. Data security</h2>'
+                .'<p>The website uses an encrypted connection (HTTPS). Messages and reports are visible only to authorised staff whose accounts have clearly defined roles, and every action in the administration area is logged. We keep data only for the periods set out in this policy, after which it is deleted automatically.</p>'
+                .'<h2>7. Children</h2>'
+                .'<p>The website is not intended for children under 15. If a younger person has sent us data without the consent of a parent or guardian, the parent can contact us and we will delete it.</p>'
+                .'<h2>8. Automated decision-making</h2>'
+                .'<p>We do not make decisions based solely on automated processing, including profiling, that produce legal effects for you.</p>'
+                .'<h2>9. Changes to this policy</h2>'
+                .'<p>We may update this policy when the way the website works or the law changes. The current version is always published on this page, with the date of the last update at the top.</p>',
         ],
         'seo_title' => ['sr' => 'Politika privatnosti | Fit Sport Pančevo', 'en' => 'Privacy policy | Fit Sport Pančevo'],
         'seo_description' => [
-            'sr' => 'Politika privatnosti sajta Fit Sport Pančevo: koje podatke prikupljamo preko formi, zašto i koliko dugo ih čuvamo.',
-            'en' => 'Privacy policy for the Fit Sport Pančevo website: what data the forms collect, why, and how long we keep it.',
+            'sr' => 'Kako Fit Sport obrađuje podatke sa sajta: kontakt forma, žalbe, Google Analytics i Meta Pixel, rokovi čuvanja i tvoja prava po ZZPL.',
+            'en' => 'How Fit Sport processes website data: contact form, complaints, Google Analytics and Meta Pixel, retention periods and your rights.',
         ],
     ],
 
     'cookies' => [
         'status' => 'published',
         'requires_legal_approval' => true,
-        'title' => ['sr' => 'Kolačići', 'en' => 'Cookies'],
+        // Owner approved publication without the draft notice on 2026-11-22.
+        'legal_approved' => true,
+        'title' => ['sr' => 'Politika kolačića', 'en' => 'Cookie policy'],
         'lead' => [
-            'sr' => 'Koje kolačiće sajt koristi i zašto.',
-            'en' => 'Which cookies the website uses and why.',
+            'sr' => 'Koje kolačiće sajt koristi, čemu služe, koliko traju i kako menjaš svoj izbor.',
+            'en' => 'Which cookies the website uses, what they do, how long they last and how to change your choice.',
         ],
         'body' => [
-            'sr' => $legalDraftSr
-                .'<h2>Neophodni kolačići</h2><p>Sajt koristi kolačić sesije i sigurnosni kolačić (XSRF) koji štiti forme od zloupotrebe. Bez njih forme ne rade.</p>'
-                .'<h2>Analitika i marketing</h2><p>Trenutno ne koristimo kolačiće za analitiku ni marketing. Ako se to promeni, tražićemo saglasnost pre postavljanja.</p>',
-            'en' => $legalDraftEn
-                .'<h2>Essential cookies</h2><p>The website uses a session cookie and a security cookie (XSRF) that protects the forms from abuse. The forms do not work without them.</p>'
-                .'<h2>Analytics and marketing</h2><p>We do not currently use analytics or marketing cookies. If that changes, we will ask for your consent before setting them.</p>',
+            'sr' => '<p>Ova politika objašnjava kako sajt fitsport.co.rs koristi kolačiće i slične tehnologije, u skladu sa Zakonom o elektronskim komunikacijama i Zakonom o zaštiti podataka o ličnosti. Poslednja izmena: 22. novembar 2026.</p>'
+                .'<h2>1. Šta su kolačići</h2>'
+                .'<p>Kolačići su male tekstualne datoteke koje sajt postavlja u tvoj pregledač. Neki su neophodni da bi sajt radio, a drugi nam pomažu da merimo posećenost i uspeh oglasa. Kolačiće koji nisu neophodni postavljamo samo uz tvoj prethodni pristanak.</p>'
+                .'<h2>2. Kako daješ i menjaš pristanak</h2>'
+                .'<p>Pri prvoj poseti sajt prikazuje obaveštenje u kom možeš da prihvatiš sve kolačiće, da ih odbiješ ili da izabereš pojedinačne kategorije. Odbijanje je jednako jednostavno kao prihvatanje i ne utiče na korišćenje sajta. Svoj izbor možeš da promeniš ili povučeš u svakom trenutku preko linka "Podešavanja kolačića" u dnu svake stranice. Kada povučeš pristanak, sajt prestaje da učitava analitičke i marketinške alate i briše njihove kolačiće sa domena sajta.</p>'
+                .'<h2>3. Kolačići koje koristimo</h2>'
+                .'<h3>Neophodni kolačići</h3>'
+                .'<p>Bez njih sajt ne može bezbedno da radi, pa za njih nije potreban pristanak.</p>'
+                .'<ul><li><strong>fit-sport-session</strong>: čuva sesiju dok koristiš sajt i forme. Postavlja ga Fit Sport, ističe posle 2 sata neaktivnosti.</li>'
+                .'<li><strong>XSRF-TOKEN</strong>: štiti forme od lažnih zahteva sa drugih sajtova. Postavlja ga Fit Sport, ističe zajedno sa sesijom.</li>'
+                .'<li><strong>fs_consent</strong>: pamti tvoj izbor u vezi sa kolačićima, da te ne bismo pitali pri svakoj poseti. Postavlja ga Fit Sport, traje 180 dana.</li></ul>'
+                .'<h3>Analitički kolačići (Google Analytics)</h3>'
+                .'<p>Postavljaju se samo ako prihvatiš analitiku. Služe za statistiku posećenosti, a podatke obrađuje Google Ireland Limited.</p>'
+                .'<ul><li><strong>_ga</strong>: razlikuje posetioce pomoću nasumičnog identifikatora. Traje 2 godine.</li>'
+                .'<li><strong>_ga_&lt;ID&gt;</strong>: čuva stanje sesije u Google Analytics 4. Traje 2 godine.</li></ul>'
+                .'<h3>Marketinški kolačići (Meta Pixel)</h3>'
+                .'<p>Postavljaju se samo ako prihvatiš marketing. Služe za merenje oglasa na Facebooku i Instagramu i za prikazivanje oglasa posetiocima sajta, a podatke obrađuje Meta Platforms Ireland Limited.</p>'
+                .'<ul><li><strong>_fbp</strong>: prepoznaje pregledač radi merenja i prikazivanja oglasa. Postavlja ga Fit Sport u ime kompanije Meta, traje 90 dana.</li>'
+                .'<li><strong>fr</strong>: kolačić kompanije Meta na domenu facebook.com, koristi se za prikazivanje i merenje oglasa ako si prijavljen na Facebook ili Instagram. Traje 90 dana.</li></ul>'
+                .'<h2>4. Upravljanje kolačićima u pregledaču</h2>'
+                .'<p>Kolačiće možeš da obrišeš ili blokiraš i u podešavanjima pregledača. Ako blokiraš neophodne kolačiće, forme na sajtu neće moći da se pošalju.</p>'
+                .'<h2>5. Više informacija</h2>'
+                .'<p>Detalje o tome kako obrađujemo podatke i koja prava imaš pronaći ćeš u našoj <a href="/politika-privatnosti">politici privatnosti</a>. Za pitanja piši na <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a>.</p>',
+            'en' => '<p>This policy explains how the fitsport.co.rs website uses cookies and similar technologies, in line with the Serbian Electronic Communications Act and Personal Data Protection Act. Last updated: 22 November 2026.</p>'
+                .'<h2>1. What cookies are</h2>'
+                .'<p>Cookies are small text files that a website stores in your browser. Some are essential for the site to work, others help us measure visits and how our ads perform. We set non-essential cookies only with your prior consent.</p>'
+                .'<h2>2. How you give and change consent</h2>'
+                .'<p>On your first visit the website shows a notice where you can accept all cookies, reject them or choose individual categories. Rejecting is as easy as accepting and does not affect your use of the site. You can change or withdraw your choice at any time through the "Cookie settings" link at the bottom of every page. When you withdraw consent, the site stops loading analytics and marketing tools and deletes their cookies from the site&#39;s domain.</p>'
+                .'<h2>3. Cookies we use</h2>'
+                .'<h3>Essential cookies</h3>'
+                .'<p>The website cannot work securely without them, so they do not require consent.</p>'
+                .'<ul><li><strong>fit-sport-session</strong>: keeps your session while you use the site and its forms. Set by Fit Sport, expires after 2 hours of inactivity.</li>'
+                .'<li><strong>XSRF-TOKEN</strong>: protects the forms against forged requests from other websites. Set by Fit Sport, expires with the session.</li>'
+                .'<li><strong>fs_consent</strong>: remembers your cookie choice so we do not ask on every visit. Set by Fit Sport, lasts 180 days.</li></ul>'
+                .'<h3>Analytics cookies (Google Analytics)</h3>'
+                .'<p>Set only if you accept analytics. They are used for visitor statistics, and the data is processed by Google Ireland Limited.</p>'
+                .'<ul><li><strong>_ga</strong>: distinguishes visitors with a random identifier. Lasts 2 years.</li>'
+                .'<li><strong>_ga_&lt;ID&gt;</strong>: keeps the session state in Google Analytics 4. Lasts 2 years.</li></ul>'
+                .'<h3>Marketing cookies (Meta Pixel)</h3>'
+                .'<p>Set only if you accept marketing. They are used to measure ads on Facebook and Instagram and to show ads to website visitors, and the data is processed by Meta Platforms Ireland Limited.</p>'
+                .'<ul><li><strong>_fbp</strong>: recognises the browser for ad measurement and delivery. Set by Fit Sport on behalf of Meta, lasts 90 days.</li>'
+                .'<li><strong>fr</strong>: a Meta cookie on the facebook.com domain, used to deliver and measure ads if you are logged in to Facebook or Instagram. Lasts 90 days.</li></ul>'
+                .'<h2>4. Managing cookies in your browser</h2>'
+                .'<p>You can also delete or block cookies in your browser settings. If you block essential cookies, the forms on the site cannot be sent.</p>'
+                .'<h2>5. More information</h2>'
+                .'<p>For details of how we process data and what rights you have, see our <a href="/en/privacy-policy">privacy policy</a>. For questions, email <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a>.</p>',
         ],
         'seo_title' => ['sr' => 'Politika kolačića | Fit Sport Pančevo', 'en' => 'Cookie policy | Fit Sport Pančevo'],
         'seo_description' => [
-            'sr' => 'Koje kolačiće koristi sajt Fit Sport Pančevo i zašto su potrebni.',
-            'en' => 'Which cookies the Fit Sport Pančevo website uses and why they are needed.',
+            'sr' => 'Koje kolačiće koristi sajt Fit Sport Pančevo: neophodni, Google Analytics i Meta Pixel, koliko traju i kako menjaš pristanak.',
+            'en' => 'Which cookies the Fit Sport Pančevo website uses: essential, Google Analytics and Meta Pixel, how long they last and how to change consent.',
         ],
     ],
-
-    'terms' => [
-        'status' => 'published',
-        'requires_legal_approval' => true,
-        'title' => ['sr' => 'Uslovi korišćenja', 'en' => 'Terms of use'],
-        'lead' => [
-            'sr' => 'Uslovi korišćenja sajta Fit Sport Pančevo.',
-            'en' => 'Terms of use for the Fit Sport Pančevo website.',
-        ],
-        'body' => [
-            'sr' => $legalDraftSr
-                .'<h2>Sadržaj sajta</h2><p>Cene, raspored i radno vreme mogu da se promene. Ako nešto nije jasno, proveri telefonom pre dolaska.</p>'
-                .'<h2>Forme</h2><p>Forme služe za upite, žalbe i sugestije. Zloupotreba formi nije dozvoljena.</p>',
-            'en' => $legalDraftEn
-                .'<h2>Website content</h2><p>Prices, the timetable and opening hours may change. If anything is unclear, please call before you visit.</p>'
-                .'<h2>Forms</h2><p>The forms are for enquiries, complaints and suggestions. Misuse of the forms is not allowed.</p>',
-        ],
-        'seo_title' => ['sr' => 'Uslovi korišćenja | Fit Sport Pančevo', 'en' => 'Terms of use | Fit Sport Pančevo'],
-        'seo_description' => [
-            'sr' => 'Uslovi korišćenja sajta Fit Sport Pančevo: sadržaj sajta, cene i korišćenje formi.',
-            'en' => 'Terms of use for the Fit Sport Pančevo website: site content, prices and use of the forms.',
-        ],
-    ],
-
 ];

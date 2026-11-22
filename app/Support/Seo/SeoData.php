@@ -56,6 +56,20 @@ final class SeoData implements Arrayable
         return $this;
     }
 
+    /**
+     * A filtered or paged view of a listing (another week, one club, page 2). It is not a
+     * duplicate of the clean URL, so it is canonical to itself and kept out of the index,
+     * instead of mixing noindex with a canonical that points somewhere else.
+     */
+    public function variant(string $url): self
+    {
+        $this->canonical = $url;
+        $this->indexable = false;
+        $this->alternates = [];
+
+        return $this;
+    }
+
     public function isIndexable(): bool
     {
         return $this->indexable;
@@ -118,6 +132,7 @@ final class SeoData implements Arrayable
             'jsonLd' => $indexable ? $this->jsonLd : [],
             'ogImage' => $this->ogImage,
             'ogType' => $this->ogType,
+            'siteName' => (string) config('seo.site_name'),
         ];
     }
 }

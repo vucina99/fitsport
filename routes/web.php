@@ -60,7 +60,6 @@ foreach (LocalizedRoutes::LOCALES as $locale) {
                 ->name('feedback.store');
             Route::get($slug('privacy'), [PageController::class, 'legal'])->defaults('pageKey', 'privacy')->name('privacy');
             Route::get($slug('cookies'), [PageController::class, 'legal'])->defaults('pageKey', 'cookies')->name('cookies');
-            Route::get($slug('terms'), [PageController::class, 'legal'])->defaults('pageKey', 'terms')->name('terms');
         });
 }
 

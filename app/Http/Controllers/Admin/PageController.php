@@ -26,7 +26,7 @@ class PageController extends Controller
         'trainings' => 'Treninzi', 'schedule' => 'Raspored', 'equipment' => 'Oprema', 'gallery' => 'Galerija',
         'corporate' => 'Korporativni fitnes', 'partners' => 'Partneri', 'faq' => 'Česta pitanja', 'news' => 'Novosti',
         'contact' => 'Kontakt', 'feedback' => 'Žalbe i sugestije', 'privacy' => 'Politika privatnosti',
-        'cookies' => 'Kolačići', 'terms' => 'Uslovi korišćenja',
+        'cookies' => 'Kolačići',
     ];
 
     public function index(): Response

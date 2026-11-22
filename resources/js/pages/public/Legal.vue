@@ -41,7 +41,7 @@ import PageHead from '@/components/public/PageHead.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { PagePayload } from '@/types/content';
 
-/** Privacy, cookies and terms. Drafts awaiting legal review carry a visible notice. */
+/** Privacy and cookie policies. Drafts awaiting legal review carry a visible notice. */
 export default defineComponent({
     name: 'LegalPage',
     components: { EmptyState, PageHead },

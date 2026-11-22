@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Presenters\PublicPresenter;
 use App\Models\Page;
 use App\Services\ContentCache;
+use App\Support\LocalizedRoutes;
 use App\Support\Seo\SeoBuilder;
 use App\Support\Seo\SeoData;
 use Illuminate\Support\Facades\App;
@@ -68,6 +69,21 @@ abstract class PublicController extends Controller
         }
 
         return $seo;
+    }
+
+    /**
+     * Normalized absolute URL of a filtered/paged view: only the parameters that actually
+     * changed the content, in a fixed order. Empty when the view equals the clean URL.
+     *
+     * @param  array<string, string|int|null>  $query
+     */
+    protected function variantUrl(string $key, array $query): ?string
+    {
+        $query = array_filter($query, fn ($value) => $value !== null && $value !== '');
+
+        return $query === []
+            ? null
+            : LocalizedRoutes::url($key, $this->locale()).'?'.http_build_query($query);
     }
 
     /**

@@ -1300,8 +1300,7 @@ a.fs-pager__step:hover {
 }
 
 .fs-legal__toc a {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
+    display: flex;
     align-items: center;
     min-height: var(--tap);
     padding: 0.3rem 0;

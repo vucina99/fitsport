@@ -30,10 +30,10 @@ class Page extends Model implements HasRichText
 
     public const KEYS = [
         'home', 'about', 'locations', 'pricing', 'trainings', 'schedule', 'equipment', 'gallery',
-        'corporate', 'partners', 'faq', 'news', 'contact', 'feedback', 'privacy', 'cookies', 'terms',
+        'corporate', 'partners', 'faq', 'news', 'contact', 'feedback', 'privacy', 'cookies',
     ];
 
-    public const LEGAL_KEYS = ['privacy', 'cookies', 'terms'];
+    public const LEGAL_KEYS = ['privacy', 'cookies'];
 
     /** @var list<string> */
     public array $translatable = ['title', 'lead', 'body', 'seo_title', 'seo_description'];

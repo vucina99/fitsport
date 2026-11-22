@@ -57,7 +57,9 @@
                         <Link :href="$url('cookies')">{{ $t('nav.cookies') }}</Link>
                     </li>
                     <li>
-                        <Link :href="$url('terms')">{{ $t('nav.terms') }}</Link>
+                        <button type="button" class="fs-linkbtn" aria-haspopup="dialog" @click="openCookieSettings">
+                            {{ $t('consent.open_settings') }}
+                        </button>
                     </li>
                 </ul>
             </div>
@@ -68,6 +70,7 @@
 <script lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
+import { openCookieSettings } from '@/lib/consent';
 import ClubList from './ClubList.vue';
 import SocialLinks from './SocialLinks.vue';
 import type { SiteInfo } from '@/types/models';
@@ -87,6 +90,11 @@ export default defineComponent({
         },
         year(): number {
             return new Date().getFullYear();
+        },
+    },
+    methods: {
+        openCookieSettings(): void {
+            openCookieSettings();
         },
     },
 });

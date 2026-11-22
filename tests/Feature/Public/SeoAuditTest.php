@@ -253,6 +253,62 @@ class SeoAuditTest extends PublicTestCase
         $this->assertSame(LocalizedRoutes::url('locations.show', 'en', ['location' => 'big-fashion-pancevo']), $this->canonical($en));
     }
 
+    public function test_every_sitemap_url_is_a_live_indexable_page_canonical_to_itself(): void
+    {
+        $xml = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->getContent());
+        $this->assertNotFalse($xml);
+
+        $locs = [];
+        foreach ($xml->url as $url) {
+            $locs[] = (string) $url->loc;
+        }
+        $this->assertNotEmpty($locs);
+        $this->assertSame(count($locs), count(array_unique($locs)), 'No URL may be listed twice');
+
+        foreach ($locs as $loc) {
+            $response = $this->get($loc);
+            // A sitemap lists final URLs only: no redirects, no errors, no noindex, no canonical elsewhere.
+            $response->assertStatus(200);
+            $this->assertSame('index, follow, max-image-preview:large', $this->robots($response), "{$loc} is listed but not indexable");
+            $this->assertSame($loc, $this->canonical($response), "{$loc} is listed but canonical points elsewhere");
+        }
+    }
+
+    #[DataProvider('locales')]
+    public function test_every_indexable_static_page_is_listed_in_the_sitemap(string $locale): void
+    {
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        foreach (LocalizedRoutes::STATIC_PAGE_KEYS as $key) {
+            $url = LocalizedRoutes::url($key, $locale);
+            $robots = $this->robots($this->get($url));
+
+            if ($robots === 'index, follow, max-image-preview:large') {
+                $this->assertStringContainsString("<loc>{$url}</loc>", $xml, "{$key} ({$locale}) is indexable but missing from the sitemap");
+            } else {
+                $this->assertStringNotContainsString("<loc>{$url}</loc>", $xml, "{$key} ({$locale}) is noindex but listed");
+            }
+        }
+    }
+
+    public function test_unverified_clubs_are_noindex_unlisted_and_carry_no_business_markup(): void
+    {
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
+            foreach (['sr', 'en'] as $locale) {
+                $url = LocalizedRoutes::url('locations.show', $locale, ['location' => $slug]);
+                $response = $this->get($url)->assertOk();
+
+                $this->assertSame('noindex, nofollow', $this->robots($response), "{$slug} {$locale}");
+                $this->assertSame($url, $this->canonical($response));
+                $this->assertSame([], $this->hreflangs($response));
+                $this->assertSame([], $this->jsonLd($response), "{$slug} {$locale} must not carry structured data");
+                $this->assertStringNotContainsString($url.'<', $xml);
+            }
+        }
+    }
+
     public function test_seeded_old_cookie_policy_url_redirects_in_one_hop(): void
     {
         $response = $this->get('/politika-kolacica');

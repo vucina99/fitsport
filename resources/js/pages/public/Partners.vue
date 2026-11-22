@@ -46,7 +46,7 @@
                                 :href="partner.url"
                                 class="fs-link-arrow"
                                 target="_blank"
-                                rel="noopener"
+                                rel="sponsored noopener"
                             >
                                 {{ $t('partners.visit') }}
                                 <span class="visually-hidden">{{ partner.name }}, {{ $t('opens_new_tab') }}</span>

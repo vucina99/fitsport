@@ -19,4 +19,5 @@ return [
     'social.facebook' => ['value' => 'https://www.facebook.com/FitSportHealthFitnessClub', 'verified' => true, 'note' => $source],
     'social.tiktok' => ['value' => null, 'verified' => false, 'note' => 'Nije na starom sajtu. Uneti link TikTok profila u Podešavanjima.'],
     'analytics.id' => ['value' => null, 'verified' => false, 'note' => 'Nije podešeno. Analitika zahteva saglasnost za kolačiće.'],
+    'meta.pixel_id' => ['value' => null, 'verified' => false, 'note' => 'Nije podešeno. Meta Pixel se učitava samo uz saglasnost za marketinške kolačiće.'],
 ];

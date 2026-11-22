@@ -24,9 +24,18 @@ class GalleryController extends PublicController
             ->orderBy('sort_order')->orderByDesc('id')
             ->paginate(24)->withQueryString();
 
+        // A page past the end is a soft 404, answer it as a real one.
+        abort_if($media->currentPage() > 1 && $media->currentPage() > $media->lastPage(), 404);
+
         $seo = $this->pageSeo('gallery', $page, hasDemoContent: collect($media->items())->contains('is_demo', true) || $media->isEmpty());
-        if ($request->hasAny(['location', 'page'])) {
-            $seo->noindex();
+
+        // One club's photos or page 2+ is its own noindex document, canonical to itself.
+        $variant = $this->variantUrl('gallery', [
+            'location' => $selected['slug'] ?? null,
+            'page' => $media->currentPage() > 1 ? $media->currentPage() : null,
+        ]);
+        if ($variant !== null) {
+            $seo->variant($variant);
         }
 
         return $this->render('public/Gallery', $seo, [

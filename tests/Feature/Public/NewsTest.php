@@ -166,9 +166,20 @@ class NewsTest extends PublicTestCase
         $this->assertNotContains('Skrivena vest', $titles);
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($response));
 
+        // A page past the end is a real 404, not an empty 200 (soft 404).
+        $this->get(LocalizedRoutes::url('news', 'sr').'?page=2')->assertNotFound();
+
+        // Page 2 is not a duplicate of page 1: noindex and canonical to itself, never to page 1.
+        NewsPost::factory()->count(9)->published()->approved()->create();
         $paged = $this->get(LocalizedRoutes::url('news', 'sr').'?page=2');
         $paged->assertOk();
+        $this->assertCount(1, $this->props($paged)['posts']);
         $this->assertSame('noindex, nofollow', $this->robots($paged));
-        $this->assertSame(LocalizedRoutes::url('news', 'sr'), $this->canonical($paged));
+        $this->assertSame(LocalizedRoutes::url('news', 'sr').'?page=2', $this->canonical($paged));
+        $this->assertSame([], $this->hreflangs($paged));
+
+        $first = $this->get(LocalizedRoutes::url('news', 'sr').'?page=1');
+        $this->assertSame('index, follow, max-image-preview:large', $this->robots($first));
+        $this->assertSame(LocalizedRoutes::url('news', 'sr'), $this->canonical($first), '?page=1 duplicates the clean URL');
     }
 }

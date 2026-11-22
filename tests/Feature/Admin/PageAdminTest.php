@@ -204,11 +204,11 @@ class PageAdminTest extends TestCase
 
     public function test_editing_approved_legal_text_requires_new_approval(): void
     {
-        $page = Page::factory()->legal()->create(['key' => 'terms']);
+        $page = Page::factory()->legal()->create(['key' => 'cookies']);
         $page->forceFill(['legal_approved_at' => now()])->save();
 
         $this->actingAs($this->admin())
-            ->put('/admin/pages/terms', $this->payloadFor($page, [
+            ->put('/admin/pages/cookies', $this->payloadFor($page, [
                 'body' => ['sr' => '<p>Izmenjeni uslovi</p>', 'en' => (string) $page->getTranslation('body', 'en')],
             ]))
             ->assertSessionHas('success', fn ($m) => str_contains($m, 'novo pravno odobrenje'));
@@ -218,7 +218,7 @@ class PageAdminTest extends TestCase
         // SEO-only edits keep the approval.
         $page->forceFill(['legal_approved_at' => now()])->save();
         $this->actingAs($this->admin())
-            ->put('/admin/pages/terms', $this->payloadFor($page->refresh(), [
+            ->put('/admin/pages/cookies', $this->payloadFor($page->refresh(), [
                 'seo_title' => ['sr' => 'Novi SEO naslov', 'en' => (string) $page->getTranslation('seo_title', 'en')],
             ]));
         $this->assertNotNull($page->refresh()->legal_approved_at);

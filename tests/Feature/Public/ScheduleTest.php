@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Public;
 
+use App\Models\Location;
+use App\Models\Trainer;
+use App\Models\TrainingType;
 use App\Support\LocalizedRoutes;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -82,16 +85,44 @@ class ScheduleTest extends PublicTestCase
         $this->get(LocalizedRoutes::url('schedule', 'sr').'?week[]=2026-W48')->assertOk();
     }
 
-    public function test_filtered_views_are_noindex_with_clean_canonical(): void
+    public function test_filtered_views_are_noindex_and_canonical_to_themselves(): void
     {
         config(['seo.allow_indexing' => true]);
+        Location::factory()->verified()->published()->approved()->create(['slug' => 'big-fashion-pancevo']);
+        TrainingType::factory()->published()->create(['slug' => 'pilates']);
+        Trainer::factory()->published()->create(['slug' => 'nekog']);
 
-        foreach (['week=2026-W48', 'location=big-fashion-pancevo', 'program=pilates', 'trainer=nekog'] as $query) {
-            $response = $this->get(LocalizedRoutes::url('schedule', 'sr').'?'.$query);
+        $base = LocalizedRoutes::url('schedule', 'sr');
+        // A filtered view is not a duplicate of the clean page, so it must not point its canonical there
+        // while being noindex (conflicting signals). Parameters are normalized to a fixed order.
+        $cases = [
+            'week=2026-W48' => '?week=2026-W48',
+            'location=big-fashion-pancevo' => '?location=big-fashion-pancevo',
+            'program=pilates' => '?program=pilates',
+            'trainer=nekog' => '?trainer=nekog',
+            'trainer=nekog&utm_source=x&week=2026-W48' => '?week=2026-W48&trainer=nekog',
+        ];
+
+        foreach ($cases as $query => $canonical) {
+            $response = $this->get($base.'?'.$query);
             $response->assertOk();
             $this->assertSame('noindex, nofollow', $this->robots($response), "?{$query} must be noindex");
-            $this->assertSame(LocalizedRoutes::url('schedule', 'sr'), $this->canonical($response));
+            $this->assertSame($base.$canonical, $this->canonical($response), "?{$query}");
             $this->assertSame([], $this->hreflangs($response));
+        }
+    }
+
+    public function test_parameters_that_change_nothing_keep_the_clean_canonical(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        $base = LocalizedRoutes::url('schedule', 'sr');
+
+        // Current week, unknown filters and tracking parameters render the clean page: a duplicate.
+        foreach (['week=2026-W47', 'location=nepostojeca', 'program=nepostojeci', 'utm_source=newsletter'] as $query) {
+            $response = $this->get($base.'?'.$query);
+            $response->assertOk();
+            $this->assertSame('index, follow, max-image-preview:large', $this->robots($response), "?{$query}");
+            $this->assertSame($base, $this->canonical($response), "?{$query}");
         }
     }
 
