@@ -152,6 +152,15 @@ return [
         'cta_button' => 'Zakaži termin',
     ],
 
+    'cta' => [
+        'clubs_one' => 'klub u Pančevu',
+        'clubs_few' => 'kluba u Pančevu',
+        'clubs_many' => 'klubova u Pančevu',
+        'every_day' => 'svaki dan, u svim klubovima',
+        'trial_title' => 'Probni trening',
+        'trial_text' => 'zakaži termin koji ti odgovara',
+    ],
+
     'locations' => [
         'details_soon' => 'Adresa i telefon uskoro',
         'call' => 'Pozovi',

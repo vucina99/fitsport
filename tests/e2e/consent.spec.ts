@@ -40,7 +40,7 @@ async function seriousAxe(page: Page): Promise<string[]> {
 }
 
 test.describe('cookie consent', () => {
-    test('banner is small, non-blocking and nothing tracks before or after a choice', async ({ page }) => {
+    test('banner is centred, fully visible and nothing tracks before or after a choice', async ({ page }) => {
         const trackers = watchTrackers(page);
         await page.goto('/');
 
@@ -48,15 +48,20 @@ test.describe('cookie consent', () => {
         await expect(banner).toBeVisible();
         await expect(banner.locator('a[href="/kolacici"]')).toBeVisible();
 
-        // Not an interstitial: no overlay, no scroll lock, the page stays usable.
+        // Owner's choice: a centred notice over a soft scrim. Google exempts consent notices
+        // required by law; the page is not scroll locked and the settings dialog stays closed.
         await expect(page.locator('html')).not.toHaveClass(/is-scroll-locked/);
         await expect(page.locator('.fs-consent-dialog')).toHaveCount(0);
-        const viewport = page.viewportSize();
+        await expect(page.locator('.fs-consent-scrim')).toBeVisible();
+        const viewport = page.viewportSize() ?? { width: 0, height: 0 };
         const box = await banner.boundingBox();
-        expect(box?.height ?? 0).toBeLessThanOrEqual((viewport?.height ?? 0) * 0.4 + 1);
-        await page.locator('.fs-menu-btn').click();
-        await expect(page.locator('#fs-drawer')).toHaveClass(/is-open/);
-        await page.keyboard.press('Escape');
+        expect(box).not.toBeNull();
+        if (box) {
+            expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
+            expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThanOrEqual(2);
+            expect(box.y).toBeGreaterThanOrEqual(0);
+            expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+        }
 
         // Accept and reject look the same.
         const accept = page.locator('[data-consent="accept"]');
@@ -174,8 +179,10 @@ test.describe('cookie consent', () => {
         await expect(page.locator('.fs-consent')).toBeVisible();
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);
+        // The whole notice, including both choices, fits on the smallest phone screen.
         const box = await page.locator('.fs-consent').boundingBox();
-        expect(box?.height ?? 0).toBeLessThanOrEqual(568 * 0.4 + 1);
+        expect((box?.y ?? -1) >= 0 && (box?.y ?? 0) + (box?.height ?? 0) <= 568).toBe(true);
+        await expect(page.locator('[data-consent="reject"]')).toBeInViewport();
 
         await page.locator('[data-consent="settings"]').click();
         const panel = page.locator('.fs-consent-dialog__panel');

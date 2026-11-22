@@ -1,6 +1,6 @@
 /* ---------- Cookie consent ----------
-   A small card at the bottom edge, never a full-screen overlay: the page stays
-   usable and scrollable. Accept and reject share one style so neither is pushed. */
+   A centred notice (owner's choice). Google exempts interstitials that respond to a
+   legal obligation such as cookie consent. Accept and reject share one style. */
 .fs-linkbtn {
     display: inline-flex;
     align-items: center;
@@ -26,22 +26,31 @@
 
 .fs-consent {
     position: fixed;
-    left: var(--s-3);
-    right: var(--s-3);
-    bottom: var(--s-3);
+    top: 50%;
+    left: 50%;
     z-index: 1040;
-    max-height: 40vh;
-    max-height: 40dvh;
+    width: min(480px, calc(100vw - 2 * var(--s-4)));
+    max-height: calc(100dvh - 2 * var(--s-4));
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 14px 14px 6px;
+    transform: translate(-50%, -50%);
+    padding: var(--s-6) var(--s-6) var(--s-3);
     border: 1px solid var(--night-line);
+    border-top: 4px solid var(--accent);
     border-radius: var(--r-card);
     background: var(--color-dark);
     color: var(--on-night-2);
-    box-shadow: var(--shadow-float);
-    font-size: 0.875rem;
-    line-height: 1.45;
+    box-shadow: 0 24px 80px rgba(0, 10, 16, 0.5);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+}
+
+/* Dims the page behind the centred notice; the page itself stays scrollable. */
+.fs-consent-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1039;
+    background: rgba(7, 20, 26, 0.45);
 }
 
 .fs-consent__title {
@@ -115,16 +124,6 @@
 }
 
 @media (min-width: 576px) {
-    .fs-consent {
-        left: var(--s-6);
-        right: auto;
-        bottom: var(--s-6);
-        width: min(440px, calc(100vw - 2 * var(--s-6)));
-        padding: var(--s-6) var(--s-6) var(--s-3);
-        font-size: var(--fs-sm);
-        line-height: 1.5;
-    }
-
     .fs-consent__title {
         margin-bottom: var(--s-1);
         font-size: var(--fs-base);
@@ -148,6 +147,16 @@
     }
 }
 
+.fs-consent-fade-enter-active,
+.fs-consent-fade-leave-active {
+    transition: opacity var(--dur-2) var(--ease);
+}
+
+.fs-consent-fade-enter-from,
+.fs-consent-fade-leave-to {
+    opacity: 0;
+}
+
 .fs-consent-enter-active,
 .fs-consent-leave-active {
     transition:
@@ -158,7 +167,7 @@
 .fs-consent-enter-from,
 .fs-consent-leave-to {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translate(-50%, calc(-50% + 12px));
 }
 
 /* Settings dialog: opened on request only, so a modal is fine here. */

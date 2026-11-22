@@ -403,7 +403,12 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(7, 20, 26, 0.25) 0%, rgba(7, 20, 26, 0.55) 45%, rgba(7, 20, 26, 0.92) 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(7, 20, 26, 0.25) 0%,
+        rgba(7, 20, 26, 0.55) 45%,
+        rgba(7, 20, 26, 0.92) 100%
+    );
 }
 
 .fs-loc__top {
@@ -729,48 +734,124 @@
     font-weight: 600;
 }
 
-/* ---------- Call to action panel ---------- */
+/* ---------- Closing call to action: full-bleed orange, the colours of the logo's S ---------- */
 .fs-ctaband {
-    padding-block: var(--section);
-    background: var(--paper);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(72px, 48px + 6vw, 136px);
+    background: var(--gradient-orange);
+    color: var(--night-0);
 }
 
-.fs-ctaband .fs-cta {
-    position: relative;
+/* The FS monogram as a large dark silhouette bleeding off the right edge */
+.fs-ctaband__mark {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -8%;
+    width: min(70vw, 980px);
+    aspect-ratio: 1068 / 386;
+    transform: translateY(-50%);
+    background: var(--night-0);
+    opacity: 0.1;
+    -webkit-mask: url('/img/brand/monogram-negative-1080.webp') center / contain no-repeat;
+    mask: url('/img/brand/monogram-negative-1080.webp') center / contain no-repeat;
+    pointer-events: none;
+}
+
+.fs-ctaband__grid {
     display: grid;
-    gap: var(--s-8);
-    padding: clamp(32px, 24px + 3vw, 72px);
-    border-radius: var(--r-panel);
-    background:
-        radial-gradient(60% 90% at 100% 0%, rgba(244, 121, 32, 0.22), transparent 70%),
-        linear-gradient(160deg, var(--night-3), var(--night-0));
-    color: var(--on-night);
-    overflow: hidden;
+    gap: var(--s-12);
 }
 
 @media (min-width: 992px) {
-    .fs-ctaband .fs-cta {
-        grid-template-columns: minmax(0, 1fr) auto;
+    .fs-ctaband__grid {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: var(--s-16);
         align-items: center;
     }
 }
 
 .fs-ctaband h2 {
-    max-width: 18ch;
-    margin: 0 0 var(--s-4);
+    max-width: 16ch;
+    margin: 0 0 var(--s-5);
+    font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.25rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--night-0);
 }
 
-.fs-ctaband p {
+.fs-ctaband__main > p {
     max-width: 34rem;
-    margin: 0;
+    margin: 0 0 var(--s-8);
     font-size: var(--fs-lead);
-    color: var(--on-night-2);
+    line-height: 1.55;
+    color: var(--night-1);
 }
 
 .fs-ctaband__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
+}
+
+.fs-ctaband .fs-btn--dark {
+    background: var(--night-0);
+    border-color: var(--night-0);
+}
+
+.fs-ctaband .fs-btn--dark:hover {
+    background: var(--color-dark);
+    border-color: var(--color-dark);
+}
+
+.fs-ctaband__ghost {
+    background: transparent;
+    border-color: rgba(7, 20, 26, 0.45);
+    color: var(--night-0);
+}
+
+.fs-ctaband__ghost:hover {
+    background: rgba(7, 20, 26, 0.08);
+    border-color: var(--night-0);
+    color: var(--night-0);
+}
+
+@media (max-width: 575.98px) {
+    .fs-ctaband__actions .fs-btn {
+        flex: 1 1 100%;
+    }
+}
+
+.fs-ctaband__facts {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(7, 20, 26, 0.22);
+}
+
+.fs-ctaband__facts li {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid rgba(7, 20, 26, 0.22);
+}
+
+.fs-ctaband__facts strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--night-0);
+}
+
+.fs-ctaband__facts span {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    color: var(--night-1);
 }
 
 /* ---------- News ---------- */

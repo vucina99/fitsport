@@ -152,6 +152,15 @@ return [
         'cta_button' => 'Book a time',
     ],
 
+    'cta' => [
+        'clubs_one' => 'club in Pančevo',
+        'clubs_few' => 'clubs in Pančevo',
+        'clubs_many' => 'clubs in Pančevo',
+        'every_day' => 'every day, at every club',
+        'trial_title' => 'Trial session',
+        'trial_text' => 'book a time that suits you',
+    ],
+
     'locations' => [
         'details_soon' => 'Address and phone coming soon',
         'call' => 'Call',

@@ -1,6 +1,9 @@
 <template>
     <div class="fs-consent-root">
         <template v-if="ready">
+            <Transition name="fs-consent-fade">
+                <div v-show="showBanner" class="fs-consent-scrim" aria-hidden="true"></div>
+            </Transition>
             <Transition name="fs-consent">
                 <section
                     v-show="showBanner"
