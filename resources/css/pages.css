@@ -1467,8 +1467,10 @@ a.fs-way:hover .fs-way__arrow {
 .fs-about__stat {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: center;
     gap: var(--s-2);
+    text-align: center;
     min-height: 180px;
     padding: var(--s-6);
     border: 1px solid var(--line);
@@ -1503,12 +1505,10 @@ a.fs-way:hover .fs-way__arrow {
 }
 
 .fs-about__stat--lead strong {
-    font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
     color: var(--night-0);
 }
 
 .fs-about__stat--lead span {
-    font-weight: 600;
     color: var(--night-1);
 }
 
