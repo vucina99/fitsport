@@ -106,9 +106,81 @@ class SeederTest extends TestCase
         $this->assertStringContainsString('bez doplate', $plans[7]->confirmation_note);
     }
 
+    public function test_centar_is_verified_from_the_octagon_site_with_exact_contact_data_and_map(): void
+    {
+        $centar = Location::query()->where('slug', 'centar-pancevo')->sole();
+
+        $this->assertSame(ContentStatus::Published, $centar->status);
+        $this->assertFalse($centar->is_demo);
+        $this->assertTrue($centar->is_verified);
+        $this->assertTrue($centar->is_indexable);
+        $this->assertNotNull($centar->verified_at);
+        $this->assertTrue($centar->isIndexable());
+        $this->assertTrue($centar->allowsStructuredData());
+
+        $this->assertSame('Centar', $centar->getTranslation('name', 'sr'));
+        $this->assertSame('Zmaj Jove Jovanovića 2', $centar->address_line);
+        $this->assertSame('Pančevo', $centar->city);
+        $this->assertSame('26000', $centar->postal_code);
+        $this->assertSame('+381 64 58 08 173', $centar->phone);
+        $this->assertSame('info@octagonpancevo.rs', $centar->email);
+        $this->assertSame('44.8715701', $centar->latitude);
+        $this->assertSame('20.6423074', $centar->longitude);
+        $this->assertStringStartsWith('https://www.google.com/maps/place/', $centar->map_url);
+        $this->assertStringContainsString('!3d44.8715701!4d20.6423074', $centar->map_url);
+
+        // The note names the source, the owner confirmation and the hours discrepancy.
+        foreach (['octagonpancevo.rs', '22.11.2026', '06:00-23:00', '06:00-23:30'] as $needle) {
+            $this->assertStringContainsString($needle, $centar->verification_note);
+        }
+
+        $this->assertCount(7, $centar->openingHours);
+        foreach ($centar->openingHours as $hour) {
+            $this->assertSame(['06:00', '23:00'], [$hour->opensAtShort(), $hour->closesAtShort()]);
+        }
+
+        foreach (['sr', 'en'] as $locale) {
+            $this->assertStringContainsString('Octagon', $centar->getTranslation('tagline', $locale));
+            $this->assertCount(4, $centar->getTranslation('highlights', $locale));
+            $this->assertNotEmpty($centar->getTranslation('amenities', $locale));
+            $this->assertStringNotContainsStringIgnoringCase('najveći', $centar->getTranslation('story', $locale));
+            $this->assertStringNotContainsStringIgnoringCase('largest', $centar->getTranslation('story', $locale));
+        }
+    }
+
+    public function test_centar_prices_are_the_real_octagon_list_awaiting_confirmation(): void
+    {
+        $centar = Location::query()->where('slug', 'centar-pancevo')->sole();
+        $plans = PricePlan::query()->where('location_id', $centar->id)->with('category')->orderBy('sort_order')->get();
+
+        $this->assertSame([
+            ['clanarine', 'Mesečna članarina', 3999, 'month', true],
+            ['personalni', 'Personalni treninzi, 12 termina', 14999, 'package', false],
+            ['grupni', 'Vođeni treninzi', 7999, 'period', false],
+            ['grupni', 'Svi grupni treninzi', 3999, 'period', false],
+            ['grupni', 'MMA', 3999, 'period', false],
+            ['clanarine', 'Jedan termin', 700, 'session', false],
+            ['grupni', 'Kick Box', 3999, 'period', false],
+        ], $plans->map(fn (PricePlan $p) => [$p->category->slug, $p->getTranslation('name', 'sr'), $p->price, $p->unit->value, $p->is_featured])->all());
+
+        foreach ($plans as $plan) {
+            $this->assertFalse($plan->is_demo);
+            $this->assertTrue($plan->needs_confirmation);
+            $this->assertStringContainsString('Octagon', $plan->confirmation_note);
+            $this->assertStringContainsString('posle preuzimanja', $plan->confirmation_note);
+            if ($plan->unit->value === 'period') {
+                $this->assertStringContainsString('ne navodi period', $plan->confirmation_note);
+            }
+        }
+
+        $this->assertSame('12 termina sa ličnim trenerom i neograničeno korišćenje celog centra', $plans[1]->getTranslation('conditions', 'sr'));
+        $this->assertSame('Sa FitPass karticom potrebna je doplata za grupne treninge.', $plans[3]->getTranslation('conditions', 'sr'));
+        $this->assertNotEmpty($plans[3]->getTranslation('conditions', 'en'));
+    }
+
     public function test_unverified_real_locations_are_published_but_carry_no_invented_contact_data(): void
     {
-        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
+        foreach (['nova-misa-pancevo'] as $slug) {
             $location = Location::query()->where('slug', $slug)->sole();
 
             $this->assertSame(ContentStatus::Published, $location->status, $slug);
@@ -134,7 +206,7 @@ class SeederTest extends TestCase
         }
 
         $this->assertFalse(Location::query()->where('slug', 'zagrebacka-pancevo')->exists());
-        $this->assertSame(['big-fashion-pancevo'], Location::query()->indexable()->pluck('slug')->all());
+        $this->assertSame(['big-fashion-pancevo', 'centar-pancevo'], Location::query()->indexable()->ordered()->pluck('slug')->all());
     }
 
     public function test_unverified_locations_have_distinct_positioning(): void
@@ -149,13 +221,52 @@ class SeederTest extends TestCase
         $this->assertSame(['orange', 'teal', 'ink'], Location::query()->ordered()->pluck('accent')->all());
     }
 
-    public function test_all_seeded_schedules_are_demo_and_use_demo_trainers(): void
+    public function test_only_centar_sessions_are_real_and_every_other_seeded_session_is_demo(): void
     {
-        $this->assertSame(0, ClassSession::query()->where('is_demo', false)->count());
-        $this->assertSame(96, ClassSession::count());
+        $centar = Location::query()->where('slug', 'centar-pancevo')->sole();
+
+        // Big Fashion (12 rows) and Nova Misa (6 rows) demo patterns over 4 weeks.
+        $this->assertSame(72, ClassSession::query()->where('location_id', '!=', $centar->id)->count());
+        $this->assertSame(0, ClassSession::query()->where('location_id', '!=', $centar->id)->where('is_demo', false)->count());
+        // Centar: 24 sourced weekly sessions over 12 weeks, none of them demo.
+        $this->assertSame(288, ClassSession::query()->where('location_id', $centar->id)->count());
+        $this->assertSame(0, ClassSession::query()->where('location_id', $centar->id)->where('is_demo', true)->count());
 
         $trainerIds = ClassSession::query()->whereNotNull('trainer_id')->distinct()->pluck('trainer_id');
         $this->assertSame(0, Trainer::query()->whereIn('id', $trainerIds)->where('is_demo', false)->count());
+        // The source names no coach per class, so real sessions carry no trainer and no capacity.
+        $this->assertSame(0, ClassSession::query()->where('location_id', $centar->id)->whereNotNull('trainer_id')->count());
+        $this->assertSame(0, ClassSession::query()->where('location_id', $centar->id)->whereNotNull('capacity')->count());
+    }
+
+    public function test_centar_timetable_matches_the_source_in_local_time(): void
+    {
+        $centar = Location::query()->where('slug', 'centar-pancevo')->sole();
+
+        $week = ClassSession::query()->where('location_id', $centar->id)->with('trainingType')->get()
+            ->map(fn (ClassSession $s) => $s->trainingType->slug.' '.$s->localStartsAt()->format('N H:i').'-'.$s->localEndsAt()->format('H:i'))
+            ->unique()->sort()->values()->all();
+
+        $this->assertSame([
+            'boot-camp 1 18:50-19:50', 'boot-camp 3 18:50-19:50', 'boot-camp 5 18:50-19:50',
+            'box 2 16:45-17:45', 'box 3 16:45-17:45', 'box 5 16:45-17:45',
+            'cardio-kick-box 1 20:00-21:00', 'cardio-kick-box 1 21:00-22:00',
+            'cardio-kick-box 3 20:00-21:00', 'cardio-kick-box 3 21:00-22:00',
+            'cardio-kick-box 5 20:00-21:00', 'cardio-kick-box 5 21:00-22:00',
+            'kick-box 2 20:00-20:50', 'kick-box 4 20:00-20:50', 'kick-box 6 16:00-16:50', 'kick-box 7 14:00-14:50',
+            'mma 2 18:30-19:30', 'mma 3 17:00-18:00', 'mma 4 18:30-19:30', 'mma 6 11:00-12:00', 'mma 7 11:00-12:00',
+            'total-body-workout 2 17:30-18:30', 'total-body-workout 4 17:45-18:45', 'total-body-workout 6 19:30-20:30',
+        ], $week);
+
+        $notes = ClassSession::query()->where('location_id', $centar->id)->with('trainingType')->get()
+            ->filter(fn (ClassSession $s) => filled($s->getTranslation('note', 'sr', false)))
+            ->map(fn (ClassSession $s) => $s->trainingType->slug.' '.$s->localStartsAt()->format('N H:i').': '.$s->getTranslation('note', 'sr').' / '.$s->getTranslation('note', 'en'))
+            ->unique()->sort()->values()->all();
+
+        $this->assertSame([
+            'kick-box 7 14:00: Sparing za takmičare / Sparring for competitors',
+            'mma 7 11:00: Open mat, u dogovoru sa grupom / Open mat, arranged with the group',
+        ], $notes);
     }
 
     public function test_seeded_schedule_keeps_local_wall_clock_time(): void
@@ -179,7 +290,28 @@ class SeederTest extends TestCase
         }
         $this->assertSame(4, Trainer::query()->where('is_demo', true)->count());
         config(['fitsport.show_demo_content' => false]);
-        $this->assertSame(0, Trainer::query()->visibleToPublic()->count());
+        // Only the sourced Centar coaches are public.
+        $this->assertSame(['ognjen-dragojerac', 'biljana-regoje', 'ivan-tanasic'], Trainer::query()->visibleToPublic()->ordered()->pluck('slug')->all());
+    }
+
+    public function test_centar_coaches_are_published_with_bios_from_the_octagon_site(): void
+    {
+        foreach (['ognjen-dragojerac' => 'Ognjen Dragojerac', 'biljana-regoje' => 'Biljana Regoje', 'ivan-tanasic' => 'Ivan Tanasić'] as $slug => $name) {
+            $trainer = Trainer::query()->where('slug', $slug)->sole();
+            $this->assertSame($name, $trainer->name);
+            $this->assertSame(ContentStatus::Published, $trainer->status);
+            $this->assertFalse($trainer->is_demo);
+            $this->assertStringContainsString('octagonpancevo.rs', $trainer->admin_note);
+            $this->assertNotEmpty($trainer->getTranslation('bio', 'sr', false));
+            $this->assertNotEmpty($trainer->getTranslation('bio', 'en', false));
+        }
+
+        $ivan = Trainer::query()->where('slug', 'ivan-tanasic')->sole()->getTranslation('bio', 'sr');
+        $this->assertStringContainsString('27 godina', $ivan);
+        $this->assertStringContainsString('Kerber', $ivan);
+        // His age is deliberately left out.
+        $this->assertStringNotContainsString('33', $ivan);
+        $this->assertStringContainsString('Cardio Kick Box', Trainer::query()->where('slug', 'biljana-regoje')->sole()->getTranslation('bio', 'sr'));
     }
 
     public function test_training_types_and_drafts(): void
@@ -194,6 +326,36 @@ class SeederTest extends TestCase
         }
         $this->assertStringContainsString('Šta je ovaj program', TrainingType::query()->where('slug', 'plivaci')->value('admin_note'));
         $this->assertTrue((bool) TrainingType::query()->where('slug', 'mobilnost')->value('is_demo'));
+        // The old Centar demo program is no longer used and no longer public.
+        $this->assertSame('draft', $types['kondicioni-trening']);
+    }
+
+    public function test_centar_programs_are_published_after_the_existing_ones(): void
+    {
+        $expected = [
+            'kick-box' => [3, 50], 'cardio-kick-box' => [3, 60], 'box' => [3, 60],
+            'mma' => [3, 60], 'total-body-workout' => [2, 60], 'boot-camp' => [3, 60],
+        ];
+
+        foreach ($expected as $slug => [$intensity, $minutes]) {
+            $type = TrainingType::query()->where('slug', $slug)->sole();
+            $this->assertSame(ContentStatus::Published, $type->status, $slug);
+            $this->assertFalse($type->is_demo, $slug);
+            $this->assertSame($intensity, $type->intensity, $slug);
+            $this->assertSame($minutes, $type->duration_minutes, $slug);
+            $this->assertGreaterThanOrEqual(20, $type->sort_order, $slug);
+            foreach (['sr', 'en'] as $locale) {
+                $this->assertNotEmpty($type->getTranslation('summary', $locale, false), "{$slug} {$locale}");
+                $this->assertNotEmpty($type->getTranslation('description', $locale, false), "{$slug} {$locale}");
+            }
+        }
+
+        // The home page lists the first six public programs; the new ones do not push those out.
+        config(['fitsport.show_demo_content' => false]);
+        $this->assertSame(
+            ['teretana', 'hiit', 'tae-bo', 'zumba', 'personalni-trening', 'funkcionalni-trening'],
+            TrainingType::query()->visibleToPublic()->ordered()->limit(6)->pluck('slug')->all(),
+        );
     }
 
     public function test_pages_exist_for_every_key_with_unique_seo(): void

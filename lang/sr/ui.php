@@ -162,6 +162,12 @@ return [
     ],
 
     'locations' => [
+        'all_photos' => 'Sve fotografije kluba (:count)',
+        'visit_title' => 'Poseti klub',
+        'every_day_weekend' => 'Svaki dan, i vikendom',
+        'open_maps' => 'Otvori u Google mapama',
+        'open_now' => 'Otvoreno sada',
+        'closed_now' => 'Trenutno zatvoreno',
         'details_soon' => 'Adresa i telefon uskoro',
         'call' => 'Pozovi',
         'all_clubs' => 'Naši klubovi',

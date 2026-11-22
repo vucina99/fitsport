@@ -136,31 +136,7 @@
             </div>
         </section>
 
-        <section class="fs-section fs-section--dark fs-section--tight" :aria-label="$t('locations.hours')">
-            <div class="container-xxl">
-                <div class="row g-4 g-lg-5">
-                    <div class="col-lg-5">
-                        <h2 class="h3 mb-4">{{ $t('locations.hours') }}</h2>
-                        <HoursTable v-if="location.hours.length" :hours="location.hours" />
-                    </div>
-                    <div class="col-lg-6 offset-lg-1">
-                        <h2 class="h3 mb-4">{{ $t('locations.directions') }}</h2>
-                        <p v-if="location.address" class="lead mb-3">{{ location.address }}</p>
-                        <a
-                            v-if="location.mapUrl"
-                            :href="location.mapUrl"
-                            class="fs-btn fs-btn--ghost"
-                            rel="noopener"
-                            target="_blank"
-                        >
-                            {{ $t('locations.directions') }}
-                            <ArrowIcon />
-                        </a>
-                        <p v-else class="text-soft mb-0">{{ $t('locations.map_pending') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <VisitBand :location="location" />
 
         <section id="cene" class="fs-section">
             <div class="container-xxl">
@@ -209,20 +185,34 @@
             <div class="container-xxl">
                 <p class="fs-kicker">{{ $t('locations.section_gallery') }}</p>
                 <h2 class="mb-5">{{ location.name }}</h2>
-                <div v-if="gallery.length" class="fs-gallery">
-                    <figure v-for="item in gallery" :key="item.id">
-                        <ArtFrame
-                            :image="{
-                                src: item.src,
-                                srcset: item.srcset,
-                                alt: item.alt,
-                                width: item.width,
-                                height: item.height,
-                            }"
-                            ratio="1 / 1"
-                        />
-                    </figure>
-                </div>
+                <template v-if="gallery.length">
+                    <div class="fs-gallery">
+                        <figure v-for="(item, index) in galleryTiles" :key="item.id">
+                            <button
+                                type="button"
+                                class="fs-gallery__open"
+                                aria-haspopup="dialog"
+                                :aria-label="item.alt ? `${$t('gallery.open')}: ${item.alt}` : $t('gallery.open')"
+                                @click="openPhoto(index, $event)"
+                            >
+                                <ArtFrame
+                                    :image="{
+                                        src: item.src,
+                                        srcset: item.srcset,
+                                        alt: item.alt,
+                                        width: item.width,
+                                        height: item.height,
+                                    }"
+                                    ratio="1 / 1"
+                                />
+                            </button>
+                        </figure>
+                    </div>
+                    <Link :href="`${$url('gallery')}?location=${location.slug}`" class="fs-link-arrow mt-4">
+                        {{ $t('locations.all_photos', { count: gallery.length }) }}
+                        <ArrowIcon class-name="" />
+                    </Link>
+                </template>
                 <div v-else class="row g-3 align-items-center">
                     <div class="col-6 col-lg-3"><ArtFrame variant="pulse" tone="teal" ratio="1 / 1" /></div>
                     <div class="col-6 col-lg-3"><ArtFrame variant="grid" tone="dark" ratio="1 / 1" /></div>
@@ -268,6 +258,13 @@
                 </div>
             </div>
         </section>
+        <GalleryLightbox
+            v-if="activePhoto !== null"
+            :items="gallery"
+            :index="activePhoto"
+            @close="closePhoto"
+            @change="activePhoto = $event"
+        />
     </div>
 </template>
 
@@ -276,11 +273,12 @@ import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import ArtFrame, { type ArtImage } from '@/components/public/ArtFrame.vue';
+import GalleryLightbox from '@/components/content/GalleryLightbox.vue';
 import ContactForm from '@/components/public/ContactForm.vue';
 import DemoBanner from '@/components/public/DemoBanner.vue';
-import HoursTable from '@/components/public/HoursTable.vue';
 import LocationTile from '@/components/public/LocationTile.vue';
 import PriceList from '@/components/public/PriceList.vue';
+import VisitBand from '@/components/public/VisitBand.vue';
 import WeekSchedule, { type DayColumn } from '@/components/public/WeekSchedule.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { addDays, dayMonth, isoWeekday, todayInBelgrade } from '@/lib/dates';
@@ -293,10 +291,11 @@ export default defineComponent({
         ArrowIcon,
         ArtFrame,
         ContactForm,
+        GalleryLightbox,
         DemoBanner,
-        HoursTable,
         LocationTile,
         PriceList,
+        VisitBand,
         WeekSchedule,
     },
     layout: PublicLayout,
@@ -309,7 +308,17 @@ export default defineComponent({
         others: { type: Array as PropType<LocationCard[]>, default: () => [] },
         preview: { type: Boolean, default: false },
     },
+    data() {
+        return {
+            activePhoto: null as number | null,
+            photoTrigger: null as HTMLElement | null,
+        };
+    },
     computed: {
+        /** Twelve tiles (even rows in 2, 3 or 4 columns); the lightbox walks through every photo of the club. */
+        galleryTiles(): MediaItem[] {
+            return this.gallery.slice(0, 12);
+        },
         days(): DayColumn[] {
             const today = todayInBelgrade();
             return Array.from({ length: 7 }, (_, index) => {
@@ -352,6 +361,19 @@ export default defineComponent({
         },
         contactAction(): string {
             return this.$url('contact');
+        },
+    },
+    methods: {
+        openPhoto(index: number, event?: Event): void {
+            const target = event?.currentTarget;
+            this.photoTrigger = target instanceof HTMLElement ? target : null;
+            this.activePhoto = index;
+        },
+        closePhoto(): void {
+            const trigger = this.photoTrigger;
+            this.activePhoto = null;
+            this.photoTrigger = null;
+            this.$nextTick(() => trigger?.focus());
         },
     },
 });

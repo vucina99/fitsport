@@ -104,6 +104,8 @@ export interface SessionItem {
     locationSlug: string | null;
     cancelled: boolean;
     cancellationReason: string | null;
+    /** Editor note for this class, e.g. "Sparing za takmičare". */
+    note: string | null;
     full: boolean;
     demo: boolean;
 }

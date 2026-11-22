@@ -13,6 +13,16 @@
 | Trainers: the three coach names from the old schedule are drafts (not
 | public) until each coach consents. Demo schedules use role-based demo
 | trainers.
+|
+| Centar (formerly Octagon): kick-box, cardio-kick-box, box, mma,
+| total-body-workout and boot-camp come from octagonpancevo.rs (programs and
+| timetable, fetched 22.11.2026). MMA, Total Body Workout and Boot Camp have
+| no description there, so theirs are deliberately one neutral sentence.
+| Sort order starts at 20 so the home page keeps its first six programs.
+| The three Octagon coaches are published from treneri.html (the owner asked
+| for all Octagon content on the Centar page); CentarMediaSeeder attaches
+| their photos. The schema has no trainer-location or trainer-program link,
+| so the bios name the disciplines instead.
 */
 
 return [
@@ -103,8 +113,8 @@ return [
             ],
         ],
         [
-            'slug' => 'kondicioni-trening', 'sort_order' => 10, 'intensity' => 3, 'duration_minutes' => 45, 'status' => 'published', 'is_demo' => true,
-            'admin_note' => 'DEMO program za lokaciju Centar. Potvrditi pre objave.',
+            'slug' => 'kondicioni-trening', 'sort_order' => 10, 'intensity' => 3, 'duration_minutes' => 45, 'status' => 'draft', 'is_demo' => true,
+            'admin_note' => 'DEMO program, više se ne koristi: Centar ima stvarni raspored sa octagonpancevo.rs. Obrisati ako ne treba.',
             'name' => ['sr' => 'Kondicioni trening', 'en' => 'Conditioning'],
             'summary' => ['sr' => 'Kratki, intenzivni krugovi za izdržljivost i snagu.', 'en' => 'Short, intense circuits for endurance and strength.'],
             'description' => [
@@ -118,6 +128,68 @@ return [
             'name' => ['sr' => 'Plivači', 'en' => 'Swimmers (name to be confirmed)'],
             'summary' => ['sr' => 'Program sa starog rasporeda, opis čeka potvrdu.', 'en' => 'Programme from the old timetable, description to be confirmed.'],
             'description' => null,
+        ],
+
+        // Centar (formerly Octagon), source: octagonpancevo.rs/programi.html and termini.html.
+        [
+            'slug' => 'kick-box', 'sort_order' => 20, 'intensity' => 3, 'duration_minutes' => 50, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Izvor: octagonpancevo.rs/programi/kick-box.html (trajanje 50 minuta prema strani Programi).',
+            'name' => ['sr' => 'Kick Box', 'en' => 'Kickboxing'],
+            'summary' => ['sr' => 'Borilački sport sa udarcima rukama i nogama, za žene i muškarce.', 'en' => 'A combat sport with punches and kicks, for women and men alike.'],
+            'description' => [
+                'sr' => '<p>Kick Box spaja udarce rukama iz boksa sa udarcima nogama. Na treningu se radi na tehnici i kondiciji, a treniraju ga podjednako žene i muškarci, rekreativci i takmičari.</p>',
+                'en' => '<p>Kickboxing combines boxing punches with kicks. Sessions work on technique and conditioning, and it is trained by women and men alike, recreational athletes and competitors.</p>',
+            ],
+        ],
+        [
+            'slug' => 'cardio-kick-box', 'sort_order' => 21, 'intensity' => 3, 'duration_minutes' => 60, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Izvor: octagonpancevo.rs/programi/cardio-kick-box.html. Strana Programi navodi 50 minuta, a termini u rasporedu traju po 60 minuta.',
+            'name' => ['sr' => 'Cardio Kick Box', 'en' => 'Cardio Kickboxing'],
+            'summary' => ['sr' => 'Udarci na džaku i rad u paru, uz mnogo kardio rada.', 'en' => 'Bag work and partner drills with plenty of cardio.'],
+            'description' => [
+                'sr' => '<p>Deo treninga radi se na džakovima za boks, a deo u paru. Kombinuju se udarci rukama i nogama, najviše iz boksa i kik boksa. Trening razvija snagu, izdržljivost, ravnotežu i koordinaciju, troši dosta energije i pomaže da izbaciš stres.</p>',
+                'en' => '<p>Part of the session is done on heavy bags and part with a partner. It combines punches and kicks, mostly from boxing and kickboxing. The workout builds strength, endurance, balance and coordination, burns plenty of energy and helps you shake off stress.</p>',
+            ],
+        ],
+        [
+            'slug' => 'box', 'sort_order' => 22, 'intensity' => 3, 'duration_minutes' => 60, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Izvor: octagonpancevo.rs/programi/box.html. Strana Programi navodi 50 minuta, a termini u rasporedu traju po 60 minuta.',
+            'name' => ['sr' => 'Box', 'en' => 'Boxing'],
+            'summary' => ['sr' => 'Tehnika i taktika boksa, za početnike i za iskusne.', 'en' => 'Boxing technique and tactics, for beginners and experienced boxers.'],
+            'description' => [
+                'sr' => '<p>U boksu su tehnika, taktika i upornost važne koliko i snaga. Trening popravlja kondiciju i koncentraciju. Ako nikad nisi trenirao boks, trener će ti pokazati osnove, a iskusni dolaze da usavrše tehniku.</p>',
+                'en' => '<p>In boxing, technique, tactics and persistence matter as much as strength. Training improves both fitness and focus. If you have never boxed before, the coach will show you the basics, while experienced boxers come to refine their technique.</p>',
+            ],
+        ],
+        [
+            'slug' => 'mma', 'sort_order' => 23, 'intensity' => 3, 'duration_minutes' => 60, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Naveden u rasporedu i cenovniku na octagonpancevo.rs, bez opisa programa. Opis je namerno kratak i neutralan; dopuniti uz trenera.',
+            'name' => ['sr' => 'MMA', 'en' => 'MMA'],
+            'summary' => ['sr' => 'Mešovite borilačke veštine, tehnika u stavu i u parteru.', 'en' => 'Mixed martial arts, with technique standing and on the ground.'],
+            'description' => [
+                'sr' => '<p>MMA su mešovite borilačke veštine: na treningu se radi tehnika u stavu i u parteru.</p>',
+                'en' => '<p>MMA is mixed martial arts: sessions cover technique both standing and on the ground.</p>',
+            ],
+        ],
+        [
+            'slug' => 'total-body-workout', 'sort_order' => 24, 'intensity' => 2, 'duration_minutes' => 60, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Naveden samo u rasporedu na octagonpancevo.rs, bez opisa. Opis je namerno jedna neutralna rečenica; dopuniti uz trenera.',
+            'name' => ['sr' => 'Total Body Workout', 'en' => 'Total Body Workout'],
+            'summary' => ['sr' => 'Grupni trening celog tela.', 'en' => 'A full-body group workout.'],
+            'description' => [
+                'sr' => '<p>Total Body Workout je grupni trening u kome se radi celo telo.</p>',
+                'en' => '<p>Total Body Workout is a group session that works the whole body.</p>',
+            ],
+        ],
+        [
+            'slug' => 'boot-camp', 'sort_order' => 25, 'intensity' => 3, 'duration_minutes' => 60, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Naveden samo u rasporedu na octagonpancevo.rs, bez opisa. Opis je namerno jedna neutralna rečenica; dopuniti uz trenera.',
+            'name' => ['sr' => 'Boot Camp', 'en' => 'Boot Camp'],
+            'summary' => ['sr' => 'Kružni kondicioni trening u grupi.', 'en' => 'Circuit-style conditioning in a group.'],
+            'description' => [
+                'sr' => '<p>Boot Camp je kružni kondicioni trening u grupi.</p>',
+                'en' => '<p>Boot Camp is a circuit-style conditioning session in a group.</p>',
+            ],
         ],
     ],
 
@@ -140,6 +212,39 @@ return [
             'admin_note' => 'Ime preuzeto sa rasporeda starog sajta (Zumba). Objaviti tek uz saglasnost trenerke; biografija i fotografija nedostaju.',
             'role' => ['sr' => 'Trenerka zumbe', 'en' => 'Zumba coach'],
             'bio' => null,
+        ],
+
+        // Centar coaches, source: octagonpancevo.rs/treneri.html (fetched 22.11.2026).
+        [
+            'slug' => 'ognjen-dragojerac', 'name' => 'Ognjen Dragojerac', 'sort_order' => 4, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Izvor: octagonpancevo.rs/treneri.html. Vlasnik je tražio da se sadržaj Octagona objavi za Centar. Broj godina trenerskog staža je sa starog sajta; proveriti da li je i dalje tačan.',
+            'role' => ['sr' => 'Trener', 'en' => 'Coach'],
+            'bio' => [
+                'sr' => '<p>Kao takmičar u kik boksu Ognjen je višestruki prvak države i Balkana, osvajač mnogo evropskih i internacionalnih kupova i više puta proglašen za najboljeg borca turnira. Kao reprezentativac Srbije nastupao je na Svetskom prvenstvu i na balkanskim i internacionalnim takmičenjima.</p>'
+                    .'<p>Kik boks trener je četiri godine, a njegovi takmičari imaju mnogo rezultata sa turnira. Ima i sertifikat personalnog trenera u fitnesu.</p>',
+                'en' => '<p>As a kickboxing competitor, Ognjen is a multiple national and Balkan champion, has won many European and international cups and has been named best fighter of a tournament several times. He has represented Serbia at the World Championships and at Balkan and international events.</p>'
+                    .'<p>He has coached kickboxing for four years, and his fighters have earned many tournament results. He is also a certified fitness personal trainer.</p>',
+            ],
+        ],
+        [
+            'slug' => 'biljana-regoje', 'name' => 'Biljana Regoje', 'sort_order' => 5, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Izvor: octagonpancevo.rs/treneri.html. Vlasnik je tražio da se sadržaj Octagona objavi za Centar.',
+            'role' => ['sr' => 'Trener', 'en' => 'Coach'],
+            'bio' => [
+                'sr' => '<p>Biljana je završila kurs za operativnog trenera na Visokoj sportskoj i zdravstvenoj školi. Vodi Cardio Kick Box treninge za žene.</p>',
+                'en' => '<p>Biljana completed the operational trainer course at the College of Sports and Health (Visoka sportska i zdravstvena škola). She leads Cardio Kickboxing classes for women.</p>',
+            ],
+        ],
+        [
+            'slug' => 'ivan-tanasic', 'name' => 'Ivan Tanasić', 'sort_order' => 6, 'status' => 'published', 'is_demo' => false,
+            'admin_note' => 'Izvor: octagonpancevo.rs/treneri.html. Vlasnik je tražio da se sadržaj Octagona objavi za Centar. Godine starosti namerno nisu navedene; godine iskustva su sa starog sajta, proveriti da li su i dalje tačne.',
+            'role' => ['sr' => 'Trener', 'en' => 'Coach'],
+            'bio' => [
+                'sr' => '<p>Ivan je fitnes instruktor personalnih i grupnih programa sa više od deset godina iskustva. Ima crni pojas u karateu, bivši je amaterski kik bokser i bivši profesionalni MMA borac.</p>'
+                    .'<p>Više od deset godina vodi rekreativni kik boks klub „Kerber“, prošao je Muay Thai obuku na Tajlandu i zvanični je fitnes instruktor kompanije Coca-Cola. Ima iskustva u radu sa osobama sa intelektualnim teškoćama, a sportom i fitnesom se bavi ukupno 27 godina.</p>',
+                'en' => '<p>Ivan is a fitness instructor for personal and group programmes with more than ten years of experience. He holds a black belt in karate and is a former amateur kickboxer and former professional MMA fighter.</p>'
+                    .'<p>For more than ten years he has run the recreational kickboxing club "Kerber". He trained in Muay Thai in Thailand and is an official Coca-Cola fitness instructor. He has experience working with people with intellectual disabilities and has been involved in sport and fitness for 27 years in total.</p>',
+            ],
         ],
 
         // Role-based demo profiles used by demo schedules.

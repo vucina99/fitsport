@@ -129,8 +129,10 @@ class SitemapRobotsTest extends PublicTestCase
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
 
         $this->assertStringContainsString('big-fashion-pancevo', $xml);
+        // Centar is verified from the Octagon site; only its Serbian URL is listed while English awaits review.
+        $this->assertStringContainsString(LocalizedRoutes::url('locations.show', 'sr', ['location' => 'centar-pancevo']).'</loc>', $xml);
+        $this->assertStringNotContainsString(LocalizedRoutes::url('locations.show', 'en', ['location' => 'centar-pancevo']), $xml);
         $this->assertStringNotContainsString('nova-misa', $xml);
-        $this->assertStringNotContainsString('centar-pancevo', $xml);
         $this->assertStringNotContainsString('zagrebacka', $xml);
         // Legal texts are approved for publication, so they are listed; the dropped terms page is not.
         $this->assertStringContainsString(LocalizedRoutes::url('privacy', 'sr').'</loc>', $xml);

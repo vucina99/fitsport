@@ -223,7 +223,11 @@ a.fs-pager__step:hover {
 }
 
 .fs-pager__step.is-disabled {
-    opacity: 0.4;
+    /* Muted but still readable (axe color-contrast): no opacity on the text. */
+    border-style: dashed;
+    border-color: var(--line);
+    color: var(--ink-muted);
+    cursor: default;
 }
 
 .fs-pager__arrow {

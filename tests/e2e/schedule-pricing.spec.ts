@@ -42,22 +42,42 @@ test.describe('pricing', () => {
     });
 });
 
-test.describe('club not yet verified', () => {
-    test('is public, honest about missing details and never indexable', async ({ page }) => {
+test.describe('Centar, formerly Octagon', () => {
+    test('is a verified club with its sourced address, phone, timetable and gym markup', async ({ page }) => {
         const response = await page.goto('/lokacije/centar-pancevo');
         expect(response?.status()).toBe(200);
         await expect(page.locator('h1')).toContainText('Centar');
+        await expect(page.locator('.fs-demo-banner')).toHaveCount(0);
+        await expect(page.getByText('Zmaj Jove Jovanovića 2').first()).toBeVisible();
+        await expect(page.locator('main a[href="tel:+381645808173"]').first()).toBeVisible();
+        await expect(page.locator('.fs-session__name', { hasText: 'Kick Box' }).first()).toBeVisible();
+        // Gym markup ships only on indexable pages. With the design showcase seeded, the demo sister
+        // club listed on the page keeps it noindex (and without markup); otherwise it is indexable.
+        const robots = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
+        const showcase = (await page.locator('.fs-demo-badge, .fs-badge-demo').count()) > 0;
+        expect(robots.includes('noindex')).toBe(showcase);
+        await expect(page.locator('script[type="application/ld+json"]', { hasText: 'ExerciseGym' })).toHaveCount(
+            showcase ? 0 : 1,
+        );
+    });
+
+    test('the old Zagrebacka address redirects to Centar', async ({ page }) => {
+        await page.goto('/lokacije/zagrebacka-pancevo');
+        await expect(page).toHaveURL(/\/lokacije\/centar-pancevo$/);
+    });
+});
+
+test.describe('club not yet verified', () => {
+    test('is public, honest about missing details and never indexable', async ({ page }) => {
+        const response = await page.goto('/lokacije/nova-misa-pancevo');
+        expect(response?.status()).toBe(200);
+        await expect(page.locator('h1')).toContainText('Nova Misa');
         // With the design showcase seeded (DemoShowcaseSeeder) the club is a labelled demo;
         // otherwise it is a real unverified club with no demo banner. Either way: noindex, no schema.
         const showcase = (await page.locator('.fs-badge-demo, .fs-demo-badge').count()) > 0;
         await expect(page.locator('.fs-demo-banner')).toHaveCount(showcase ? 1 : 0);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
         await expect(page.locator('script[type="application/ld+json"]', { hasText: 'ExerciseGym' })).toHaveCount(0);
-    });
-
-    test('the old Zagrebacka address redirects to Centar', async ({ page }) => {
-        await page.goto('/lokacije/zagrebacka-pancevo');
-        await expect(page).toHaveURL(/\/lokacije\/centar-pancevo$/);
     });
 });
 

@@ -7,8 +7,9 @@ use App\Models\OpeningHour;
 use Illuminate\Support\Arr;
 
 /**
- * Locations and weekly opening hours. Never seeds coordinates or map links:
- * they must come from the owner (Big Fashion) and never exist for demo rows.
+ * Locations and weekly opening hours. Coordinates and the map link are only
+ * seeded when the content row carries sourced values (Centar, from the map
+ * link on octagonpancevo.rs); every other row, and every demo row, gets null.
  */
 class LocationSeeder extends ContentSeeder
 {
@@ -17,10 +18,10 @@ class LocationSeeder extends ContentSeeder
         foreach ($this->content('LocationContent') as $row) {
             $location = Location::query()->firstOrNew(['slug' => $row['slug']]);
 
-            $location->forceFill(Arr::except($row, ['hours', 'hours_note']) + [
-                'latitude' => null,
-                'longitude' => null,
-                'map_url' => null,
+            $location->forceFill(Arr::except($row, ['hours', 'hours_note', 'latitude', 'longitude', 'map_url']) + [
+                'latitude' => $row['is_demo'] ? null : ($row['latitude'] ?? null),
+                'longitude' => $row['is_demo'] ? null : ($row['longitude'] ?? null),
+                'map_url' => $row['is_demo'] ? null : ($row['map_url'] ?? null),
                 'verified_at' => $row['is_verified'] ? ($location->verified_at ?? now()) : null,
                 'translation_status' => self::SEEDED_TRANSLATION_STATUS,
             ])->save();

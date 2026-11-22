@@ -30,6 +30,9 @@
                         <template v-if="showLocation && session.location && session.trainer"> · </template>
                         <template v-if="session.trainer">{{ session.trainer }}</template>
                     </span>
+                    <span v-if="session.note && !session.cancelled" class="fs-session__meta fs-session__note">{{
+                        session.note
+                    }}</span>
                     <span v-if="session.cancelled" class="fs-session__status">
                         {{ $t('schedule.cancelled')
                         }}<template v-if="session.cancellationReason">: {{ session.cancellationReason }}</template>

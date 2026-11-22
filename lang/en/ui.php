@@ -162,6 +162,12 @@ return [
     ],
 
     'locations' => [
+        'all_photos' => 'All photos of the club (:count)',
+        'visit_title' => 'Visit the club',
+        'every_day_weekend' => 'Every day, weekends included',
+        'open_maps' => 'Open in Google Maps',
+        'open_now' => 'Open now',
+        'closed_now' => 'Closed right now',
         'details_soon' => 'Address and phone coming soon',
         'call' => 'Call',
         'all_clubs' => 'Our clubs',

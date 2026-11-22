@@ -76,14 +76,36 @@ class DemoShowcaseSeederTest extends TestCase
             Storage::disk('public')->assertExists($media->path);
         }
 
-        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
-            $location = Location::query()->where('slug', $slug)->sole();
-            $this->assertTrue($location->is_demo, $slug);
-            $this->assertFalse($location->is_indexable, $slug);
-            $this->assertNull($location->latitude, $slug);
-            $this->assertNull($location->map_url, $slug);
-            $this->assertNotNull($location->phone, $slug);
-            $this->assertSame(7, $location->openingHours()->count(), $slug);
+        $novaMisa = Location::query()->where('slug', 'nova-misa-pancevo')->sole();
+        $this->assertTrue($novaMisa->is_demo);
+        $this->assertFalse($novaMisa->is_indexable);
+        $this->assertNull($novaMisa->latitude);
+        $this->assertNull($novaMisa->map_url);
+        $this->assertNotNull($novaMisa->phone);
+        $this->assertSame(7, $novaMisa->openingHours()->count());
+
+        // Centar is a verified club with sourced facts: the showcase leaves it alone.
+        $centar = Location::query()->where('slug', 'centar-pancevo')->sole();
+        $this->assertFalse($centar->is_demo);
+        $this->assertTrue($centar->is_verified);
+        $this->assertTrue($centar->is_indexable);
+        $this->assertSame('+381 64 58 08 173', $centar->phone);
+        $this->assertSame('Zmaj Jove Jovanovića 2', $centar->address_line);
+        $this->assertNotNull($centar->map_url);
+        $this->assertNull($centar->hero_media_id);
+        $this->assertSame(0, Media::query()->where('location_id', $centar->id)->count());
+        $this->assertSame(0, $centar->classSessions()->where('is_demo', true)->count());
+
+        // The demo post about Centar was rewritten to match the real timetable, not duplicated.
+        $this->assertFalse(NewsPost::query()->whereLocalizedSlug('sr', 'demo-boks-i-tae-bo-u-centru')->exists());
+        $centarPost = NewsPost::query()->whereLocalizedSlug('sr', 'demo-box-i-kick-box-u-centru')->sole();
+        $this->assertTrue($centarPost->is_demo);
+        foreach (['sr', 'en'] as $locale) {
+            $body = $centarPost->getTranslation('body', $locale);
+            $this->assertStringNotContainsString('Tae Bo', $body);
+            $this->assertStringNotContainsString('19:00', $body);
+            $this->assertStringContainsString('16:45', $body);
+            $this->assertStringContainsString('20:00', $body);
         }
 
         // The verified club keeps its real facts; only a demo photo is added.
@@ -107,7 +129,8 @@ class DemoShowcaseSeederTest extends TestCase
 
         // Switching demo content off hides every invented page.
         config(['fitsport.show_demo_content' => false, 'fitsport.demo_preview_requires_auth' => true]);
-        $this->get('/lokacije/centar-pancevo')->assertNotFound();
-        $this->get(LocalizedRoutes::url('news', 'sr'))->assertOk()->assertDontSee('Tae Bo i boks za rekreativce');
+        $this->get('/lokacije/nova-misa-pancevo')->assertNotFound();
+        $this->get('/lokacije/centar-pancevo')->assertOk();
+        $this->get(LocalizedRoutes::url('news', 'sr'))->assertOk()->assertDontSee('Box i Kick Box u Centru');
     }
 }

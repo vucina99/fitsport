@@ -46,11 +46,16 @@ import type { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import {
     faBolt,
     faDumbbell,
+    faFire,
     faHandFist,
     faHeartPulse,
+    faMedal,
     faMusic,
+    faPeopleGroup,
     faPersonRunning,
     faPersonWalking,
+    faShieldHalved,
+    faStopwatch,
     faUserCheck,
 } from '@fortawesome/free-solid-svg-icons';
 import { Link } from '@inertiajs/vue3';
@@ -69,6 +74,12 @@ const ICONS: Record<string, IconDefinition> = {
     'funkcionalni-trening': faPersonRunning,
     mobilnost: faPersonWalking,
     'kondicioni-trening': faHeartPulse,
+    'kick-box': faMedal,
+    'cardio-kick-box': faFire,
+    box: faHandFist,
+    mma: faShieldHalved,
+    'total-body-workout': faPeopleGroup,
+    'boot-camp': faStopwatch,
 };
 
 /** Home page programme cards: the whole card opens the timetable filtered to that programme. */

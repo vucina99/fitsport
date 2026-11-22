@@ -35,7 +35,9 @@ test.describe('menu overlay', () => {
         for (const group of ['club', 'locations', 'training', 'business', 'info']) {
             await expect(page.locator(`#navpanel-${group}`)).toBeVisible();
         }
-        await expect(page.locator('#fs-drawer')).not.toContainText(/(^|\s)0[1-9](\s|$)/);
+        // No "01 Klub" style numbering on the menu groups. Checked on the menu itself, because the
+        // club contacts below it hold real phone numbers such as +381 64 58 08 173.
+        await expect(page.locator('#fs-drawer .fs-drawer__nav')).not.toContainText(/(^|\s)0[1-9](\s|$)/);
 
         await page.locator('#navpanel-training a[href="/cenovnik"]').click();
         await expect(page).toHaveURL(/\/cenovnik$/);

@@ -87,7 +87,7 @@ class DemoShowcaseSeeder extends ContentSeeder
     }
 
     /**
-     * Nova Misa and Centar become labelled demo clubs; Big Fashion keeps its real data.
+     * Nova Misa becomes a labelled demo club; Big Fashion and Centar keep their real data.
      *
      * @param  array<string, array<string, mixed>>  $rows
      * @param  array<string, string>  $heroes
@@ -135,7 +135,9 @@ class DemoShowcaseSeeder extends ContentSeeder
     private function news(array $rows, array $photos): void
     {
         foreach ($rows as $row) {
-            $post = NewsPost::query()->whereLocalizedSlug('sr', $row['slug']['sr'])->first() ?? new NewsPost;
+            $post = NewsPost::query()->whereLocalizedSlug('sr', $row['slug']['sr'])->first()
+                ?? (isset($row['replaces']) ? NewsPost::query()->whereLocalizedSlug('sr', $row['replaces'])->first() : null)
+                ?? new NewsPost;
 
             $post->forceFill([
                 'slug' => $row['slug'],

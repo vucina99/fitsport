@@ -215,6 +215,7 @@ class PublicPresenter
             'locationSlug' => $session->location?->slug,
             'cancelled' => $session->isCancelled(),
             'cancellationReason' => $session->getTranslation('cancellation_reason', $locale) ?: null,
+            'note' => $session->getTranslation('note', $locale) ?: null,
             'full' => $session->is_full,
             'demo' => $session->is_demo,
         ];

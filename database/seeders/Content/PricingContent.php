@@ -6,12 +6,18 @@
 |--------------------------------------------------------------------------
 | Big Fashion: exactly as listed on fitsport.co.rs/cenovnik on 21.11.2026,
 | all flagged needs_confirmation until the owner confirms current prices.
-| Nova Misa and Centar: DEMO prices (is_demo = true), not real offers.
+| Centar: the Octagon price list ("Specijalna ponuda" on
+| octagonpancevo.rs/cenovnik.html, 22.11.2026), real but needs_confirmation
+| after the takeover. Where the source gives no billing period the plan uses
+| the neutral unit "period" and says so in confirmation_note.
+| Nova Misa: DEMO prices (is_demo = true), not real offers.
 | confirmation_note is internal (admin only).
 */
 
 $sourceNote = 'Cena sa fitsport.co.rs/cenovnik (21.11.2026). Potvrditi da je aktuelna i da je plaćanje i dalje samo gotovinom.';
 $demoNote = 'DEMO cena, nije stvarna ponuda. Zameniti ili obrisati pre objave lokacije.';
+$octagonNote = 'Cenovnik Octagona sa octagonpancevo.rs/cenovnik.html (Specijalna ponuda), preuzet 22.11.2026. Potvrditi da cena važi i posle preuzimanja kluba.';
+$noPeriodNote = ' Izvor ne navodi period ni broj treninga, zato je upisana neutralna jedinica "period". Proveriti da li je cena mesečna i promeniti jedinicu.';
 
 return [
 
@@ -112,32 +118,39 @@ return [
                 'conditions' => null, 'confirmation_note' => $demoNote],
         ],
 
-        // Centar, formerly Octagon (sample prices, is_demo until the club is verified)
+        // Centar, formerly Octagon (real Octagon price list, pending confirmation after the takeover)
         'centar-pancevo' => [
-            ['category' => 'clanarine', 'sort_order' => 1, 'price' => 5200, 'unit' => 'month', 'is_featured' => true,
+            ['category' => 'clanarine', 'sort_order' => 1, 'price' => 3999, 'unit' => 'month', 'is_featured' => true,
                 'name' => ['sr' => 'Mesečna članarina', 'en' => 'Monthly membership'],
-                'description' => ['sr' => 'Pristup sali u celom radnom vremenu, uključujući kasne termine.', 'en' => 'Gym access during all opening hours, including late evenings.'],
-                'conditions' => null, 'confirmation_note' => $demoNote],
-            ['category' => 'clanarine', 'sort_order' => 2, 'price' => 750, 'unit' => 'day', 'is_featured' => false,
-                'name' => ['sr' => 'Dnevni termin', 'en' => 'Day pass'],
-                'description' => ['sr' => 'Jedan dolazak u toku dana.', 'en' => 'One visit during the day.'],
-                'conditions' => null, 'confirmation_note' => $demoNote],
-            ['category' => 'clanarine', 'sort_order' => 3, 'price' => 4300, 'unit' => 'month', 'is_featured' => false,
-                'name' => ['sr' => 'Studentska članarina', 'en' => 'Student membership'],
-                'description' => ['sr' => 'Mesečna članarina za studente i učenike.', 'en' => 'Monthly membership for students.'],
-                'conditions' => ['sr' => 'Uz važeću studentsku ili đačku ispravu.', 'en' => 'With a valid student card.'], 'confirmation_note' => $demoNote],
-            ['category' => 'grupni', 'sort_order' => 4, 'price' => 4200, 'unit' => 'month', 'is_featured' => false,
-                'name' => ['sr' => 'Kondicioni trening', 'en' => 'Conditioning classes'],
-                'description' => ['sr' => 'Tri kratka i intenzivna grupna treninga nedeljno.', 'en' => 'Three short, intense group sessions a week.'],
-                'conditions' => null, 'confirmation_note' => $demoNote],
-            ['category' => 'kombinovani', 'sort_order' => 5, 'price' => 6000, 'unit' => 'month', 'is_featured' => false,
-                'name' => ['sr' => 'Snaga i kondicija', 'en' => 'Strength and conditioning'],
-                'description' => ['sr' => 'Mesečna članarina i kondicioni treninzi u jednom paketu.', 'en' => 'Monthly membership plus conditioning classes in one package.'],
-                'conditions' => null, 'confirmation_note' => $demoNote],
-            ['category' => 'personalni', 'sort_order' => 6, 'price' => 1700, 'unit' => 'session', 'is_featured' => false,
-                'name' => ['sr' => 'Personalni trening', 'en' => 'Personal training'],
-                'description' => ['sr' => 'Jedan trening jedan na jedan, sa planom za snagu.', 'en' => 'One one-to-one session with a strength plan.'],
-                'conditions' => null, 'confirmation_note' => $demoNote],
+                'description' => ['sr' => 'Neograničeno korišćenje celog centra tokom meseca.', 'en' => 'Unlimited use of the whole centre for a month.'],
+                'conditions' => null, 'confirmation_note' => $octagonNote],
+            ['category' => 'personalni', 'sort_order' => 2, 'price' => 14999, 'unit' => 'package', 'is_featured' => false,
+                'name' => ['sr' => 'Personalni treninzi, 12 termina', 'en' => 'Personal training, 12 sessions'],
+                'description' => ['sr' => 'Paket od dvanaest treninga sa ličnim trenerom.', 'en' => 'A pack of twelve sessions with a personal trainer.'],
+                'conditions' => ['sr' => '12 termina sa ličnim trenerom i neograničeno korišćenje celog centra', 'en' => '12 sessions with a personal trainer and unlimited use of the whole centre'],
+                'confirmation_note' => $octagonNote],
+            ['category' => 'grupni', 'sort_order' => 3, 'price' => 7999, 'unit' => 'period', 'is_featured' => false,
+                'name' => ['sr' => 'Vođeni treninzi', 'en' => 'Coached small-group training'],
+                'description' => ['sr' => 'Trening sa personalnim trenerom u grupi od tri do sedam vežbača.', 'en' => 'Training with a personal coach in a group of three to seven.'],
+                'conditions' => null,
+                'confirmation_note' => $octagonNote.$noPeriodNote.' Opis (grupe od 3 do 7 vežbača) je sa strane programi/vodjeni-treninzi.html, koja više nije u meniju starog sajta; proveriti da li se program i dalje održava.'],
+            ['category' => 'grupni', 'sort_order' => 4, 'price' => 3999, 'unit' => 'period', 'is_featured' => false,
+                'name' => ['sr' => 'Svi grupni treninzi', 'en' => 'All group classes'],
+                'description' => ['sr' => 'Svi grupni treninzi sa rasporeda kluba.', 'en' => 'Every group class on the club timetable.'],
+                'conditions' => ['sr' => 'Sa FitPass karticom potrebna je doplata za grupne treninge.', 'en' => 'FitPass holders pay a supplement for group classes.'],
+                'confirmation_note' => $octagonNote.$noPeriodNote],
+            ['category' => 'grupni', 'sort_order' => 5, 'price' => 3999, 'unit' => 'period', 'is_featured' => false,
+                'name' => ['sr' => 'MMA', 'en' => 'MMA'],
+                'description' => ['sr' => 'MMA treninzi po rasporedu kluba.', 'en' => 'MMA sessions on the club timetable.'],
+                'conditions' => null, 'confirmation_note' => $octagonNote.$noPeriodNote],
+            ['category' => 'clanarine', 'sort_order' => 6, 'price' => 700, 'unit' => 'session', 'is_featured' => false,
+                'name' => ['sr' => 'Jedan termin', 'en' => 'Single visit'],
+                'description' => ['sr' => 'Jedan dolazak u klub.', 'en' => 'One visit to the club.'],
+                'conditions' => null, 'confirmation_note' => $octagonNote],
+            ['category' => 'grupni', 'sort_order' => 7, 'price' => 3999, 'unit' => 'period', 'is_featured' => false,
+                'name' => ['sr' => 'Kick Box', 'en' => 'Kickboxing'],
+                'description' => ['sr' => 'Kick Box treninzi po rasporedu kluba.', 'en' => 'Kickboxing sessions on the club timetable.'],
+                'conditions' => null, 'confirmation_note' => $octagonNote.$noPeriodNote.' Na izvoru piše "KICK-BOX".'],
         ],
 
     ],

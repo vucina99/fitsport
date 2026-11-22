@@ -10,6 +10,10 @@
 | noindex and disappears when demo content is switched off. Loaded only by
 | DemoShowcaseSeeder, which refuses to run in production.
 |
+| Centar is a verified club with real content (octagonpancevo.rs), so the
+| showcase never touches it: no invented facts, no demo hero, no demo
+| photos filed under it.
+|
 | Photos: public/img/demo, free licences from Wikimedia Commons, credits in
 | public/img/demo/credits.json. They do not show Fit Sport clubs.
 */
@@ -21,9 +25,9 @@ return [
         'machines-floor' => ['location' => 'nova-misa-pancevo', 'alt' => ['sr' => 'Sala sa spravama za snagu', 'en' => 'Gym floor with strength machines']],
         'treadmills' => ['location' => 'nova-misa-pancevo', 'alt' => ['sr' => 'Red traka za trčanje', 'en' => 'A row of treadmills']],
         'dumbbell-rack' => ['location' => 'nova-misa-pancevo', 'alt' => ['sr' => 'Stalak sa bučicama', 'en' => 'Dumbbell rack']],
-        'plates-bw' => ['location' => 'centar-pancevo', 'alt' => ['sr' => 'Tegovi na šipki, crno-bela fotografija', 'en' => 'Weight plates on a bar, black and white']],
-        'boxing' => ['location' => 'centar-pancevo', 'alt' => ['sr' => 'Trening boksa sa rukavicama', 'en' => 'Boxing training with gloves']],
-        'squat-barbell' => ['location' => 'centar-pancevo', 'alt' => ['sr' => 'Čučanj sa šipkom u teretani', 'en' => 'Barbell squat in the gym']],
+        'plates-bw' => ['location' => null, 'alt' => ['sr' => 'Tegovi na šipki, crno-bela fotografija', 'en' => 'Weight plates on a bar, black and white']],
+        'boxing' => ['location' => null, 'alt' => ['sr' => 'Trening boksa sa rukavicama', 'en' => 'Boxing training with gloves']],
+        'squat-barbell' => ['location' => null, 'alt' => ['sr' => 'Čučanj sa šipkom u teretani', 'en' => 'Barbell squat in the gym']],
         'dumbbells-hands' => ['location' => 'big-fashion-pancevo', 'alt' => ['sr' => 'Vežbačica sa dve bučice', 'en' => 'A woman holding two dumbbells']],
         'dumbbells-colour' => ['location' => 'big-fashion-pancevo', 'alt' => ['sr' => 'Šarene bučice na gomili', 'en' => 'A pile of colourful dumbbells']],
         'personal-training' => ['location' => 'big-fashion-pancevo', 'alt' => ['sr' => 'Trener ispravlja vežbu na lopti', 'en' => 'A coach correcting an exercise on a ball']],
@@ -31,11 +35,10 @@ return [
         'dumbbells-floor' => ['location' => null, 'alt' => ['sr' => 'Dve bučice na betonu', 'en' => 'Two dumbbells on concrete']],
     ],
 
-    // Big Fashion keeps its real data; the showcase only gives it a demo photo.
+    // Big Fashion keeps its real data; the showcase only gives it a demo photo. Centar keeps its real hero.
     'heroes' => [
         'big-fashion-pancevo' => 'dumbbells-hands',
         'nova-misa-pancevo' => 'machines-floor',
-        'centar-pancevo' => 'plates-bw',
     ],
 
     'locations' => [
@@ -89,60 +92,9 @@ return [
             ],
             'hours' => [1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'], 5 => ['06:00', '23:00'], 6 => ['06:00', '23:00'], 7 => ['06:00', '23:00']],
         ],
-
-        'centar-pancevo' => [
-            'address_line' => 'Prolaz kod Sata 3',
-            'phone' => '+381 13 000 0302',
-            'email' => 'centar@fitsport.test',
-            'tagline' => [
-                'sr' => 'Klub u centru grada, nekadašnji Octagon, sa ringom i zonom za snagu.',
-                'en' => 'A city centre club, formerly Octagon, with a ring and a strength area.',
-            ],
-            'intro' => [
-                'sr' => 'Centar je klub za one koji vole snagu i borilačke sportove. Platforme za dizanje, ring za boks i kikboks, i grupni treninzi do kasno uveče.',
-                'en' => 'Centar is a club for people who like strength work and combat sports. Lifting platforms, a ring for boxing and kickboxing, and group classes until late in the evening.',
-            ],
-            'story' => [
-                'sr' => '<h2>Nekadašnji Octagon</h2>'
-                    .'<p>Prostor u centru grada mnogi Pančevci znaju kao Octagon. Zadržali smo ring i duh borilačke sale, a dodali platforme za dizanje i novu kardio zonu.</p>'
-                    .'<h2>Prostor</h2>'
-                    .'<ul><li>Četiri platforme sa šipkama, tegovima i stalcima za čučanj.</li><li>Ring i džakovi za boks, kikboks i Tae Bo.</li><li>Kardio zona sa trakama, eliptičnim trenažerima i biciklima.</li></ul>'
-                    .'<h2>Treninzi</h2>'
-                    .'<p>Uveče su na rasporedu boks za rekreativce, Tae Bo i HIIT. Vikendom radimo otvorene treninge snage, na kojima trener prolazi tehniku osnovnih dizanja sa svakim ko dođe.</p>'
-                    .'<h2>Kako do nas</h2>'
-                    .'<p>Klub je u pešačkoj zoni, dva minuta od glavnog trga. Najbliži javni parking je u susednoj ulici.</p>',
-                'en' => '<h2>Formerly Octagon</h2>'
-                    .'<p>Many people in Pančevo know this city centre space as Octagon. We kept the ring and the fight gym feel, and added lifting platforms and a new cardio area.</p>'
-                    .'<h2>The space</h2>'
-                    .'<ul><li>Four platforms with barbells, plates and squat racks.</li><li>A ring and heavy bags for boxing, kickboxing and Tae Bo.</li><li>A cardio area with treadmills, cross-trainers and bikes.</li></ul>'
-                    .'<h2>Classes</h2>'
-                    .'<p>Evenings bring recreational boxing, Tae Bo and HIIT. At weekends we run open strength sessions where a coach goes through the main lifts with everyone who comes.</p>'
-                    .'<h2>Getting here</h2>'
-                    .'<p>The club is in the pedestrian zone, two minutes from the main square. The nearest public car park is in the next street.</p>',
-            ],
-            'highlights' => [
-                'sr' => [
-                    ['title' => 'Ring za boks', 'text' => 'Ring i džakovi za borilačke treninge.'],
-                    ['title' => 'Platforme za snagu', 'text' => 'Četiri mesta za čučanj, mrtvo i benč.'],
-                    ['title' => 'Do 23:00', 'text' => 'Trening i kasno uveče, svakog dana.'],
-                    ['title' => 'Centar grada', 'text' => 'Dva minuta od glavnog trga.'],
-                ],
-                'en' => [
-                    ['title' => 'Boxing ring', 'text' => 'A ring and bags for combat training.'],
-                    ['title' => 'Lifting platforms', 'text' => 'Four stations for squat, deadlift and bench.'],
-                    ['title' => 'Until 23:00', 'text' => 'Late evening training, every day.'],
-                    ['title' => 'City centre', 'text' => 'Two minutes from the main square.'],
-                ],
-            ],
-            'amenities' => [
-                'sr' => ['Ring za boks', 'Platforme za dizanje', 'Kardio zona', 'Grupni treninzi', 'Personalni treninzi', 'Svlačionice sa tuševima'],
-                'en' => ['Boxing ring', 'Lifting platforms', 'Cardio area', 'Group classes', 'Personal training', 'Changing rooms with showers'],
-            ],
-            'hours' => [1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'], 5 => ['06:00', '23:00'], 6 => ['06:00', '23:00'], 7 => ['06:00', '23:00']],
-        ],
     ],
 
-    // Matched by sr slug: the three seeded sample posts get fuller copy, three more are added.
+    // Matched by sr slug (or by the old sr slug in 'replaces'): the three seeded sample posts get fuller copy, three more are added.
     'news' => [
         [
             'slug' => ['sr' => 'primer-raspored-grupnih-treninga', 'en' => 'sample-group-class-timetable'],
@@ -178,14 +130,16 @@ return [
             ],
         ],
         [
-            'slug' => ['sr' => 'demo-boks-i-tae-bo-u-centru', 'en' => 'demo-boxing-and-tae-bo-at-centar'],
+            // Replaces the earlier demo post (slug demo-boks-i-tae-bo-u-centru) that contradicted the real Centar timetable.
+            'replaces' => 'demo-boks-i-tae-bo-u-centru',
+            'slug' => ['sr' => 'demo-box-i-kick-box-u-centru', 'en' => 'demo-boxing-and-kickboxing-at-centar'],
             'days_ago' => 4,
             'cover' => 'boxing',
-            'title' => ['sr' => 'Tae Bo i boks za rekreativce u Centru', 'en' => 'Tae Bo and recreational boxing at Centar'],
-            'excerpt' => ['sr' => 'Ring u bivšem Octagonu ponovo radi, uz treninge za početnike.', 'en' => 'The ring at the former Octagon is back, with sessions for beginners.'],
+            'title' => ['sr' => 'Box i Kick Box u Centru', 'en' => 'Boxing and kickboxing at Centar'],
+            'excerpt' => ['sr' => 'Sala sa ringom u nekadašnjem Octagonu radi i pod imenom Fit Sport.', 'en' => 'The hall with the ring at the former Octagon is open under the Fit Sport name.'],
             'body' => [
-                'sr' => '<p>U klubu Centar ponovo radi ring. Utorkom i četvrtkom u 19:00 je boks za rekreativce, a subotom u 10:00 Tae Bo.</p><p>Rukavice i bandaže možeš da pozajmiš na recepciji za prvih nekoliko treninga.</p>',
-                'en' => '<p>The ring at Centar is open again. Recreational boxing runs on Tuesdays and Thursdays at 19:00, and Tae Bo on Saturdays at 10:00.</p><p>You can borrow gloves and wraps at reception for your first few sessions.</p>',
+                'sr' => '<p>Sala za borilačke sportove u klubu Centar radi po rasporedu koji su članovi Octagona već znali. Box je utorkom, sredom i petkom od 16:45, a Kick Box utorkom i četvrtkom u 20:00.</p><p>Sve termine, zajedno sa MMA i Cardio Kick Boxom, pogledaj na stranici Raspored.</p>',
+                'en' => '<p>The combat sports hall at Centar runs on the timetable Octagon members already know. Boxing is on Tuesdays, Wednesdays and Fridays from 16:45, and kickboxing on Tuesdays and Thursdays at 20:00.</p><p>See every session, including MMA and Cardio Kickboxing, on the Schedule page.</p>',
             ],
         ],
         [

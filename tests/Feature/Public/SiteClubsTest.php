@@ -39,8 +39,15 @@ class SiteClubsTest extends PublicTestCase
         $this->assertTrue($big['verified']);
         $this->assertSame('/lokacije/big-fashion-pancevo', $big['href']);
 
-        // Unverified clubs are listed without guessed contact data.
-        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
+        $centar = $clubs['centar-pancevo'];
+        $this->assertSame('+381 64 58 08 173', $centar['phone']);
+        $this->assertSame('tel:+381645808173', $centar['phoneHref']);
+        $this->assertStringContainsString('Zmaj Jove Jovanovića 2', $centar['address']);
+        $this->assertTrue($centar['verified']);
+        $this->assertFalse($centar['demo']);
+
+        // An unverified club is listed without guessed contact data.
+        foreach (['nova-misa-pancevo'] as $slug) {
             $this->assertFalse($clubs[$slug]['demo'], $slug);
             $this->assertFalse($clubs[$slug]['verified'], $slug);
             $this->assertNull($clubs[$slug]['phone'], $slug);
@@ -64,7 +71,7 @@ class SiteClubsTest extends PublicTestCase
     {
         config(['seo.allow_indexing' => true, 'fitsport.demo_preview_requires_auth' => true]);
 
-        $response = $this->get('/lokacije/centar-pancevo');
+        $response = $this->get('/lokacije/nova-misa-pancevo');
 
         $response->assertOk();
         $this->assertStringContainsString('noindex', (string) $this->robots($response));

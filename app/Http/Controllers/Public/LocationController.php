@@ -14,6 +14,9 @@ use Inertia\Response;
 
 class LocationController extends PublicController
 {
+    /** Photos sent to the page: the first twelve are tiles, all of them open in the lightbox. */
+    private const GALLERY_LIMIT = 48;
+
     public function index(): Response
     {
         $locale = $this->locale();
@@ -40,7 +43,7 @@ class LocationController extends PublicController
         $sessions = $schedule->weekFor($weekStart, ['location_ids' => [$model->id]]);
 
         $gallery = Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)
-            ->where('location_id', $model->id)->orderBy('sort_order')->limit(8)->get();
+            ->where('location_id', $model->id)->orderBy('sort_order')->limit(self::GALLERY_LIMIT)->get();
 
         $others = Location::query()->visibleToPublic()->ordered()->whereKeyNot($model->id)->with(['openingHours', 'heroMedia'])->get();
 

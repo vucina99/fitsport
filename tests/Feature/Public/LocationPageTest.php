@@ -197,15 +197,47 @@ class LocationPageTest extends PublicTestCase
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($big));
         $this->assertContains('ExerciseGym', $this->jsonLdTypes($big));
 
-        // Real but unverified clubs are reachable from the menu, yet stay out of the index and schema.
-        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
-            $response = $this->show($slug);
-            $response->assertOk();
-            $this->assertStringContainsString('noindex', (string) $this->robots($response), $slug);
-            $this->assertNotContains('ExerciseGym', $this->jsonLdTypes($response), $slug);
-        }
+        // Centar (formerly Octagon) is sourced and verified: indexable, with gym markup.
+        $centar = $this->show('centar-pancevo');
+        $centar->assertOk();
+        $this->assertSame('index, follow, max-image-preview:large', $this->robots($centar));
+        $this->assertContains('ExerciseGym', $this->jsonLdTypes($centar));
+
+        // A real but unverified club is reachable from the menu, yet stays out of the index and schema.
+        $novaMisa = $this->show('nova-misa-pancevo');
+        $novaMisa->assertOk();
+        $this->assertStringContainsString('noindex', (string) $this->robots($novaMisa));
+        $this->assertNotContains('ExerciseGym', $this->jsonLdTypes($novaMisa));
 
         $this->get('/lokacije/zagrebacka-pancevo')->assertRedirect('/lokacije/centar-pancevo')->assertStatus(301);
         $this->get('/en/locations/zagrebacka-pancevo')->assertRedirect('/en/locations/centar-pancevo')->assertStatus(301);
+    }
+
+    public function test_seeded_centar_page_shows_its_real_timetable_prices_and_contact(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        config(['fitsport.show_demo_content' => false]);
+
+        $props = $this->props($this->show('centar-pancevo')->assertOk());
+
+        $this->assertFalse($props['preview']);
+        $this->assertFalse($props['location']['demo']);
+        $this->assertStringStartsWith('https://www.google.com/maps/place/', $props['location']['mapUrl']);
+
+        // Real sessions stay visible with demo content off, at Europe/Belgrade wall-clock times.
+        $sessions = collect($props['sessions']);
+        $this->assertCount(24, $sessions);
+        $this->assertFalse($sessions->contains('demo', true));
+        $sunday = $sessions->where('weekday', 7)->sortBy('start')->values();
+        $this->assertSame(['11:00', '14:00'], $sunday->pluck('start')->all());
+        $this->assertSame(['Open mat, u dogovoru sa grupom', 'Sparing za takmičare'], $sunday->pluck('note')->all());
+        $this->assertSame(50, $sunday[1]['minutes']);
+
+        $en = collect($this->props($this->show('centar-pancevo', 'en'))['sessions']);
+        $this->assertContains('Sparring for competitors', $en->pluck('note')->filter()->all());
+
+        $prices = collect($props['priceGroups'])->pluck('plans')->flatten(1);
+        $this->assertCount(7, $prices);
+        $this->assertContains(3999, $prices->pluck('price')->all());
     }
 }

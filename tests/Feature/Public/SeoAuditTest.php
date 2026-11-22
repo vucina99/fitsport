@@ -124,7 +124,7 @@ class SeoAuditTest extends PublicTestCase
         $stories = [];
         // Full landing copy is required once a club is verified and indexable.
         $indexable = Location::query()->indexable()->pluck('slug')->all();
-        $this->assertNotEmpty($indexable);
+        $this->assertEqualsCanonicalizing(['big-fashion-pancevo', 'centar-pancevo'], $indexable);
 
         foreach ($indexable as $slug) {
             $location = Location::query()->where('slug', $slug)->sole();
@@ -164,7 +164,7 @@ class SeoAuditTest extends PublicTestCase
 
     public function test_unverified_location_copy_states_no_unconfirmed_facts(): void
     {
-        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
+        foreach (['nova-misa-pancevo'] as $slug) {
             $location = Location::query()->where('slug', $slug)->sole();
 
             foreach (['sr', 'en'] as $locale) {
@@ -291,11 +291,45 @@ class SeoAuditTest extends PublicTestCase
         }
     }
 
+    public function test_seeded_centar_gym_markup_holds_only_the_octagon_facts(): void
+    {
+        $url = LocalizedRoutes::url('locations.show', 'sr', ['location' => 'centar-pancevo']);
+        $response = $this->get($url)->assertOk();
+
+        $this->assertSame('index, follow, max-image-preview:large', $this->robots($response));
+        $this->assertSame($url, $this->canonical($response));
+
+        $gym = collect($this->jsonLd($response))->firstWhere('@type', 'ExerciseGym');
+        $this->assertIsArray($gym);
+        $this->assertSame('Fit Sport Centar', $gym['name']);
+        $this->assertSame($url, $gym['url']);
+        $this->assertSame('+381 64 58 08 173', $gym['telephone']);
+        $this->assertSame('info@octagonpancevo.rs', $gym['email']);
+        $this->assertSame([
+            '@type' => 'PostalAddress',
+            'streetAddress' => 'Zmaj Jove Jovanovića 2',
+            'addressLocality' => 'Pančevo',
+            'postalCode' => '26000',
+            'addressCountry' => 'RS',
+        ], $gym['address']);
+        $this->assertSame(Location::query()->where('slug', 'centar-pancevo')->value('map_url'), $gym['hasMap']);
+        $this->assertCount(7, $gym['openingHoursSpecification']);
+        foreach ($gym['openingHoursSpecification'] as $spec) {
+            $this->assertSame(['06:00', '23:00'], [$spec['opens'], $spec['closes']]);
+        }
+        foreach (['geo', 'aggregateRating', 'review', 'priceRange', 'foundingDate'] as $unverified) {
+            $this->assertArrayNotHasKey($unverified, $gym, "ExerciseGym must not carry {$unverified}");
+        }
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('<loc>'.$url.'</loc>', $xml);
+    }
+
     public function test_unverified_clubs_are_noindex_unlisted_and_carry_no_business_markup(): void
     {
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
 
-        foreach (['nova-misa-pancevo', 'centar-pancevo'] as $slug) {
+        foreach (['nova-misa-pancevo'] as $slug) {
             foreach (['sr', 'en'] as $locale) {
                 $url = LocalizedRoutes::url('locations.show', $locale, ['location' => $slug]);
                 $response = $this->get($url)->assertOk();
