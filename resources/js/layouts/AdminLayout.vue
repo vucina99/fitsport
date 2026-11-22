@@ -61,6 +61,7 @@
 </template>
 
 <script lang="ts">
+import '../../css/vendor/bootstrap-admin.scss';
 import '../../css/admin.css';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';

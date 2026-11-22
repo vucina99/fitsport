@@ -3,7 +3,7 @@
         <section class="adm-card" aria-labelledby="seo-overview-title">
             <h2 id="seo-overview-title">Pregled indeksiranja</h2>
             <div class="adm-stats">
-                <div class="adm-stat" :class="{ 'is-alert': !seoOverview.allow_indexing }">
+                <div class="adm-stat adm-stat--text" :class="{ 'is-alert': !seoOverview.allow_indexing }">
                     <span>Indeksiranje sajta</span>
                     <strong>{{ seoOverview.allow_indexing ? 'Uključeno' : 'Isključeno' }}</strong>
                 </div>

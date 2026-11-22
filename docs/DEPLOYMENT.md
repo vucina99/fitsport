@@ -47,6 +47,28 @@ Re-running the seeders overwrites seeded rows with the copy in `database/seeders
 - Old URLs: the old site used the same Serbian slugs, so only `/politika-kolacica` needs a redirect (seeded, editable in the CMS under "SEO i preusmerenja"). `/api/treninzi` answers 410.
 - After launch submit `https://www.fitsport.co.rs/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and inspect the home page and the Big Fashion page with URL Inspection.
 
+## Performance
+Measured locally on 2026-11-22 with Playwright (Pixel 7 profile, 4x CPU slowdown, ~1.6 Mbit/s and 150 ms latency, gzip enabled): LCP 1.9 to 2.5 s, CLS 0.00 on home, Big Fashion, pricing and schedule. These are lab numbers, not field data; check PageSpeed Insights and the Search Console Core Web Vitals report after launch.
+
+The numbers depend on the web server doing two things:
+- Compress text responses (gzip or Brotli) for HTML, CSS, JS, JSON, SVG and XML. Without it the public CSS is 213 KB instead of about 33 KB.
+- Serve `/build/*` (hashed file names) with `Cache-Control: public, max-age=31536000, immutable`.
+
+Apache example (`public/.htaccess` or vhost):
+```apache
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml application/xml
+</IfModule>
+<IfModule mod_headers.c>
+    <LocationMatch "^/build/">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </LocationMatch>
+</IfModule>
+```
+Also enable OPcache in PHP-FPM (`opcache.enable=1`, `opcache.validate_timestamps=0` in production, reset on deploy).
+
+What the app already does: SSR HTML, the two needed font files preloaded, admin-only Bootstrap components kept out of the public CSS, lazy-loaded page chunks and below-the-fold images, width/height on images.
+
 ## Backups
 - Nightly MySQL dump with at least 14 days of retention, stored off the server.
 - Back up `storage/app/public/media` (uploaded images) together with the database.

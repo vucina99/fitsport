@@ -166,6 +166,19 @@ export default defineComponent({
     margin-left: 0.25rem;
 }
 
+/* Seven narrow columns: stack name, date and add button the same way in every day so rows align. */
+@media (min-width: 1200px) {
+    .wk-day__head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .wk-day__date {
+        display: block;
+        margin-left: 0;
+    }
+}
+
 .wk-day__add {
     display: inline-flex;
     align-items: center;

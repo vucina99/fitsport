@@ -38,13 +38,13 @@ class ContactMessageRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => __('ui.forms.name'),
-            'email' => __('ui.forms.email'),
-            'phone' => __('ui.forms.phone'),
-            'subject' => __('ui.forms.subject'),
-            'message' => __('ui.forms.message'),
-            'location_id' => __('ui.forms.location'),
-            'consent' => __('ui.forms.consent_link'),
+            'name' => mb_strtolower(__('ui.forms.name')),
+            'email' => mb_strtolower(__('ui.forms.email')),
+            'phone' => mb_strtolower(__('ui.forms.phone')),
+            'subject' => mb_strtolower(__('ui.forms.subject')),
+            'message' => mb_strtolower(__('ui.forms.message')),
+            'location_id' => mb_strtolower(__('ui.forms.location')),
+            'consent' => mb_strtolower(__('ui.forms.consent_link')),
         ];
     }
 

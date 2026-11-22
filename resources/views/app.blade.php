@@ -39,6 +39,10 @@
         <title data-inertia="">{{ config('app.name') }}</title>
         <meta name="robots" content="noindex, nofollow" data-inertia="robots">
     @endif
+    {{-- Preload the two font files every page needs (Latin + Latin Extended for č ć š ž đ). --}}
+    @foreach (['latin', 'latin-ext'] as $subset)
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset("node_modules/@fontsource-variable/archivo/files/archivo-{$subset}-wdth-normal.woff2") }}">
+    @endforeach
     @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
 </head>
 <body>

@@ -41,14 +41,14 @@ class FeedbackRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'type' => __('ui.forms.type'),
-            'name' => __('ui.forms.name'),
-            'email' => __('ui.forms.email'),
-            'phone' => __('ui.forms.phone'),
-            'location_id' => __('ui.forms.location'),
-            'subject' => __('ui.forms.subject'),
-            'message' => __('ui.forms.message'),
-            'consent' => __('ui.forms.consent_link'),
+            'type' => mb_strtolower(__('ui.forms.type')),
+            'name' => mb_strtolower(__('ui.forms.name')),
+            'email' => mb_strtolower(__('ui.forms.email')),
+            'phone' => mb_strtolower(__('ui.forms.phone')),
+            'location_id' => mb_strtolower(__('ui.forms.location')),
+            'subject' => mb_strtolower(__('ui.forms.subject')),
+            'message' => mb_strtolower(__('ui.forms.message')),
+            'consent' => mb_strtolower(__('ui.forms.consent_link')),
         ];
     }
 

@@ -41,6 +41,13 @@ export default defineComponent({
     },
     methods: {
         clean(label: string): string {
+            // Laravel falls back to the raw key when lang/*/pagination.php is absent.
+            if (label.includes('pagination.previous')) {
+                return '‹ Prethodna';
+            }
+            if (label.includes('pagination.next')) {
+                return 'Sledeća ›';
+            }
             return label
                 .replace('&laquo;', '‹')
                 .replace('&raquo;', '›')
