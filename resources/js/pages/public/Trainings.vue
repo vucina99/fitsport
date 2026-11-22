@@ -9,9 +9,8 @@
 
         <section class="fs-section">
             <div class="container-xxl">
-                <div v-if="page.body" class="fs-split fs-split--wide-text mb-5 pb-lg-4">
+                <div v-if="page.body" class="mb-5 pb-lg-4">
                     <div class="fs-prose" v-html="page.body"></div>
-                    <ArtFrame variant="pulse" tone="teal" ratio="4 / 3" />
                 </div>
                 <ProgramRows v-if="types.length" :programs="types" detailed anchors />
                 <p v-else class="fs-note">{{ $t('trainings.empty') }}</p>
@@ -37,7 +36,6 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
-import ArtFrame from '@/components/public/ArtFrame.vue';
 import PageHead from '@/components/public/PageHead.vue';
 import ProgramRows from '@/components/public/ProgramRows.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
@@ -45,7 +43,7 @@ import type { PagePayload, Program } from '@/types/content';
 
 export default defineComponent({
     name: 'TrainingsPage',
-    components: { Link, ArrowIcon, ArtFrame, PageHead, ProgramRows },
+    components: { Link, ArrowIcon, PageHead, ProgramRows },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },

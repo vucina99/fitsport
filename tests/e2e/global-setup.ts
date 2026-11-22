@@ -17,7 +17,7 @@ export default function globalSetup(): void {
         `$u = App\\Models\\User::query()->firstOrNew(['email' => '${email}']);`,
         "$u->name = 'E2E Admin';",
         `$u->password = '${password}';`,
-        "$u->role = App\\Enums\\UserRole::Admin; $u->is_active = true; $u->save();",
+        '$u->role = App\\Enums\\UserRole::Admin; $u->is_active = true; $u->save();',
     ].join(' ');
 
     execFileSync('php', ['artisan', 'tinker', '--execute', code], { stdio: 'ignore' });

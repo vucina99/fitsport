@@ -3,7 +3,12 @@ import Faq from '@/pages/public/Faq.vue';
 import { mountPage, pagePayload } from './helpers';
 
 const faqs = [
-    { id: 1, question: 'Kako se plaća članarina?', answer: 'Gotovinom ili karticom.\nNa recepciji.', category: 'clanarina' },
+    {
+        id: 1,
+        question: 'Kako se plaća članarina?',
+        answer: 'Gotovinom ili karticom.\nNa recepciji.',
+        category: 'clanarina',
+    },
     { id: 2, question: 'Ima li parkinga?', answer: 'Ima.', category: 'klub' },
     { id: 3, question: 'Da li postoji probni trening?', answer: 'Postoji.', category: 'clanarina' },
 ];
@@ -18,7 +23,10 @@ describe('Faq page', () => {
         const groups = wrapper.findAll('section.fs-faqgroup');
         expect(groups).toHaveLength(2);
         expect(groups[0]!.attributes('id')).toBe('faq-clanarina');
-        expect(groups[0]!.findAll('summary').map((s) => s.text())).toEqual(['Kako se plaća članarina?', 'Da li postoji probni trening?']);
+        expect(groups[0]!.findAll('summary').map((s) => s.text())).toEqual([
+            'Kako se plaća članarina?',
+            'Da li postoji probni trening?',
+        ]);
         expect(groups[1]!.findAll('summary').map((s) => s.text())).toEqual(['Ima li parkinga?']);
 
         // Known category key is translated, unknown free text is shown as written (capitalised).
@@ -32,7 +40,10 @@ describe('Faq page', () => {
 
     it('renders every question as a native details element with plain text answers', () => {
         const wrapper = mountPage(Faq, {
-            props: { page: pagePayload(), faqs: [{ id: 9, question: 'Q?', answer: '<b>not html</b>', category: null }] },
+            props: {
+                page: pagePayload(),
+                faqs: [{ id: 9, question: 'Q?', answer: '<b>not html</b>', category: null }],
+            },
         });
 
         const details = wrapper.findAll('details');

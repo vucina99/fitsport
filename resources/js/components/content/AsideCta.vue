@@ -1,6 +1,5 @@
 <template>
     <div class="fs-asidecta" :class="`fs-asidecta--${tone}`">
-        <span class="fs-track fs-asidecta__track" aria-hidden="true"><span></span><span></span><span></span></span>
         <component :is="headingTag" class="fs-asidecta__title">{{ title }}</component>
         <p v-if="text" class="fs-asidecta__text">{{ text }}</p>
         <slot />

@@ -29,9 +29,19 @@ test.describe('accessibility', () => {
     for (const path of PAGES) {
         test(`no serious axe violations on ${path}`, async ({ page }) => {
             await page.goto(path);
+            // Measure the settled page, not the frames of the short entrance animation.
+            await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
             const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
             const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-            expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+            expect(
+                serious.map(
+                    (v) =>
+                        `${v.id}: ${v.nodes
+                            .map((n) => n.target.join(' '))
+                            .slice(0, 3)
+                            .join(' | ')}`,
+                ),
+            ).toEqual([]);
         });
     }
 });
@@ -54,7 +64,9 @@ test.describe('responsive layout', () => {
         await page.setViewportSize({ width: 360, height: 780 });
         await page.goto('/');
         for (const selector of ['.fs-menu-btn', '.fs-hero__actions .fs-btn', '.fs-finder__item a']) {
-            const boxes = await page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+            const boxes = await page
+                .locator(selector)
+                .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
             for (const height of boxes) {
                 expect(height, selector).toBeGreaterThanOrEqual(44);
             }

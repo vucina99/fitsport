@@ -11,3 +11,11 @@ Logos live in `public/img/logoes/` (PNG with transparency, SVG vector; negative 
 Use visually distinctive components: compact fixed top bar, off-canvas side navigation (desktop and mobile), strong hero photograph + split composition, orange track/rule accents, featured location showcase, editorial pricing layouts, weekly class calendar, newsroom, confident footer. For mobile: optimize for first-visit find a location / price / class / contact, sticky optional contextual CTA without obscuring content. Use a modern reliable font; license and self-host assets if possible. Motion must be meaningful, reduced-motion aware, performant and optional. Photos should suggest energetic, authentic workouts, not deceptive presentations of real premises; placeholders replaceable from admin.
 
 Side drawer: menu opens from right (changeable config), overlay, scroll lock, focus trap, keyboard Escape, click outside to close, correct ARIA, submenu controls, focus restoration, active-route highlight, language switch and contact CTA. Test a long nav on a 320px wide screen with scrollable content. Admin navigation separate and optimized for operations.
+
+## Redesign 2026-11-22 (owner feedback: calmer, airier, modern)
+- Typography from the brand guide (public/FitSport logo 2024 redizajn ... .pdf): Korataki (headings) and Sharp Grotesk 25 (text) are commercial. Until web licences exist the site uses free stand-ins: **Michroma** for display headings (h1, h2, figures) and **Archivo Variable** at width 104 to 110 for everything else. Swap by changing `--font-display` and `--font-sans` in resources/css/tokens.css.
+- Signature: the brand's thin vertical orange bar before section labels. No slanted stripes, no 01/02/03 numbering, no outlined giant type.
+- Header is fixed and never hides while scrolling. No floating mobile action bar.
+- Menu is a full-screen overlay with every group visible (no accordions).
+- One rich moment per page (home: "Danas u klubu" card over the FS monogram). Empty placeholder image blocks are not shown; text takes the width until real photos exist.
+- Spacing on a 4px grid, one easing curve `cubic-bezier(0.22, 1, 0.36, 1)`, weights 400 to 600.

@@ -14,16 +14,43 @@ const page = {
     props: {
         locale: 'sr',
         alternates: { sr: '/', en: '/en' },
-        site: { name: 'Fit Sport', phone: '+381 13 332 303', phoneHref: 'tel:+38113332303', email: 'kontakt@fitsport.co.rs', address: 'Adresa', hoursSummary: 'Svaki dan 06:00-23:00', socials: [] },
+        site: {
+            name: 'Fit Sport',
+            phone: '+381 13 332 303',
+            phoneHref: 'tel:+38113332303',
+            email: 'kontakt@fitsport.co.rs',
+            address: 'Adresa',
+            hoursSummary: 'Svaki dan 06:00-23:00',
+            socials: [],
+        },
         nav: [
-            { key: 'club', label: 'Klub', active: false, links: [{ key: 'home', label: 'Početna', href: '/', active: false, description: null, badge: null }] },
+            {
+                key: 'club',
+                label: 'Klub',
+                active: false,
+                links: [{ key: 'home', label: 'Početna', href: '/', active: false, description: null, badge: null }],
+            },
             {
                 key: 'locations',
                 label: 'Lokacije',
                 active: true,
                 links: [
-                    { key: 'locations', label: 'Sve lokacije', href: '/lokacije', active: false, description: null, badge: null },
-                    { key: 'location:nova-misa-pancevo', label: 'Nova Misa', href: '/lokacije/nova-misa-pancevo', active: true, description: null, badge: 'DEMO' },
+                    {
+                        key: 'locations',
+                        label: 'Sve lokacije',
+                        href: '/lokacije',
+                        active: false,
+                        description: null,
+                        badge: null,
+                    },
+                    {
+                        key: 'location:nova-misa-pancevo',
+                        label: 'Nova Misa',
+                        href: '/lokacije/nova-misa-pancevo',
+                        active: true,
+                        description: null,
+                        badge: 'DEMO',
+                    },
                 ],
             },
         ],
@@ -50,16 +77,19 @@ describe('SiteDrawer', () => {
         const wrapper = mountDrawer(false);
         const panel = wrapper.get('#fs-drawer');
         expect(panel.attributes('aria-hidden')).toBe('true');
-        expect(panel.classes()).not.toContain('show');
+        expect(panel.classes()).not.toContain('is-open');
         wrapper.unmount();
     });
 
-    it('opens the group that contains the active page and marks the current link', async () => {
+    it('shows every group at once, without numbering, and marks the current link', async () => {
         const wrapper = mountDrawer(false);
         await wrapper.setProps({ open: true });
-        const button = wrapper.get('#navgroup-locations');
-        expect(button.attributes('aria-expanded')).toBe('true');
-        expect(wrapper.get('#navgroup-club').attributes('aria-expanded')).toBe('false');
+        expect(wrapper.get('#fs-drawer').classes()).toContain('is-open');
+        expect(wrapper.get('#navgroup-club').text()).toBe('Klub');
+        expect(wrapper.get('#navgroup-locations').text()).toBe('Lokacije');
+        expect(wrapper.find('#navpanel-club').isVisible()).toBe(true);
+        expect(wrapper.find('#navpanel-locations').isVisible()).toBe(true);
+        expect(wrapper.text()).not.toMatch(/(^|\s)0[1-9](\s|$)/);
         const current = wrapper.find('[aria-current="page"]');
         expect(current.exists()).toBe(true);
         expect(current.text()).toContain('Nova Misa');
@@ -67,21 +97,12 @@ describe('SiteDrawer', () => {
         wrapper.unmount();
     });
 
-    it('emits close on Escape and on backdrop click', async () => {
+    it('emits close on Escape and from the close button', async () => {
         const wrapper = mountDrawer(true);
         await wrapper.get('#fs-drawer').trigger('keydown', { key: 'Escape' });
         expect(wrapper.emitted('close')).toHaveLength(1);
-        await wrapper.get('[data-testid="drawer-backdrop"]').trigger('click');
+        await wrapper.get('.fs-drawer__close').trigger('click');
         expect(wrapper.emitted('close')).toHaveLength(2);
-        wrapper.unmount();
-    });
-
-    it('toggles accordion groups with aria-expanded', async () => {
-        const wrapper = mountDrawer(true);
-        const club = wrapper.get('#navgroup-club');
-        await club.trigger('click');
-        expect(club.attributes('aria-expanded')).toBe('true');
-        expect(wrapper.get('#navgroup-locations').attributes('aria-expanded')).toBe('false');
         wrapper.unmount();
     });
 

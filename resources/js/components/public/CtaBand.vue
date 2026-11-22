@@ -1,13 +1,13 @@
 <template>
     <section class="fs-ctaband">
         <div class="container-xxl">
-            <div class="row align-items-end g-4">
-                <div class="col-lg-8">
+            <div class="fs-cta">
+                <div>
                     <h2>{{ title || $t('home.cta_title') }}</h2>
-                    <p class="mb-0">{{ text || $t('home.cta_text') }}</p>
+                    <p>{{ text || $t('home.cta_text') }}</p>
                 </div>
-                <div class="col-lg-4 d-flex flex-wrap gap-3 justify-content-lg-end">
-                    <Link :href="$url('contact')" class="fs-btn fs-btn--dark">
+                <div class="fs-ctaband__actions">
+                    <Link :href="$url('contact')" class="fs-btn">
                         {{ $t('home.cta_button') }}
                         <ArrowIcon />
                     </Link>

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import Legal from '@/pages/public/Legal.vue';
 import { mountPage, pagePayload } from './helpers';
 
-const body = '<h2>Ko smo mi</h2><p>Tekst.</p><h2>Koje podatke &amp; zašto</h2><p>Još teksta.</p><h2>Ko smo mi</h2><p>Ponovo.</p>';
+const body =
+    '<h2>Ko smo mi</h2><p>Tekst.</p><h2>Koje podatke &amp; zašto</h2><p>Još teksta.</p><h2>Ko smo mi</h2><p>Ponovo.</p>';
 
 describe('Legal page', () => {
     it('shows the draft notice only when the document is a legal draft', () => {

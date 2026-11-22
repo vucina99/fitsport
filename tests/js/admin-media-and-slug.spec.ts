@@ -9,7 +9,12 @@ describe('slugify', () => {
     });
 
     it('produces slugs accepted by the server pattern', () => {
-        for (const title of ['  Nova grupa: JOGA!  ', 'Fit Sport -- Big Fashion', 'Popust 20% za studente', 'Été à Pančevo']) {
+        for (const title of [
+            '  Nova grupa: JOGA!  ',
+            'Fit Sport -- Big Fashion',
+            'Popust 20% za studente',
+            'Été à Pančevo',
+        ]) {
             const slug = slugify(title);
             expect(slug).toMatch(SLUG_PATTERN);
         }

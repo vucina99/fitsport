@@ -1,4 +1,6 @@
 import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/michroma/latin.css';
+import '@fontsource/michroma/latin-ext.css';
 import '../css/vendor/bootstrap.scss';
 import '../css/tokens.css';
 import '../css/base.css';

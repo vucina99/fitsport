@@ -14,7 +14,7 @@
 
         <article class="fs-articlepage">
             <div class="container-xxl">
-                <div class="fs-articlepage__cover">
+                <div v-if="cover" class="fs-articlepage__cover">
                     <ArtFrame
                         :image="cover"
                         variant="pulse"

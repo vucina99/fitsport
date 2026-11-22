@@ -1,5 +1,5 @@
 <template>
-    <header class="fs-header" :class="{ 'is-solid': solid || menuOpen, 'is-hidden': hidden && !menuOpen }">
+    <header class="fs-header" :class="{ 'is-solid': solid && !menuOpen }">
         <div class="container-xxl fs-header__bar">
             <Link :href="$url('home')" class="fs-logo" :aria-label="$t('home_link')">
                 <img
@@ -11,8 +11,8 @@
                 />
             </Link>
             <div class="fs-header__actions">
-                <Link :href="$url('pricing')" class="fs-btn fs-btn--sm fs-header__cta">
-                    {{ $t('header.cta') }}
+                <Link :href="$url('contact')" class="fs-btn fs-btn--sm fs-header__cta">
+                    {{ $t('drawer.cta') }}
                 </Link>
                 <LanguageSwitch extra-class="fs-lang--header" />
                 <button
@@ -37,6 +37,10 @@ import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import LanguageSwitch from './LanguageSwitch.vue';
 
+/**
+ * Fixed header. It never hides or moves while scrolling; after the first
+ * few pixels it only gains a solid background so text stays readable.
+ */
 export default defineComponent({
     name: 'SiteHeader',
     components: { Link, LanguageSwitch },
@@ -47,9 +51,6 @@ export default defineComponent({
     data() {
         return {
             solid: false,
-            hidden: false,
-            lastY: 0,
-            ticking: false,
         };
     },
     mounted() {
@@ -61,21 +62,10 @@ export default defineComponent({
     },
     methods: {
         onScroll(): void {
-            if (this.ticking) {
-                return;
+            const solid = window.scrollY > 16;
+            if (solid !== this.solid) {
+                this.solid = solid;
             }
-            this.ticking = true;
-            window.requestAnimationFrame(() => {
-                const y = window.scrollY;
-                this.solid = y > 24;
-                // hide while scrolling down a long page, reveal on any upward scroll
-                this.hidden = y > 480 && y > this.lastY + 4;
-                if (y < this.lastY - 4 || y <= 480) {
-                    this.hidden = false;
-                }
-                this.lastY = y;
-                this.ticking = false;
-            });
         },
         focusToggle(): void {
             (this.$refs.toggle as HTMLButtonElement | undefined)?.focus();

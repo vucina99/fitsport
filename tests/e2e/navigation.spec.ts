@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('side drawer navigation', () => {
+test.describe('menu overlay', () => {
     test('opens with focus inside, traps Tab, closes on Escape and restores focus', async ({ page }) => {
         await page.goto('/');
         const toggle = page.locator('.fs-menu-btn');
@@ -8,60 +8,72 @@ test.describe('side drawer navigation', () => {
 
         await toggle.click();
         const drawer = page.locator('#fs-drawer');
-        await expect(drawer).toHaveClass(/show/);
+        await expect(drawer).toHaveClass(/is-open/);
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect(page.locator('.fs-drawer__close')).toBeFocused();
 
-        // Page behind the drawer is inert and does not scroll.
+        // Page behind the menu is inert and does not scroll.
         await expect(page.locator('.fs-page')).toHaveAttribute('inert', /.*/);
         await expect(page.locator('html')).toHaveClass(/is-scroll-locked/);
 
-        // Shift+Tab from the first focusable element wraps to the last one inside the drawer.
+        // Shift+Tab from the first focusable element wraps to the last one inside the menu.
         await page.keyboard.press('Shift+Tab');
-        const insideDrawer = await page.evaluate(() => document.getElementById('fs-drawer')?.contains(document.activeElement) ?? false);
+        const insideDrawer = await page.evaluate(
+            () => document.getElementById('fs-drawer')?.contains(document.activeElement) ?? false,
+        );
         expect(insideDrawer).toBe(true);
 
         await page.keyboard.press('Escape');
-        await expect(drawer).not.toHaveClass(/show/);
+        await expect(drawer).not.toHaveClass(/is-open/);
         await expect(page.locator('html')).not.toHaveClass(/is-scroll-locked/);
         await expect(toggle).toBeFocused();
     });
 
-    test('closes when the backdrop is clicked and after navigating', async ({ page }) => {
+    test('shows every group without numbering and closes after navigating', async ({ page }) => {
         await page.goto('/');
         await page.locator('.fs-menu-btn').click();
-        await page.locator('[data-testid="drawer-backdrop"]').click({ position: { x: 5, y: 300 }, force: true });
-        await expect(page.locator('#fs-drawer')).not.toHaveClass(/show/);
+        for (const group of ['club', 'locations', 'training', 'business', 'info']) {
+            await expect(page.locator(`#navpanel-${group}`)).toBeVisible();
+        }
+        await expect(page.locator('#fs-drawer')).not.toContainText(/(^|\s)0[1-9](\s|$)/);
 
-        await page.locator('.fs-menu-btn').click();
-        await page.locator('#navgroup-training').click();
         await page.locator('#navpanel-training a[href="/cenovnik"]').click();
         await expect(page).toHaveURL(/\/cenovnik$/);
-        await expect(page.locator('#fs-drawer')).not.toHaveClass(/show/);
+        await expect(page.locator('#fs-drawer')).not.toHaveClass(/is-open/);
 
         await page.locator('.fs-menu-btn').click();
-        await expect(page.locator('#navgroup-training')).toHaveAttribute('aria-expanded', 'true');
         await expect(page.locator('#navpanel-training a[aria-current="page"]')).toHaveAttribute('href', '/cenovnik');
+        await page.locator('.fs-drawer__close').click();
+        await expect(page.locator('#fs-drawer')).not.toHaveClass(/is-open/);
+    });
+
+    test('header stays in place while scrolling', async ({ page }) => {
+        await page.goto('/');
+        const header = page.locator('.fs-header');
+        await page.mouse.wheel(0, 1600);
+        await page.waitForTimeout(400);
+        const down = await header.boundingBox();
+        await page.mouse.wheel(0, -400);
+        await page.waitForTimeout(400);
+        const up = await header.boundingBox();
+        expect(down?.y).toBe(0);
+        expect(up?.y).toBe(0);
+        await expect(header).toHaveClass(/is-solid/);
+        await expect(page.locator('.fs-mobile-cta')).toHaveCount(0);
     });
 
     test('long menu stays usable on a 320px wide screen', async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 568 });
         await page.goto('/');
         await page.locator('.fs-menu-btn').click();
-        const inner = page.locator('.fs-drawer__inner');
-        for (const group of ['club', 'locations', 'training', 'business', 'info']) {
-            const button = page.locator(`#navgroup-${group}`);
-            if ((await button.getAttribute('aria-expanded')) !== 'true') {
-                await button.click();
-            }
-            await expect(page.locator(`#navpanel-${group}`)).toBeVisible();
-        }
-        // The drawer itself scrolls, the page does not overflow sideways.
-        const scrollable = await inner.evaluate((el) => el.scrollHeight > el.clientHeight);
+        const scroller = page.locator('.fs-drawer__scroll');
+        const scrollable = await scroller.evaluate((el) => el.scrollHeight > el.clientHeight);
         expect(scrollable).toBe(true);
+        await page.locator('.fs-drawer__legal a').last().scrollIntoViewIfNeeded();
+        await expect(page.locator('.fs-drawer__legal a').last()).toBeVisible();
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         expect(overflow).toBe(false);
-        const box = await page.locator('#navgroup-info').boundingBox();
+        const box = await page.locator('.fs-navlink').first().boundingBox();
         expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     });
 });

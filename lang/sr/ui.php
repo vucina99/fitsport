@@ -107,6 +107,11 @@ return [
     ],
 
     'home' => [
+        'today_title' => 'Danas u klubu',
+        'open_now' => 'Otvoreno sada',
+        'closed_now' => 'Trenutno zatvoreno',
+        'hours_today' => 'Radno vreme danas',
+        'next_classes' => 'Sledeći grupni treninzi',
         'facts_hours' => 'svaki dan',
         'facts_parking' => 'Besplatan parking',
         'facts_parking_sub' => 'ispred centra',
@@ -272,6 +277,11 @@ return [
     ],
 
     'forms' => [
+        'topic_legend' => 'O čemu se radi?',
+        'message_hint' => 'Najmanje 10 znakova.',
+        'success_title' => 'Poruka je poslata',
+        'send_another' => 'Pošalji novu poruku',
+        'errors' => ['required' => 'Ovo polje je obavezno.', 'email' => 'Unesi ispravnu mejl adresu.', 'phone' => 'Broj telefona nije u ispravnom formatu.', 'min' => 'Napiši bar :min znakova.', 'consent' => 'Potrebna je tvoja saglasnost da bismo odgovorili.', 'choose' => 'Izaberi jednu opciju.'],
         'name' => 'Ime i prezime',
         'email' => 'Mejl adresa',
         'phone' => 'Telefon',
@@ -292,12 +302,16 @@ return [
     ],
 
     'contact' => [
+        'intro' => 'Najbrže je telefonom. Ako ti više odgovara poruka, piši nam i javljamo se u toku radnog vremena.',
+        'form_intro' => 'Izaberi temu, ostavi kontakt i napiši šta te zanima.',
+        'topics' => ['trial' => 'Probni trening', 'membership' => 'Članarina i cene', 'personal' => 'Personalni trening', 'corporate' => 'Paket za firmu', 'other' => 'Nešto drugo'],
         'form_title' => 'Pošalji poruku',
         'sent' => 'Hvala, poruka je poslata. Javićemo ti se u toku radnog vremena.',
         'facts_title' => 'Gde i kada',
     ],
 
     'feedback' => [
+        'success_title' => 'Hvala, poruka je primljena',
         'form_title' => 'Tvoje iskustvo nam je važno',
         'intro' => 'Ako nešto nije bilo kako treba, ili imaš ideju šta da uradimo bolje, napiši nam. Svaku poruku čita uprava kluba.',
         'types' => [

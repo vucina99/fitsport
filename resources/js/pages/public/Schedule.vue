@@ -83,6 +83,7 @@
 
                 <WeekSchedule
                     v-if="sessions.length"
+                    hide-demo-badges
                     :days="days"
                     :sessions="sessions"
                     :show-location="!filters.location"

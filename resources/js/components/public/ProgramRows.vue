@@ -1,12 +1,6 @@
 <template>
     <ol class="fs-rows">
-        <li
-            v-for="(program, index) in programs"
-            :id="anchors ? program.slug : undefined"
-            :key="program.id"
-            class="fs-row"
-        >
-            <span class="fs-row__index">{{ String(index + 1).padStart(2, '0') }}</span>
+        <li v-for="program in programs" :id="anchors ? program.slug : undefined" :key="program.id" class="fs-row">
             <h3 class="fs-row__title">
                 <Link v-if="linkToSchedule" :href="`${$url('schedule')}?program=${program.slug}`">{{
                     program.name

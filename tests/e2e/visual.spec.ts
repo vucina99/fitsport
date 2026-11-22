@@ -69,7 +69,7 @@ test.describe('visual baselines', () => {
     test('open drawer matches the approved design', async ({ page }) => {
         await page.goto('/');
         await page.locator('.fs-menu-btn').click();
-        await expect(page.locator('#fs-drawer')).toHaveClass(/show/);
+        await expect(page.locator('#fs-drawer')).toHaveClass(/is-open/);
         await page.waitForTimeout(600);
         await expect(page).toHaveScreenshot('drawer-open.png', { animations: 'disabled', maxDiffPixelRatio: 0.01 });
     });

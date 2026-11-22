@@ -1,73 +1,105 @@
 <template>
     <div>
         <section class="fs-hero">
-            <div class="fs-hero__stripes" aria-hidden="true"></div>
-            <div class="container-xxl fs-hero__grid">
-                <div class="fs-hero__text">
-                    <p class="fs-kicker">{{ kicker }}</p>
-                    <h1 class="fs-display fs-hero__title" :style="titleMetrics">
-                        <span
-                            v-for="(line, index) in titleLines"
-                            :key="index"
-                            class="line"
-                            :class="{ 'line--indent': index === 1 && titleLines.length > 2 }"
-                        >
-                            <em v-if="index === titleLines.length - 1 && titleLines.length > 1">{{ line }}</em>
-                            <template v-else>{{ line }}</template>
-                            {{ ' ' }}
-                        </span>
-                    </h1>
-                    <p v-if="page.lead" class="fs-hero__lead">{{ page.lead }}</p>
-                    <div class="fs-hero__actions">
-                        <Link :href="$url('pricing')" class="fs-btn">
-                            {{ $t('home.cta_pricing') }}
-                            <ArrowIcon />
-                        </Link>
-                        <Link :href="$url('schedule')" class="fs-btn fs-btn--ghost">{{ $t('home.cta_schedule') }}</Link>
+            <div class="container-xxl">
+                <div class="fs-hero__grid">
+                    <div class="fs-hero__text">
+                        <p class="fs-kicker">{{ kicker }}</p>
+                        <h1 class="fs-display fs-hero__title">
+                            <span v-for="(line, index) in titleLines" :key="index" class="line">
+                                <em v-if="index === titleLines.length - 1 && titleLines.length > 1">{{ line }}</em>
+                                <template v-else>{{ line }}</template>
+                                {{ ' ' }}
+                            </span>
+                        </h1>
+                        <p v-if="page.lead" class="fs-hero__lead">{{ page.lead }}</p>
+                        <div class="fs-hero__actions">
+                            <Link :href="$url('contact')" class="fs-btn">
+                                {{ $t('drawer.cta') }}
+                                <ArrowIcon />
+                            </Link>
+                            <Link :href="$url('pricing')" class="fs-btn fs-btn--ghost">{{
+                                $t('home.cta_pricing')
+                            }}</Link>
+                        </div>
                     </div>
-                    <ul class="fs-hero__facts">
-                        <li v-if="hero.opens && hero.closes">
-                            <strong>{{ hero.opens }}-{{ hero.closes }}</strong
-                            >{{ $t('home.facts_hours') }}
-                        </li>
-                        <li>
-                            <strong>{{ $t('home.facts_parking') }}</strong>{{ $t('home.facts_parking_sub') }}
-                        </li>
-                        <li>
-                            <strong>{{ $t('home.facts_equipment') }}</strong>{{ $t('home.facts_equipment_sub') }}
-                        </li>
-                    </ul>
-                </div>
-                <div class="fs-hero__visual">
-                    <ArtFrame variant="monogram" tone="ink" cut eager />
+
+                    <div class="fs-hero__visual">
+                        <img
+                            class="fs-hero__mark"
+                            src="/img/brand/monogram-1280.webp"
+                            alt=""
+                            width="1280"
+                            height="452"
+                        />
+                        <aside class="fs-today" :aria-label="$t('home.today_title')">
+                            <div class="fs-today__head">
+                                <span class="fs-today__status" :class="{ 'is-open': openNow === true }">
+                                    <span class="fs-today__dot" aria-hidden="true"></span>
+                                    {{ statusLabel }}
+                                </span>
+                                <span v-if="hero.opens && hero.closes" class="fs-today__hours">
+                                    {{ hero.opens }}-{{ hero.closes }}
+                                </span>
+                            </div>
+                            <p class="fs-today__club">
+                                <strong>Fit Sport {{ primaryName }}</strong>
+                                <template v-if="site.address">{{ site.address }}</template>
+                            </p>
+
+                            <p class="fs-today__label">{{ $t('home.next_classes') }}</p>
+                            <ul v-if="nextClasses.length" class="fs-today__list">
+                                <li v-for="session in nextClasses" :key="session.id">
+                                    <time :datetime="session.iso">{{ session.start }}</time>
+                                    <span>
+                                        {{ session.type }}
+                                        <span v-if="session.demo" class="fs-demo-badge ms-1">{{ $t('demo') }}</span>
+                                    </span>
+                                    <small>{{ dayLabel(session) }}</small>
+                                </li>
+                            </ul>
+                            <p v-else class="fs-today__empty">{{ $t('home.upcoming_empty') }}</p>
+
+                            <Link v-if="featuredPrice" :href="$url('pricing')" class="fs-today__price">
+                                <span>
+                                    <small>{{ featuredPrice.name }}</small>
+                                    <strong>{{ featuredPrice.priceFormatted }} {{ $t('rsd') }}</strong>
+                                </span>
+                                <ArrowIcon class-name="" />
+                            </Link>
+                        </aside>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <nav class="fs-finder" :aria-label="$t('home.finder_title')">
+        <nav class="fs-section--tight" :aria-label="$t('home.finder_title')">
             <div class="container-xxl">
-                <ol class="fs-finder__list">
-                    <li v-for="(item, index) in finder" :key="item.key" class="fs-finder__item">
+                <ul class="fs-quick">
+                    <li v-for="item in finder" :key="item.key">
                         <Link :href="item.href">
-                            <span class="fs-finder__num">{{ String(index + 1).padStart(2, '0') }}</span>
-                            <span class="fs-finder__label">
-                                {{ item.label }}
+                            <span>
+                                <strong>{{ item.label }}</strong>
                                 <small>{{ item.sub }}</small>
                             </span>
-                            <ArrowIcon class-name="fs-finder__arrow" />
+                            <ArrowIcon class-name="" />
                         </Link>
                     </li>
-                </ol>
+                </ul>
             </div>
         </nav>
 
-        <section v-if="locations.length" class="fs-section">
+        <section v-if="locations.length" class="fs-section fs-section--paper">
             <div class="container-xxl">
                 <header class="fs-section__head fs-section__head--split">
                     <div>
                         <p class="fs-kicker">{{ $t('home.locations_kicker') }}</p>
                         <h2>{{ $t('home.locations_title') }}</h2>
                     </div>
+                    <Link :href="$url('locations')" class="fs-link-arrow">
+                        {{ $t('nav.locations') }}
+                        <ArrowIcon class-name="" />
+                    </Link>
                 </header>
                 <div class="fs-locations">
                     <LocationTile
@@ -80,19 +112,17 @@
             </div>
         </section>
 
-        <section v-if="programs.length" class="fs-section fs-section--paper">
+        <section v-if="programs.length" class="fs-section">
             <div class="container-xxl">
                 <header class="fs-section__head fs-section__head--split">
                     <div>
                         <p class="fs-kicker">{{ $t('home.programs_kicker') }}</p>
                         <h2>{{ $t('home.programs_title') }}</h2>
                     </div>
-                    <div>
-                        <Link :href="$url('trainings')" class="fs-link-arrow">
-                            {{ $t('home.programs_all') }}
-                            <ArrowIcon class-name="" />
-                        </Link>
-                    </div>
+                    <Link :href="$url('trainings')" class="fs-link-arrow">
+                        {{ $t('home.programs_all') }}
+                        <ArrowIcon class-name="" />
+                    </Link>
                 </header>
                 <ProgramRows :programs="programs" />
             </div>
@@ -100,14 +130,14 @@
 
         <section class="fs-section fs-section--deep">
             <div class="container-xxl">
-                <div class="row g-4 g-lg-5 align-items-start">
+                <div class="row g-5 align-items-start">
                     <div class="col-lg-5">
                         <p class="fs-kicker">{{ $t('home.pricing_kicker') }}</p>
-                        <h2 class="mb-4">{{ $t('home.pricing_title') }}</h2>
+                        <h2 class="mb-5">{{ $t('home.pricing_title') }}</h2>
                         <div v-if="featuredPrice" class="fs-pricecard">
-                            <p class="mb-0 fw-bold">
-                                {{ featuredPrice.name }}
-                                <span v-if="pricesLocation" class="text-soft fw-normal">, {{ pricesLocation }}</span>
+                            <p class="mb-0 small text-soft">
+                                {{ featuredPrice.name
+                                }}<template v-if="pricesLocation"> · {{ pricesLocation }}</template>
                             </p>
                             <div class="fs-pricecard__amount">
                                 <span class="fs-numeral">{{ featuredPrice.priceFormatted }}</span>
@@ -127,7 +157,7 @@
                     </div>
                     <div class="col-lg-6 offset-lg-1">
                         <p class="fs-kicker">{{ $t('home.upcoming_kicker') }}</p>
-                        <h2 class="mb-4">{{ $t('home.upcoming_title') }}</h2>
+                        <h2 class="mb-5">{{ $t('home.upcoming_title') }}</h2>
                         <ul v-if="upcoming.length" class="fs-upcoming">
                             <li v-for="session in upcoming" :key="session.id">
                                 <time :datetime="session.iso">
@@ -145,7 +175,7 @@
                             </li>
                         </ul>
                         <p v-else class="text-soft">{{ $t('home.upcoming_empty') }}</p>
-                        <Link :href="$url('schedule')" class="fs-link-arrow mt-3">
+                        <Link :href="$url('schedule')" class="fs-link-arrow mt-4">
                             {{ $t('home.upcoming_all') }}
                             <ArrowIcon class-name="" />
                         </Link>
@@ -161,20 +191,13 @@
                         <p class="fs-kicker">{{ $t('home.news_kicker') }}</p>
                         <h2>{{ $t('home.news_title') }}</h2>
                     </div>
-                    <div>
-                        <Link :href="$url('news')" class="fs-link-arrow">
-                            {{ $t('home.news_all') }}
-                            <ArrowIcon class-name="" />
-                        </Link>
-                    </div>
+                    <Link :href="$url('news')" class="fs-link-arrow">
+                        {{ $t('home.news_all') }}
+                        <ArrowIcon class-name="" />
+                    </Link>
                 </header>
                 <div class="fs-newsgrid">
-                    <NewsCard
-                        v-for="(post, index) in news"
-                        :key="post.id"
-                        :post="post"
-                        :variant="artVariants[index % artVariants.length]"
-                    />
+                    <NewsCard v-for="post in news" :key="post.id" :post="post" />
                 </div>
             </div>
         </section>
@@ -187,17 +210,27 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
-import ArtFrame from '@/components/public/ArtFrame.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
 import LocationTile from '@/components/public/LocationTile.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
 import ProgramRows from '@/components/public/ProgramRows.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { LocationCard, NewsItem, PagePayload, PricePlanItem, Program, SessionItem } from '@/types/content';
+import type { SiteInfo } from '@/types/models';
+
+/** Current wall-clock time in Pančevo as "HH:MM" (browser only). */
+function belgradeTime(): string {
+    return new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Belgrade',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    }).format(new Date());
+}
 
 export default defineComponent({
     name: 'HomePage',
-    components: { Link, ArrowIcon, ArtFrame, CtaBand, LocationTile, NewsCard, ProgramRows },
+    components: { Link, ArrowIcon, CtaBand, LocationTile, NewsCard, ProgramRows },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },
@@ -214,10 +247,14 @@ export default defineComponent({
     },
     data() {
         return {
-            artVariants: ['track', 'grid', 'pulse'] as const,
+            // Known only in the browser, so server and client render the same first frame.
+            openNow: null as boolean | null,
         };
     },
     computed: {
+        site(): SiteInfo {
+            return this.$page.props.site;
+        },
         /** Editors control the designed line breaks with "|" in the page title. */
         titleLines(): string[] {
             return this.page.title
@@ -225,17 +262,18 @@ export default defineComponent({
                 .map((line) => line.trim())
                 .filter(Boolean);
         },
-        titleMetrics(): Record<string, string> {
-            // Longest designed line and longest word (in characters) let CSS size the
-            // display type so editor copy never clips or breaks mid-word.
-            const lines = this.titleLines.length ? this.titleLines : [''];
-            const longestLine = Math.max(...lines.map((line) => line.length), 6);
-            const longestWord = Math.max(...lines.flatMap((line) => line.split(/\s+/)).map((word) => word.length), 4);
-            return { '--title-line': String(longestLine), '--title-word': String(longestWord) };
+        primaryName(): string {
+            return this.locations.find((location) => !location.demo)?.name ?? this.pricesLocation ?? '';
         },
         kicker(): string {
-            const primary = this.locations.find((location) => !location.demo);
-            return primary ? `Pančevo · ${primary.name}` : 'Pančevo';
+            return this.primaryName ? `Pančevo · ${this.primaryName}` : 'Pančevo';
+        },
+        statusLabel(): string {
+            if (this.openNow === null) return this.$t('home.hours_today');
+            return this.openNow ? this.$t('home.open_now') : this.$t('home.closed_now');
+        },
+        nextClasses(): SessionItem[] {
+            return this.upcoming.filter((session) => !session.cancelled).slice(0, 3);
         },
         featuredPrice(): PricePlanItem | undefined {
             return this.prices.find((plan) => plan.featured) ?? this.prices[0];
@@ -272,9 +310,15 @@ export default defineComponent({
             ];
         },
     },
+    mounted() {
+        if (this.hero.opens && this.hero.closes) {
+            const now = belgradeTime();
+            this.openNow = now >= this.hero.opens && now < this.hero.closes;
+        }
+    },
     methods: {
         dayLabel(session: SessionItem): string {
-            return `${this.$t(`days_short.${session.weekday}`)} ${session.date.slice(8, 10)}.${session.date.slice(5, 7)}.`;
+            return `${this.$t(`days_short.${session.weekday}`)} ${Number(session.date.slice(8, 10))}.${Number(session.date.slice(5, 7))}.`;
         },
     },
 });

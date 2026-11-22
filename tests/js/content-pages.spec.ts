@@ -28,7 +28,15 @@ describe('content utils', () => {
 
 describe('Partners page', () => {
     const partners = [
-        { id: 1, name: 'Sport Shop Pančevo', description: 'Opis', benefit: '10% popusta', url: 'https://example.test', logo: null, demo: true },
+        {
+            id: 1,
+            name: 'Sport Shop Pančevo',
+            description: 'Opis',
+            benefit: '10% popusta',
+            url: 'https://example.test',
+            logo: null,
+            demo: true,
+        },
         { id: 2, name: 'Bez linka', description: null, benefit: null, url: null, logo: null, demo: false },
     ];
 

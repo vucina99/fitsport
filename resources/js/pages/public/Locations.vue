@@ -10,12 +10,7 @@
         <section class="fs-section">
             <div class="container-xxl">
                 <div v-if="locations.length" class="fs-locations">
-                    <LocationTile
-                        v-for="(location, index) in locations"
-                        :key="location.id"
-                        :location="location"
-                        :index="index"
-                    />
+                    <LocationTile v-for="location in locations" :key="location.id" :location="location" />
                 </div>
                 <p v-else class="fs-note">{{ $t('locations.empty') }}</p>
 
@@ -26,8 +21,7 @@
         <section v-if="locations.length" class="fs-section fs-section--paper">
             <div class="container-xxl">
                 <ol class="fs-rows">
-                    <li v-for="(location, index) in locations" :key="location.id" class="fs-row">
-                        <span class="fs-row__index">{{ String(index + 1).padStart(2, '0') }}</span>
+                    <li v-for="location in locations" :key="location.id" class="fs-row">
                         <h2 class="fs-row__title">
                             <Link :href="location.href">{{ location.name }}</Link>
                             <span v-if="location.demo" class="fs-demo-badge ms-2">{{ $t('demo') }}</span>

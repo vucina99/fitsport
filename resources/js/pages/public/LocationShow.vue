@@ -1,7 +1,6 @@
 <template>
     <div>
         <section class="fs-lochero" :data-accent="location.accent">
-            <div class="fs-hero__stripes" aria-hidden="true"></div>
             <div class="container-xxl">
                 <nav class="fs-crumbs" aria-label="Breadcrumb">
                     <ol>
@@ -89,25 +88,40 @@
 
         <section id="o-klubu" class="fs-section">
             <div class="container-xxl">
-                <div class="fs-split fs-split--wide-text">
+                <div class="fs-split fs-split--wide-text fs-split--top">
                     <div>
                         <p class="fs-kicker">{{ $t('locations.section_story') }}</p>
                         <div v-if="location.story" class="fs-prose" v-html="location.story"></div>
-                        <ul
-                            v-if="location.amenities.length"
-                            class="fs-amenities mt-5"
-                            :aria-label="$t('locations.section_amenities')"
-                        >
-                            <li v-for="item in location.amenities" :key="item">{{ item }}</li>
-                        </ul>
                     </div>
-                    <ArtFrame
-                        :image="heroImage"
-                        :variant="artVariant"
-                        :tone="artTone"
-                        cut
-                        sizes="(min-width: 992px) 40vw, 100vw"
-                    />
+                    <div class="fs-sticky-aside">
+                        <ArtFrame
+                            v-if="heroImage"
+                            :image="heroImage"
+                            cut
+                            sizes="(min-width: 992px) 40vw, 100vw"
+                            class="mb-4"
+                        />
+                        <div class="fs-infocard">
+                            <h2 class="fs-infocard__title">{{ $t('locations.section_amenities') }}</h2>
+                            <ul v-if="location.amenities.length" class="fs-amenities">
+                                <li v-for="item in location.amenities" :key="item">{{ item }}</li>
+                            </ul>
+                            <div class="fs-infocard__links">
+                                <a href="#cene" class="fs-link-arrow">
+                                    {{ $t('locations.section_pricing') }}
+                                    <ArrowIcon class-name="" />
+                                </a>
+                                <a href="#raspored" class="fs-link-arrow">
+                                    {{ $t('locations.section_schedule') }}
+                                    <ArrowIcon class-name="" />
+                                </a>
+                                <a href="#upit" class="fs-link-arrow">
+                                    {{ $t('locations.section_contact') }}
+                                    <ArrowIcon class-name="" />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div v-if="location.highlights.length" class="mt-5 pt-lg-4">
@@ -180,7 +194,13 @@
                         </Link>
                     </div>
                 </header>
-                <WeekSchedule v-if="sessions.length" :days="days" :sessions="sessions" :show-location="false" />
+                <WeekSchedule
+                    v-if="sessions.length"
+                    hide-demo-badges
+                    :days="days"
+                    :sessions="sessions"
+                    :show-location="false"
+                />
                 <p v-else class="fs-note">{{ $t('locations.no_schedule') }}</p>
             </div>
         </section>

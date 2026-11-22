@@ -53,7 +53,11 @@ describe('Gallery page', () => {
         const page = mountGallery({ selected: 'nova-misa' });
         const links = page.findAll('.fs-gallery-filter a');
 
-        expect(links.map((a) => a.attributes('href'))).toEqual(['/gallery', '/gallery?location=big-fashion', '/gallery?location=nova-misa']);
+        expect(links.map((a) => a.attributes('href'))).toEqual([
+            '/gallery',
+            '/gallery?location=big-fashion',
+            '/gallery?location=nova-misa',
+        ]);
         expect(links[0]!.attributes('aria-current')).toBeUndefined();
         expect(links[2]!.attributes('aria-current')).toBe('true');
         expect(links[2]!.find('.fs-demo-badge').exists()).toBe(true);

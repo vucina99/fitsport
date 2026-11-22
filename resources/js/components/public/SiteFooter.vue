@@ -63,7 +63,6 @@
                 </ul>
             </div>
         </div>
-        <span class="fs-footer__wordmark" aria-hidden="true">FIT SPORT</span>
     </footer>
 </template>
 

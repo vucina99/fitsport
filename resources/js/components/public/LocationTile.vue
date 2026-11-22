@@ -1,19 +1,30 @@
 <template>
-    <article class="fs-loc">
-        <div class="fs-loc__art" aria-hidden="true">
-            <ArtFrame :image="artImage" :variant="variant" :tone="tone" />
+    <article class="fs-loc" :data-accent="location.accent">
+        <div v-if="artImage" class="fs-loc__art" aria-hidden="true">
+            <ArtFrame :image="artImage" />
         </div>
+        <img
+            v-else
+            class="fs-loc__mark"
+            src="/img/brand/monogram-white-640.webp"
+            alt=""
+            width="640"
+            height="231"
+            loading="lazy"
+        />
         <div class="fs-loc__top">
-            <span>{{ String(index + 1).padStart(2, '0') }}</span>
+            <span v-if="location.hoursSummary" class="tabular">{{ location.hoursSummary }}</span>
+            <span v-else></span>
             <span v-if="location.demo" class="fs-demo-badge">{{ $t('demo') }}</span>
-            <span v-else-if="location.hoursSummary" class="tabular">{{ location.hoursSummary }}</span>
         </div>
-        <h3>{{ location.name }}</h3>
-        <p v-if="location.tagline">{{ location.tagline }}</p>
-        <Link :href="location.href" class="fs-link-arrow stretched">
-            {{ $t('locations.open') }}
-            <ArrowIcon class-name="" />
-        </Link>
+        <div class="fs-loc__body">
+            <h3>{{ location.name }}</h3>
+            <p v-if="location.tagline">{{ location.tagline }}</p>
+            <Link :href="location.href" class="fs-link-arrow stretched">
+                {{ $t('locations.open') }}
+                <ArrowIcon class-name="" />
+            </Link>
+        </div>
     </article>
 </template>
 
@@ -24,8 +35,6 @@ import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import ArtFrame, { type ArtImage } from './ArtFrame.vue';
 import type { LocationCard } from '@/types/content';
 
-const VARIANTS = ['track', 'lanes', 'grid'] as const;
-
 export default defineComponent({
     name: 'LocationTile',
     components: { Link, ArrowIcon, ArtFrame },
@@ -34,14 +43,6 @@ export default defineComponent({
         index: { type: Number, default: 0 },
     },
     computed: {
-        variant(): (typeof VARIANTS)[number] {
-            // Same art per club on every page (matches the location page): the accent decides.
-            const byAccent: Record<string, (typeof VARIANTS)[number]> = { orange: 'track', teal: 'lanes', ink: 'grid' };
-            return byAccent[this.location.accent] ?? VARIANTS[this.index % VARIANTS.length] ?? 'track';
-        },
-        tone(): 'dark' | 'teal' | 'ink' {
-            return this.location.accent === 'teal' ? 'teal' : this.location.accent === 'ink' ? 'ink' : 'dark';
-        },
         artImage(): ArtImage | null {
             const hero = this.location.hero;
             return hero

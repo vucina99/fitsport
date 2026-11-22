@@ -9,12 +9,16 @@ describe('i18n helpers', () => {
     });
 
     it('interpolates Laravel style placeholders', () => {
-        expect(interpolate('Nedelja :from - :to', { from: '23.11.', to: '29.11.2026.' })).toBe('Nedelja 23.11. - 29.11.2026.');
+        expect(interpolate('Nedelja :from - :to', { from: '23.11.', to: '29.11.2026.' })).toBe(
+            'Nedelja 23.11. - 29.11.2026.',
+        );
     });
 
     it('builds localized URLs from route patterns', () => {
         const urls = { 'locations.show': '/en/locations/{location}', pricing: '/en/pricing' };
-        expect(buildUrl(urls, 'locations.show', { location: 'big-fashion-pancevo' })).toBe('/en/locations/big-fashion-pancevo');
+        expect(buildUrl(urls, 'locations.show', { location: 'big-fashion-pancevo' })).toBe(
+            '/en/locations/big-fashion-pancevo',
+        );
         expect(buildUrl(urls, 'pricing')).toBe('/en/pricing');
         expect(buildUrl(urls, 'unknown')).toBe('#');
     });

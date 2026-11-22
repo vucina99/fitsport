@@ -107,6 +107,11 @@ return [
     ],
 
     'home' => [
+        'today_title' => 'Today at the club',
+        'open_now' => 'Open now',
+        'closed_now' => 'Closed right now',
+        'hours_today' => 'Opening hours today',
+        'next_classes' => 'Next group classes',
         'facts_hours' => 'every day',
         'facts_parking' => 'Free parking',
         'facts_parking_sub' => 'in front of the centre',
@@ -271,6 +276,11 @@ return [
     ],
 
     'forms' => [
+        'topic_legend' => 'What is it about?',
+        'message_hint' => 'At least 10 characters.',
+        'success_title' => 'Message sent',
+        'send_another' => 'Send another message',
+        'errors' => ['required' => 'This field is required.', 'email' => 'Enter a valid email address.', 'phone' => 'The phone number format is not valid.', 'min' => 'Write at least :min characters.', 'consent' => 'We need your consent to reply.', 'choose' => 'Choose one option.'],
         'name' => 'Full name',
         'email' => 'Email address',
         'phone' => 'Phone',
@@ -291,12 +301,16 @@ return [
     ],
 
     'contact' => [
+        'intro' => 'Calling is quickest. If you prefer to write, send a message and we reply during opening hours.',
+        'form_intro' => 'Pick a topic, leave your details and tell us what you need.',
+        'topics' => ['trial' => 'Trial session', 'membership' => 'Membership and prices', 'personal' => 'Personal training', 'corporate' => 'Company package', 'other' => 'Something else'],
         'form_title' => 'Send a message',
         'sent' => 'Thank you, your message has been sent. We will get back to you during opening hours.',
         'facts_title' => 'Where and when',
     ],
 
     'feedback' => [
+        'success_title' => 'Thank you, we received your message',
         'form_title' => 'Your experience matters to us',
         'intro' => 'If something was not right, or you have an idea for doing things better, write to us. Every message is read by the club management.',
         'types' => [

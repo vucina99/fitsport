@@ -23,7 +23,7 @@
                     <time class="fs-session__time" :datetime="session.iso">{{ session.start }}-{{ session.end }}</time>
                     <span class="fs-session__name">
                         {{ session.type }}
-                        <span v-if="session.demo" class="fs-demo-badge ms-1">{{ $t('demo') }}</span>
+                        <span v-if="session.demo && !hideDemoBadges" class="fs-demo-badge ms-1">{{ $t('demo') }}</span>
                     </span>
                     <span class="fs-session__meta">
                         <template v-if="showLocation && session.location">{{ session.location }}</template>
@@ -66,6 +66,8 @@ export default defineComponent({
         sessions: { type: Array as PropType<SessionItem[]>, required: true },
         showLocation: { type: Boolean, default: true },
         hideEmptyOnMobile: { type: Boolean, default: false },
+        /** The page already shows one demo notice, so cards stay quiet. */
+        hideDemoBadges: { type: Boolean, default: false },
     },
     computed: {
         byDay(): Record<string, SessionItem[]> {
