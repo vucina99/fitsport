@@ -71,11 +71,13 @@ class DemoShowcaseSeeder extends ContentSeeder
                     'license' => $credit['license'],
                     'source_url' => $credit['source'],
                     'is_demo' => true,
-                    'collection' => MediaCollection::Gallery,
+                    // Demo photos only illustrate news and club heroes; the gallery shows real club photos.
+                    'collection' => MediaCollection::General,
                 ],
             );
 
             $media->forceFill([
+                'collection' => MediaCollection::General,
                 'location_id' => $photo['location'] ? ($locationIds[$photo['location']] ?? null) : null,
                 'sort_order' => ++$order,
             ])->save();

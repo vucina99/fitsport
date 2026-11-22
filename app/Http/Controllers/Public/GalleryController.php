@@ -14,15 +14,22 @@ class GalleryController extends PublicController
     {
         $locale = $this->locale();
         $page = $this->pageRecord('gallery');
-        $locations = $context->locations($locale);
+        $visibleIds = array_column($context->locations($locale), 'id');
+
+        // The filter lists only clubs that actually have photos in the gallery.
+        $withPhotos = Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)
+            ->whereIn('location_id', $visibleIds)->distinct()->pluck('location_id')->all();
+        $locations = array_values(array_filter(
+            $context->locations($locale),
+            fn (array $location) => in_array($location['id'], $withPhotos, true),
+        ));
         $selected = collect($locations)->firstWhere('slug', $request->query('location'));
-        $visibleIds = array_column($locations, 'id');
 
         $media = Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)
             ->where(fn ($q) => $q->whereNull('location_id')->orWhereIn('location_id', $visibleIds))
             ->when($selected, fn ($q) => $q->where('location_id', $selected['id']))
             ->orderBy('sort_order')->orderByDesc('id')
-            ->paginate(24)->withQueryString();
+            ->paginate(36)->withQueryString();
 
         // A page past the end is a soft 404, answer it as a real one.
         abort_if($media->currentPage() > 1 && $media->currentPage() > $media->lastPage(), 404);

@@ -133,6 +133,19 @@ class SeoGuidelinesTest extends PublicTestCase
         $this->get($base.'?page=2')->assertNotFound();
     }
 
+    public function test_gallery_filter_lists_only_clubs_that_have_photos(): void
+    {
+        $this->createPages();
+        $withPhotos = Location::factory()->verified()->approved()->create(['slug' => 'centar-pancevo']);
+        Location::factory()->verified()->approved()->create(['slug' => 'big-fashion-pancevo']);
+        Media::factory()->create(['location_id' => $withPhotos->id]);
+
+        $props = $this->props($this->get(LocalizedRoutes::url('gallery', 'sr'))->assertOk());
+
+        $this->assertSame(['centar-pancevo'], array_column($props['locations'], 'slug'));
+        $this->assertCount(1, $props['items']);
+    }
+
     // Redirects: one hop, also for old URLs typed with a trailing slash.
 
     public function test_old_url_with_trailing_slash_reaches_its_target_in_one_hop_through_the_full_stack(): void

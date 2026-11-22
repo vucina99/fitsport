@@ -65,7 +65,7 @@ class CentarMediaSeederTest extends TestCase
         $this->assertSame(count($sources), count(array_unique(array_column($sources, 'source'))), 'One file per source photo');
     }
 
-    public function test_uploads_once_with_source_and_credit_and_sets_hero_gallery_and_coach_photos(): void
+    public function test_uploads_the_owners_selection_once_and_sets_the_hero(): void
     {
         // Image processing is slow, so one test covers a double run and the rendered page.
         $this->seed(CentarMediaSeeder::class);
@@ -76,8 +76,10 @@ class CentarMediaSeederTest extends TestCase
 
         $gallery = Media::query()->inCollection(MediaCollection::Gallery)->orderBy('sort_order')->get();
         $this->assertCount(count($content['gallery']), $gallery);
-        $this->assertSame(3, Media::query()->inCollection(MediaCollection::Trainer)->count());
-        $this->assertSame(count($content['gallery']) + 3, Media::query()->count(), 'A second run uploads nothing new');
+        // The owner keeps exactly the photos in public/img/octagon (22.11.2026): no coach portraits.
+        $this->assertCount(26, $content['gallery']);
+        $this->assertSame(0, Media::query()->inCollection(MediaCollection::Trainer)->count());
+        $this->assertSame(count($content['gallery']), Media::query()->count(), 'A second run uploads nothing new');
 
         foreach (Media::all() as $media) {
             $this->assertFalse($media->is_demo);
@@ -104,10 +106,7 @@ class CentarMediaSeederTest extends TestCase
         $this->assertFalse($hero->is_demo);
 
         foreach (['ognjen-dragojerac', 'biljana-regoje', 'ivan-tanasic'] as $slug) {
-            $trainer = Trainer::query()->where('slug', $slug)->sole();
-            $this->assertNotNull($trainer->photo, $slug);
-            $this->assertSame("https://octagonpancevo.rs/slike/treneri/{$slug}.jpg", $trainer->photo->source_url);
-            $this->assertStringStartsWith($trainer->name, $trainer->photo->getTranslation('alt', 'sr'));
+            $this->assertNull(Trainer::query()->where('slug', $slug)->sole()->photo_media_id, $slug);
         }
 
         // Real photos keep the club page indexable and fill its gallery even with demo content off.
@@ -116,8 +115,8 @@ class CentarMediaSeederTest extends TestCase
         preg_match('#<meta name="robots" content="([^"]*)"#', $response->getContent(), $m);
         $this->assertSame('index, follow, max-image-preview:large', $m[1] ?? null);
         // Every club photo reaches the page so the lightbox can step through all of them.
-        $this->assertCount(24, $response->viewData('page')['props']['gallery']);
-        $this->assertSame(24, $response->viewData('page')['props']['galleryTotal']);
+        $this->assertCount(26, $response->viewData('page')['props']['gallery']);
+        $this->assertSame(26, $response->viewData('page')['props']['galleryTotal']);
     }
 
     public function test_fails_loudly_when_the_club_is_missing(): void
