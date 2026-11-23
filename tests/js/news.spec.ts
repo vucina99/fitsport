@@ -68,14 +68,16 @@ describe('News article', () => {
             },
         });
 
-        expect(wrapper.find('h1').text()).toContain('Vest 7');
-        expect(wrapper.find('h1 .fs-demo-badge').exists()).toBe(true);
+        // The hero only says "Pregled objave"; the post title is the single h1, above the text.
+        expect(wrapper.findAll('h1')).toHaveLength(1);
+        expect(wrapper.find('.fs-pagehead p.fs-pagehead__title').text()).toBe('news.kicker');
+        expect(wrapper.find('.fs-noticepage__main h1').text()).toBe('Vest 7');
+        expect(wrapper.find('.fs-noticepage__date .fs-demo-badge').exists()).toBe(true);
         expect(wrapper.find('time').attributes('datetime')).toBe('2026-11-20');
         expect(wrapper.find('.fs-prose h2').text()).toBe('Podnaslov');
         expect(wrapper.findAll('.fs-noticepage__more .fs-notice')).toHaveLength(5);
         expect(wrapper.find('.fs-noticepage__aside > a.fs-btn').attributes('href')).toBe('/news');
         // No photo, no picture: the post does not show a placeholder.
         expect(wrapper.find('.fs-noticepage__figure').exists()).toBe(false);
-        expect(wrapper.find('.fs-kicker').text()).toBe('news.kicker');
     });
 });

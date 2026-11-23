@@ -1,7 +1,8 @@
 /* Editorial and info pages (FAQ, news, partners, gallery, equipment, corporate, legal, about, errors). */
 
 /* ---------- Shared helpers ---------- */
-.fs-pagehead--content h1 {
+.fs-pagehead--content h1,
+.fs-pagehead--content .fs-pagehead__title {
     font-size: clamp(1.9rem, 1.15rem + 3.8vw, 5.2rem);
     overflow-wrap: break-word;
 }
@@ -10,6 +11,7 @@
    display width range (112, about 9em for KORPORATIVNI) instead of 125. */
 @media (max-width: 479.98px) {
     .fs-pagehead--content h1,
+    .fs-pagehead--content .fs-pagehead__title,
     .fs-errorpage__title {
         font-size: clamp(1.75rem, 1rem + 4vw, 2.2rem);
         font-variation-settings: 'wdth' 112;
@@ -1687,4 +1689,38 @@ a.fs-pager__step:hover {
     flex: 1;
     height: 1px;
     background: var(--line-strong);
+}
+
+/* News post: the title sits above the text, the page hero only says "Pregled objave" */
+.fs-noticepage__head {
+    margin-bottom: var(--s-8);
+}
+
+.fs-noticepage__date {
+    display: flex;
+    align-items: center;
+    margin: 0 0 var(--s-3);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+}
+
+.fs-noticepage__title {
+    margin: 0 0 var(--s-4);
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    font-weight: 700;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-transform: none;
+    color: var(--color-dark);
+}
+
+.fs-noticepage__lead {
+    max-width: 62ch;
+    margin: 0;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--ink-2);
 }

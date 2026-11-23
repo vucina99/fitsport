@@ -21,10 +21,10 @@
                 </ol>
             </nav>
             <p v-if="showKicker" class="fs-kicker">{{ kicker }}</p>
-            <h1>
+            <component :is="headingTag" class="fs-pagehead__title h1">
                 {{ title }}
                 <span v-if="demo" class="fs-demo-badge">{{ $t('demo') }}</span>
-            </h1>
+            </component>
             <p v-if="lead" class="lead">{{ lead }}</p>
             <slot />
         </div>
@@ -49,6 +49,8 @@ export default defineComponent({
         kicker: { type: String, default: '' },
         crumbs: { type: Array as PropType<Crumb[]>, default: () => [] },
         demo: { type: Boolean, default: false },
+        /** The page h1 by default; a page whose h1 sits lower (a news post) passes 'p'. */
+        headingTag: { type: String, default: 'h1' },
     },
     computed: {
         showKicker(): boolean {

@@ -1,22 +1,26 @@
 <template>
     <div>
         <PageHead
-            class="fs-pagehead--article"
-            :title="post.title"
-            :kicker="$t('news.kicker')"
-            :lead="post.excerpt || ''"
-            :demo="post.demo"
+            class="fs-pagehead--content"
+            :title="$t('news.kicker')"
+            heading-tag="p"
             :crumbs="[{ label: $t('nav.news'), href: $url('news') }, { label: post.title }]"
-        >
-            <p v-if="post.date" class="fs-articlehead__date">
-                <time :datetime="post.date">{{ $t('news.published', { date: post.dateLabel || post.date }) }}</time>
-            </p>
-        </PageHead>
+        />
 
         <section class="fs-section fs-section--tight">
             <div class="container-xxl">
                 <div class="fs-noticepage">
                     <article class="fs-noticepage__main">
+                        <header class="fs-noticepage__head">
+                            <p v-if="post.date" class="fs-noticepage__date">
+                                <time :datetime="post.date">{{
+                                    $t('news.published', { date: post.dateLabel || post.date })
+                                }}</time>
+                                <span v-if="post.demo" class="fs-demo-badge ms-2">{{ $t('demo') }}</span>
+                            </p>
+                            <h1 class="fs-noticepage__title">{{ post.title }}</h1>
+                            <p v-if="post.excerpt" class="fs-noticepage__lead">{{ post.excerpt }}</p>
+                        </header>
                         <figure v-if="post.cover" class="fs-noticepage__figure">
                             <NewsThumb :cover="post.cover" sizes="(min-width: 992px) 60vw, 100vw" eager />
                         </figure>

@@ -281,7 +281,8 @@
     color: var(--on-night);
 }
 
-.fs-pagehead h1 {
+.fs-pagehead h1,
+.fs-pagehead .fs-pagehead__title {
     max-width: 22ch;
     margin: 0 0 var(--s-5);
 }

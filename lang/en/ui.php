@@ -258,7 +258,7 @@ return [
     ],
 
     'news' => [
-        'kicker' => 'News',
+        'kicker' => 'News post',
         'empty' => 'No news has been published yet.',
         'published' => 'Published :date',
         'back' => 'All news',
