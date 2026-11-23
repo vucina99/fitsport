@@ -1795,7 +1795,10 @@ select.fs-field__control + .fs-field__label {
 
 .fs-art img.fs-art__brandmark {
     position: static;
-    width: 46%;
+    width: 56%;
     height: auto;
     object-fit: contain;
+    /* Quiet, slightly soft mark: reads as a background, not as a logo badge */
+    opacity: 0.22;
+    filter: blur(2px);
 }
