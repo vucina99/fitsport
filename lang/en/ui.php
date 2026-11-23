@@ -316,12 +316,12 @@ return [
     ],
 
     'contact' => [
-        'clubs_title' => 'Prefer to call?',
+        'clubs_title' => 'Clubs',
         'general_title' => 'General contact',
         'intro' => 'Every club has its own phone number, and the hours are the same at all three.',
         'form_intro' => 'Leave your name and email, tell us what you would like to know and we will reply during opening hours. Your phone number is optional.',
         'topics' => ['trial' => 'Trial session', 'membership' => 'Membership and prices', 'personal' => 'Personal training', 'corporate' => 'Company package', 'other' => 'Something else'],
-        'form_title' => 'Send us a message',
+        'form_title' => 'Send a message',
         'sent' => 'Thank you, your message has been sent. We will get back to you during opening hours.',
     ],
 

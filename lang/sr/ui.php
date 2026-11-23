@@ -317,7 +317,7 @@ return [
     ],
 
     'contact' => [
-        'clubs_title' => 'Radije telefonom?',
+        'clubs_title' => 'Klubovi',
         'general_title' => 'Opšti kontakt',
         'intro' => 'Svaki klub ima svoj broj telefona, a radno vreme je isto u sva tri.',
         'form_intro' => 'Ostavi ime i mejl, napiši šta te zanima i odgovaramo ti u toku radnog vremena. Telefon nije obavezan.',

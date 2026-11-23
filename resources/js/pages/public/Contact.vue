@@ -9,14 +9,9 @@
 
         <section class="fs-section">
             <div class="container-xxl">
-                <div class="fs-contact fs-contact--form-first">
-                    <div class="fs-panel">
-                        <h2 class="fs-contact__formtitle">{{ $t('contact.form_title') }}</h2>
-                        <p class="text-soft mb-4">{{ $t('contact.form_intro') }}</p>
-                        <ContactForm :action="$url('contact')" :locations="locations" uid="contact" />
-                    </div>
-                    <aside class="fs-contact__intro" aria-labelledby="contact-side-title">
-                        <h2 id="contact-side-title">{{ $t('contact.clubs_title') }}</h2>
+                <div class="fs-contact">
+                    <div class="fs-contact__intro">
+                        <h2>{{ $t('contact.clubs_title') }}</h2>
                         <div v-if="page.body" class="fs-prose fs-contact__lead" v-html="page.body"></div>
                         <p v-else>{{ $t('contact.intro') }}</p>
                         <ClubList variant="light" />
@@ -51,7 +46,12 @@
                                 <ArrowIcon class-name="" />
                             </Link>
                         </div>
-                    </aside>
+                    </div>
+                    <div class="fs-panel">
+                        <h2 class="h3 mb-2">{{ $t('contact.form_title') }}</h2>
+                        <p class="text-soft mb-4">{{ $t('contact.form_intro') }}</p>
+                        <ContactForm :action="$url('contact')" :locations="locations" uid="contact" />
+                    </div>
                 </div>
             </div>
         </section>
