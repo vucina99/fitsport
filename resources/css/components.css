@@ -1785,3 +1785,17 @@ select.fs-field__control + .fs-field__label {
 .fs-pricegroup__title p {
     color: var(--ink-2);
 }
+
+/* Brand tile for news without a photo: the full FS mark on the hero gradient */
+.fs-art--brand {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, var(--color-dark) 0%, var(--night-1) 58%, var(--color-dark-end) 100%);
+}
+
+.fs-art img.fs-art__brandmark {
+    position: static;
+    width: 46%;
+    height: auto;
+    object-fit: contain;
+}

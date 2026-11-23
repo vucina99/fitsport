@@ -5,6 +5,7 @@
             :variant="variant"
             :tone="variant === 'pulse' ? 'teal' : 'dark'"
             ratio="16 / 10"
+            brand
             sizes="(min-width: 1200px) 33vw, (min-width: 768px) 50vw, 100vw"
         />
         <div class="fs-news__meta">

@@ -19,6 +19,7 @@
                                 variant="track"
                                 tone="dark"
                                 ratio="4 / 3"
+                                brand
                                 cut
                                 eager
                                 sizes="(min-width: 992px) 58vw, 100vw"

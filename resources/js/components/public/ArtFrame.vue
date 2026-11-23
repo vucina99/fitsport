@@ -1,5 +1,5 @@
 <template>
-    <figure class="fs-art" :class="{ 'fs-art--cut': cut }" :style="ratioStyle">
+    <figure class="fs-art" :class="{ 'fs-art--cut': cut, 'fs-art--brand': brand && !image }" :style="ratioStyle">
         <img
             v-if="image"
             :src="image.src"
@@ -10,6 +10,16 @@
             :height="image.height || undefined"
             :loading="eager ? 'eager' : 'lazy'"
             :fetchpriority="eager ? 'high' : undefined"
+            decoding="async"
+        />
+        <img
+            v-else-if="brand"
+            class="fs-art__brandmark"
+            src="/img/brand/monogram-negative-1080.webp"
+            alt=""
+            width="1068"
+            height="386"
+            loading="lazy"
             decoding="async"
         />
         <img
@@ -53,6 +63,8 @@ export default defineComponent({
         cut: { type: Boolean, default: false },
         eager: { type: Boolean, default: false },
         sizes: { type: String, default: '(min-width: 992px) 50vw, 100vw' },
+        /** Without a photo, show the full colour FS mark centred instead of the faint corner mark. */
+        brand: { type: Boolean, default: false },
     },
     computed: {
         ratioStyle(): Record<string, string> | undefined {
