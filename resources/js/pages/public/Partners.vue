@@ -56,27 +56,23 @@
                     </li>
                 </ol>
                 <EmptyState v-else :text="$t('partners.empty')" variant="lanes" tone="dark" />
-
-                <div class="fs-partners-join">
-                    <div>
-                        <h2 class="fs-partners-join__title">{{ $t('partners.join_title') }}</h2>
-                        <p class="mb-0">{{ $t('partners.join_text') }}</p>
-                    </div>
-                    <Link :href="$url('contact')" class="fs-btn">
-                        {{ $t('partners.join_cta') }}
-                        <ArrowIcon />
-                    </Link>
-                </div>
             </div>
         </section>
+
+        <CtaBand
+            :title="$t('partners.join_title')"
+            :text="$t('partners.join_text')"
+            :action-label="$t('partners.join_cta')"
+            :show-clubs="false"
+        />
     </div>
 </template>
 
 <script lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import EmptyState from '@/components/content/EmptyState.vue';
 import { pad } from '@/components/content/content-utils';
+import CtaBand from '@/components/public/CtaBand.vue';
 import PageHead from '@/components/public/PageHead.vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
@@ -84,7 +80,7 @@ import type { PagePayload, PartnerItem } from '@/types/content';
 
 export default defineComponent({
     name: 'PartnersPage',
-    components: { Link, ArrowIcon, EmptyState, PageHead },
+    components: { ArrowIcon, CtaBand, EmptyState, PageHead },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },

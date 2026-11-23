@@ -20,4 +20,14 @@ describe('CtaBand', () => {
         expect(wrapper.find('h2').text()).toBe('Pokreni svoj tim');
         expect(wrapper.text()).toContain('Pošalji upit.');
     });
+    it('can carry its own action and drop the clubs link', () => {
+        const wrapper = mountPage(CtaBand, {
+            props: { title: 'Želiš da sarađujemo?', actionLabel: 'Piši nam', showClubs: false },
+        });
+        const links = wrapper.findAll('.fs-ctaband__actions a');
+
+        expect(links).toHaveLength(1);
+        expect(links[0]?.text()).toContain('Piši nam');
+        expect(links[0]?.attributes('href')).toBe('/contact');
+    });
 });

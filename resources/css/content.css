@@ -701,34 +701,6 @@ a.fs-pager__step:hover {
     color: var(--orange-ink);
 }
 
-.fs-partners-join {
-    display: grid;
-    gap: var(--space-5);
-    align-items: center;
-    margin-top: var(--space-8);
-    padding: var(--space-6) var(--space-5);
-    border-radius: var(--radius);
-    background: var(--color-dark);
-    color: var(--text-on-dark);
-}
-
-@media (min-width: 768px) {
-    .fs-partners-join {
-        grid-template-columns: minmax(0, 1fr) auto;
-        padding: var(--space-6);
-    }
-}
-
-.fs-partners-join__title {
-    margin: 0 0 var(--space-2);
-    font-size: var(--fs-h3);
-    font-weight: 600;
-}
-
-.fs-partners-join p {
-    color: var(--text-on-dark-soft);
-}
-
 /* ---------- Gallery ---------- */
 .fs-gallery-intro {
     margin-bottom: var(--space-6);

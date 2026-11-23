@@ -6,11 +6,13 @@
                 <p>{{ text || $t('home.cta_text') }}</p>
             </div>
             <div class="fs-ctaband__actions">
-                <Link :href="$url('contact')" class="fs-btn fs-ctaband__primary">
-                    {{ $t('home.cta_button') }}
+                <Link :href="actionHref || $url('contact')" class="fs-btn fs-ctaband__primary">
+                    {{ actionLabel || $t('home.cta_button') }}
                     <ArrowIcon />
                 </Link>
-                <Link :href="$url('locations')" class="fs-btn fs-ctaband__ghost">{{ $t('locations.all_clubs') }}</Link>
+                <Link v-if="showClubs" :href="$url('locations')" class="fs-btn fs-ctaband__ghost">{{
+                    $t('locations.all_clubs')
+                }}</Link>
             </div>
         </div>
     </section>
@@ -28,6 +30,10 @@ export default defineComponent({
     props: {
         title: { type: String, default: '' },
         text: { type: String, default: '' },
+        /** Primary button; defaults to booking a trial session through the contact page. */
+        actionLabel: { type: String, default: '' },
+        actionHref: { type: String, default: '' },
+        showClubs: { type: Boolean, default: true },
     },
 });
 </script>
