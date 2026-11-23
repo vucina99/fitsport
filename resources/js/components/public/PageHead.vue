@@ -1,5 +1,13 @@
 <template>
     <section class="fs-pagehead">
+        <img
+            class="fs-headmark"
+            src="/img/brand/monogram-negative-1080.webp"
+            alt=""
+            width="1068"
+            height="386"
+            aria-hidden="true"
+        />
         <div class="container-xxl">
             <nav v-if="crumbs.length" class="fs-crumbs" aria-label="Breadcrumb">
                 <ol>

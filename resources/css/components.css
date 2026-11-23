@@ -1708,3 +1708,67 @@ select.fs-field__control + .fs-field__label {
     text-transform: none;
     color: var(--ink-2);
 }
+
+/* ---------- Brand mark on the right of every page hero (same as the home hero) ---------- */
+.fs-pagehead,
+.fs-lochero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.fs-pagehead > .container-xxl,
+.fs-lochero > .container-xxl {
+    position: relative;
+    z-index: 1;
+}
+
+.fs-headmark {
+    position: absolute;
+    z-index: 0;
+    top: calc(50% + var(--header-h) / 2);
+    right: -3vw;
+    width: min(34vw, 520px);
+    height: auto;
+    transform: translateY(-50%);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Keep page titles clear of the mark on wide screens */
+@media (min-width: 992px) {
+    .fs-pagehead > .container-xxl {
+        padding-right: min(32vw, 480px);
+    }
+}
+
+/* Club pages carry a contact card on the right, so the mark sits behind it, softened */
+.fs-headmark--soft {
+    width: min(62vw, 900px);
+    right: -8vw;
+    opacity: 0.1;
+}
+
+@media (max-width: 991.98px) {
+    .fs-headmark,
+    .fs-headmark--soft {
+        top: calc(var(--header-h) + 8px);
+        right: -14vw;
+        width: 70vw;
+        transform: none;
+        opacity: 0.12;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fs-headmark {
+        animation: fs-fade 900ms var(--ease) 120ms both;
+    }
+}
+
+/* Every page hero shares the home hero background (brand blue-green into the deep end of the dark gradient) */
+.fs-pagehead,
+.fs-lochero,
+.fs-lochero[data-accent] {
+    background: linear-gradient(160deg, var(--color-dark) 0%, var(--night-1) 58%, var(--color-dark-end) 100%);
+}

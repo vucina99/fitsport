@@ -1,6 +1,14 @@
 <template>
     <div>
         <section class="fs-lochero" :data-accent="location.accent">
+            <img
+                class="fs-headmark fs-headmark--soft"
+                src="/img/brand/monogram-negative-1080.webp"
+                alt=""
+                width="1068"
+                height="386"
+                aria-hidden="true"
+            />
             <div class="container-xxl">
                 <nav class="fs-crumbs" aria-label="Breadcrumb">
                     <ol>
