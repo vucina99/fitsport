@@ -259,6 +259,7 @@ return [
     ],
 
     'news' => [
+        'kicker' => 'Pregled novosti',
         'empty' => 'Još nema objavljenih novosti.',
         'published' => 'Objavljeno :date',
         'back' => 'Sve novosti',

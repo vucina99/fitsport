@@ -7,10 +7,10 @@
             :crumbs="[{ label: page.title }]"
         />
 
-        <section class="fs-section fs-section--paper">
+        <section class="fs-section">
             <div class="container-xxl">
                 <div v-if="page.body" class="fs-prose fs-trainings__intro" v-html="page.body"></div>
-                <ProgramGrid v-if="types.length" :programs="types" detailed anchors />
+                <ProgramRows v-if="types.length" :programs="types" detailed anchors />
                 <p v-else class="fs-note">{{ $t('trainings.empty') }}</p>
             </div>
         </section>
@@ -30,13 +30,13 @@
 import { defineComponent, type PropType } from 'vue';
 import PageHead from '@/components/public/PageHead.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
-import ProgramGrid from '@/components/public/ProgramGrid.vue';
+import ProgramRows from '@/components/public/ProgramRows.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { PagePayload, Program } from '@/types/content';
 
 export default defineComponent({
     name: 'TrainingsPage',
-    components: { CtaBand, PageHead, ProgramGrid },
+    components: { CtaBand, PageHead, ProgramRows },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },

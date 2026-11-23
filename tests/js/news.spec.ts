@@ -74,6 +74,8 @@ describe('News article', () => {
         expect(wrapper.find('.fs-prose h2').text()).toBe('Podnaslov');
         expect(wrapper.findAll('.fs-noticepage__more .fs-notice')).toHaveLength(5);
         expect(wrapper.find('.fs-noticepage__aside > a.fs-btn').attributes('href')).toBe('/news');
-        expect(wrapper.find('.fs-noticepage__figure .fs-newsthumb--brand').exists()).toBe(true);
+        // No photo, no picture: the post does not show a placeholder.
+        expect(wrapper.find('.fs-noticepage__figure').exists()).toBe(false);
+        expect(wrapper.find('.fs-kicker').text()).toBe('news.kicker');
     });
 });

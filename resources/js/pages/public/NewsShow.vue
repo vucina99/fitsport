@@ -3,6 +3,7 @@
         <PageHead
             class="fs-pagehead--article"
             :title="post.title"
+            :kicker="$t('news.kicker')"
             :lead="post.excerpt || ''"
             :demo="post.demo"
             :crumbs="[{ label: $t('nav.news'), href: $url('news') }, { label: post.title }]"
@@ -16,7 +17,7 @@
             <div class="container-xxl">
                 <div class="fs-noticepage">
                     <article class="fs-noticepage__main">
-                        <figure class="fs-noticepage__figure">
+                        <figure v-if="post.cover" class="fs-noticepage__figure">
                             <NewsThumb :cover="post.cover" sizes="(min-width: 992px) 60vw, 100vw" eager />
                         </figure>
                         <div v-if="post.body" class="fs-prose fs-noticepage__body" v-html="post.body"></div>
