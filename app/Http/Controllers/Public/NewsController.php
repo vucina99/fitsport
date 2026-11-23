@@ -100,7 +100,7 @@ class NewsController extends PublicController
             'en' => $slugs['en'] ? LocalizedRoutes::url('news.show', 'en', ['slug' => $slugs['en']], false) : LocalizedRoutes::url('news', 'en', [], false),
         ]);
 
-        $more = NewsPost::query()->visibleToPublic()->latestFirst()->whereKeyNot($post->id)->with('cover')->limit(3)->get();
+        $more = NewsPost::query()->visibleToPublic()->latestFirst()->whereKeyNot($post->id)->with('cover')->limit(5)->get();
 
         return $this->render('public/NewsShow', $seo, [
             'post' => [

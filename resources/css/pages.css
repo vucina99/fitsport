@@ -804,53 +804,6 @@
     }
 }
 
-.fs-news {
-    position: relative;
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
-}
-
-.fs-news .fs-art {
-    --art-ratio: 16 / 10;
-    margin-bottom: var(--s-2);
-}
-
-.fs-news h3 {
-    margin: 0;
-    font-size: var(--fs-md);
-    line-height: 1.4;
-}
-
-.fs-news h3 a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.fs-news h3 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-}
-
-.fs-news:hover h3 {
-    color: var(--accent-ink);
-}
-
-.fs-news__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2);
-    font-size: var(--fs-sm);
-    color: var(--ink-3);
-}
-
-.fs-news p {
-    margin: 0;
-    color: var(--ink-2);
-}
-
 .fs-article {
     padding-block: var(--section);
 }

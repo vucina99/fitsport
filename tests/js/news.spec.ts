@@ -19,7 +19,7 @@ function post(id: number, overrides: Partial<NewsItem> = {}): NewsItem {
 }
 
 describe('News listing', () => {
-    it('leads the first page with the newest story and lists the rest', () => {
+    it('lists every post as a notice row, newest first, with no lead story', () => {
         const wrapper = mountPage(News, {
             props: {
                 page: pagePayload({ title: 'Novosti' }),
@@ -28,8 +28,10 @@ describe('News listing', () => {
             },
         });
 
-        expect(wrapper.find('.fs-leadstory h2 a').attributes('href')).toBe('/novosti/vest-1');
-        expect(wrapper.findAll('.fs-newsgrid .fs-news')).toHaveLength(2);
+        const rows = wrapper.findAll('.fs-noticelist .fs-notice--row');
+        expect(rows).toHaveLength(3);
+        expect(rows[0]?.find('h3 a').attributes('href')).toBe('/novosti/vest-1');
+        expect(wrapper.find('.fs-leadstory').exists()).toBe(false);
         expect(wrapper.find('[role="note"]').text()).toBe('news.demo_note');
 
         const pager = wrapper.find('nav.fs-pager');
@@ -38,17 +40,36 @@ describe('News listing', () => {
         expect(pager.find('a[rel="prev"]').exists()).toBe(false);
     });
 
-    it('skips the lead story on later pages', () => {
+    it('uses the brand tile for posts without a photo and the photo otherwise', () => {
         const wrapper = mountPage(News, {
             props: {
                 page: pagePayload(),
-                posts: [post(4), post(5)],
+                posts: [
+                    post(4),
+                    post(5, {
+                        cover: {
+                            id: 1,
+                            src: '/storage/x-md.webp',
+                            large: '/storage/x-lg.webp',
+                            srcset: '',
+                            alt: 'Sala',
+                            caption: null,
+                            width: 800,
+                            height: 600,
+                            credit: null,
+                            demo: false,
+                        },
+                    }),
+                ],
                 pagination: { current: 2, last: 2, prev: '/novosti', next: null },
             },
         });
 
-        expect(wrapper.find('.fs-leadstory').exists()).toBe(false);
-        expect(wrapper.findAll('.fs-newsgrid .fs-news')).toHaveLength(2);
+        const thumbs = wrapper.findAll('.fs-newsthumb');
+        expect(thumbs[0]?.classes()).toContain('fs-newsthumb--brand');
+        expect(thumbs[0]?.find('img').attributes('alt')).toBe('');
+        expect(thumbs[1]?.classes()).not.toContain('fs-newsthumb--brand');
+        expect(thumbs[1]?.find('img').attributes('src')).toBe('/storage/x-md.webp');
     });
 
     it('shows an empty state and no pager when there are no posts', () => {
@@ -60,11 +81,11 @@ describe('News listing', () => {
 });
 
 describe('News article', () => {
-    it('renders the sanitized body, date, demo badge and related posts', () => {
+    it('renders the body with more notices and an all news link beside it', () => {
         const wrapper = mountPage(NewsShow, {
             props: {
                 post: { ...post(7, { demo: true }), body: '<p>Prvi pasus</p><h2>Podnaslov</h2>' },
-                more: [post(8), post(9)],
+                more: [post(8), post(9), post(10), post(11), post(12)],
             },
         });
 
@@ -72,7 +93,8 @@ describe('News article', () => {
         expect(wrapper.find('h1 .fs-demo-badge').exists()).toBe(true);
         expect(wrapper.find('time').attributes('datetime')).toBe('2026-11-20');
         expect(wrapper.find('.fs-prose h2').text()).toBe('Podnaslov');
-        expect(wrapper.findAll('.fs-morenews__item')).toHaveLength(2);
-        expect(wrapper.find('.fs-articlepage__aside a').attributes('href')).toBe('/news');
+        expect(wrapper.findAll('.fs-noticepage__more .fs-notice')).toHaveLength(5);
+        expect(wrapper.find('.fs-noticepage__aside > a.fs-btn').attributes('href')).toBe('/news');
+        expect(wrapper.find('.fs-noticepage__figure .fs-newsthumb--brand').exists()).toBe(true);
     });
 });
