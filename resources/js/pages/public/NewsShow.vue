@@ -17,7 +17,7 @@
                 <div class="fs-noticepage">
                     <article class="fs-noticepage__main">
                         <figure class="fs-noticepage__figure">
-                            <NewsThumb :cover="post.cover" sizes="(min-width: 992px) 520px, 100vw" eager />
+                            <NewsThumb :cover="post.cover" sizes="(min-width: 992px) 60vw, 100vw" eager />
                         </figure>
                         <div v-if="post.body" class="fs-prose fs-noticepage__body" v-html="post.body"></div>
                         <Link :href="$url('news')" class="fs-link-arrow mt-4">

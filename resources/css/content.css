@@ -1511,7 +1511,6 @@ a.fs-pager__step:hover {
 }
 
 .fs-noticepage__figure {
-    max-width: 520px;
     margin: 0 0 var(--s-8);
 }
 
@@ -1688,4 +1687,11 @@ a.fs-pager__step:hover {
     flex: 1;
     height: 1px;
     background: var(--line-strong);
+}
+
+/* Large brand tile inside a post: the same soft, blurred mark as the news cards */
+.fs-noticepage__figure .fs-newsthumb--brand .fs-newsthumb__mark {
+    width: 56%;
+    opacity: 0.22;
+    filter: blur(2px);
 }

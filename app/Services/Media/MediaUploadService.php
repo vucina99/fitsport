@@ -31,6 +31,9 @@ class MediaUploadService
     /** Attributes the caller may set on the Media record. */
     private const ATTRIBUTES = ['alt', 'caption', 'credit', 'license', 'source_url', 'is_demo', 'collection', 'location_id', 'sort_order'];
 
+    /** Width and height every news cover is cropped to (16:9). */
+    public const NEWS_COVER = [1600, 900];
+
     /**
      * @param  array<string, mixed>  $config  fitsport.uploads
      */
@@ -59,6 +62,13 @@ class MediaUploadService
             $image = $this->images->decodePath($file->getRealPath());
             $image->orient();
 
+            // News covers share one frame: centre-cropped to 16:9 (1600x900), never upscaled.
+            $collection = $attributes['collection'] ?? MediaCollection::General;
+            if ($collection === MediaCollection::News || $collection === MediaCollection::News->value) {
+                [$coverWidth, $coverHeight] = self::NEWS_COVER;
+                $image->coverDown($coverWidth, $coverHeight);
+            }
+
             $maxWidth = (int) ($this->config['original_max_width'] ?? 2400);
             if ($image->width() > $maxWidth) {
                 $image->scaleDown(width: $maxWidth);
@@ -81,8 +91,6 @@ class MediaUploadService
                 $variants[$size] = $path;
                 $written[] = $path;
             }
-
-            $collection = $attributes['collection'] ?? MediaCollection::General;
 
             return DB::transaction(fn () => Media::query()->create(Arr::only($attributes, self::ATTRIBUTES) + [
                 'disk' => $diskName,

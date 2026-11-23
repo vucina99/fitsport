@@ -92,6 +92,21 @@ class MediaUploadServiceTest extends TestCase
         $this->assertSame(300, $info[0]);
     }
 
+    public function test_news_covers_are_centre_cropped_to_one_16_9_frame(): void
+    {
+        $portrait = $this->service->upload(UploadedFile::fake()->image('portrait.jpg', 1200, 2000), ['collection' => MediaCollection::News]);
+        $this->assertSame([1200, 675], [$portrait->width, $portrait->height]);
+
+        $wide = $this->service->upload(UploadedFile::fake()->image('wide.jpg', 3200, 1200), ['collection' => MediaCollection::News]);
+        $this->assertSame([1600, 900], [$wide->width, $wide->height]);
+        [$w, $h] = getimagesize(Storage::disk('public')->path($wide->variants['md']));
+        $this->assertEqualsWithDelta(16 / 9, $w / $h, 0.01);
+
+        // Other collections keep their own proportions.
+        $gallery = $this->service->upload(UploadedFile::fake()->image('room.jpg', 1200, 2000), ['collection' => MediaCollection::Gallery]);
+        $this->assertSame([1200, 2000], [$gallery->width, $gallery->height]);
+    }
+
     public function test_exif_metadata_is_stripped(): void
     {
         $jpeg = $this->jpegWithExif();
