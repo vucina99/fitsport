@@ -14,16 +14,9 @@ class GalleryController extends PublicController
     {
         $locale = $this->locale();
         $page = $this->pageRecord('gallery');
-        $visibleIds = array_column($context->locations($locale), 'id');
-
-        // The filter lists only clubs that actually have photos in the gallery.
-        $withPhotos = Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)
-            ->whereIn('location_id', $visibleIds)->distinct()->pluck('location_id')->all();
-        $locations = array_values(array_filter(
-            $context->locations($locale),
-            fn (array $location) => in_array($location['id'], $withPhotos, true),
-        ));
+        $locations = $context->locations($locale);
         $selected = collect($locations)->firstWhere('slug', $request->query('location'));
+        $visibleIds = array_column($locations, 'id');
 
         $media = Media::query()->visibleToPublic()->inCollection(MediaCollection::Gallery)
             ->where(fn ($q) => $q->whereNull('location_id')->orWhereIn('location_id', $visibleIds))

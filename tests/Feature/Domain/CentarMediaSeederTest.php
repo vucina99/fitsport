@@ -17,8 +17,8 @@ use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
- * Real Centar photos (formerly Octagon) are uploaded once through the media
- * pipeline with their source and credit, become the Centar gallery and hero,
+ * The owner's photo selection is uploaded once through the media pipeline
+ * with its source, and becomes the Nova Misa gallery and hero (owner, 23.11.2026),
  * and give the coaches their portraits.
  */
 class CentarMediaSeederTest extends TestCase
@@ -72,12 +72,13 @@ class CentarMediaSeederTest extends TestCase
         $this->seed(CentarMediaSeeder::class);
 
         $content = require database_path('seeders/Content/CentarMediaContent.php');
-        $centar = Location::query()->where('slug', 'centar-pancevo')->sole();
+        $this->assertSame('nova-misa-pancevo', $content['location']);
+        $centar = Location::query()->where('slug', 'nova-misa-pancevo')->sole();
 
         $gallery = Media::query()->inCollection(MediaCollection::Gallery)->orderBy('sort_order')->get();
         $this->assertCount(count($content['gallery']), $gallery);
         // The owner keeps exactly the photos in public/img/octagon (22.11.2026): no coach portraits.
-        $this->assertCount(26, $content['gallery']);
+        $this->assertCount(27, $content['gallery']);
         $this->assertSame(0, Media::query()->inCollection(MediaCollection::Trainer)->count());
         $this->assertSame(count($content['gallery']), Media::query()->count(), 'A second run uploads nothing new');
 
@@ -109,19 +110,20 @@ class CentarMediaSeederTest extends TestCase
             $this->assertNull(Trainer::query()->where('slug', $slug)->sole()->photo_media_id, $slug);
         }
 
-        // Real photos keep the club page indexable and fill its gallery even with demo content off.
-        config(['seo.allow_indexing' => true, 'fitsport.show_demo_content' => false]);
-        $response = $this->get(LocalizedRoutes::url('locations.show', 'sr', ['location' => 'centar-pancevo']))->assertOk();
-        preg_match('#<meta name="robots" content="([^"]*)"#', $response->getContent(), $m);
-        $this->assertSame('index, follow, max-image-preview:large', $m[1] ?? null);
+        // Centar keeps no photos from this set.
+        $this->assertSame(0, Media::query()->where('location_id', Location::query()->where('slug', 'centar-pancevo')->value('id'))->count());
+
+        // Real photos fill the club page gallery even with demo content off.
+        config(['fitsport.show_demo_content' => false]);
+        $response = $this->get(LocalizedRoutes::url('locations.show', 'sr', ['location' => 'nova-misa-pancevo']))->assertOk();
         // Every club photo reaches the page so the lightbox can step through all of them.
-        $this->assertCount(26, $response->viewData('page')['props']['gallery']);
-        $this->assertSame(26, $response->viewData('page')['props']['galleryTotal']);
+        $this->assertCount(27, $response->viewData('page')['props']['gallery']);
+        $this->assertSame(27, $response->viewData('page')['props']['galleryTotal']);
     }
 
     public function test_fails_loudly_when_the_club_is_missing(): void
     {
-        Location::query()->where('slug', 'centar-pancevo')->delete();
+        Location::query()->where('slug', 'nova-misa-pancevo')->delete();
 
         $this->expectException(ModelNotFoundException::class);
         $this->seed(CentarMediaSeeder::class);

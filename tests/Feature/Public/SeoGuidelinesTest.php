@@ -133,16 +133,17 @@ class SeoGuidelinesTest extends PublicTestCase
         $this->get($base.'?page=2')->assertNotFound();
     }
 
-    public function test_gallery_filter_lists_only_clubs_that_have_photos(): void
+    public function test_gallery_filter_lists_every_club(): void
     {
         $this->createPages();
-        $withPhotos = Location::factory()->verified()->approved()->create(['slug' => 'centar-pancevo']);
-        Location::factory()->verified()->approved()->create(['slug' => 'big-fashion-pancevo']);
+        $withPhotos = Location::factory()->verified()->approved()->create(['slug' => 'nova-misa-pancevo', 'sort_order' => 2]);
+        Location::factory()->verified()->approved()->create(['slug' => 'big-fashion-pancevo', 'sort_order' => 1]);
         Media::factory()->create(['location_id' => $withPhotos->id]);
 
         $props = $this->props($this->get(LocalizedRoutes::url('gallery', 'sr'))->assertOk());
 
-        $this->assertSame(['centar-pancevo'], array_column($props['locations'], 'slug'));
+        // Every club keeps its tab, even one without photos yet (owner, 23.11.2026).
+        $this->assertSame(['big-fashion-pancevo', 'nova-misa-pancevo'], array_column($props['locations'], 'slug'));
         $this->assertCount(1, $props['items']);
     }
 

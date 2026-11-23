@@ -38,7 +38,6 @@ return [
     // Big Fashion keeps its real data; the showcase only gives it a demo photo. Centar keeps its real hero.
     'heroes' => [
         'big-fashion-pancevo' => 'dumbbells-hands',
-        'nova-misa-pancevo' => 'machines-floor',
     ],
 
     'locations' => [

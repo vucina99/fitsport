@@ -22,6 +22,9 @@ return [
     // Our own photos: no credit line under them (owner, 22.11.2026).
     'credit' => null,
 
+    // Club the photos belong to (owner, 23.11.2026: these are the Nova Misa gallery).
+    'location' => 'nova-misa-pancevo',
+
     'hero' => 'centar-sprave-za-snagu',
 
     'gallery' => [
@@ -50,6 +53,7 @@ return [
         'arhiva-oprema-za-trening-oprema-za-trening-1' => ['sr' => 'Mesto za biceps pregib šipkom', 'en' => 'Barbell biceps curl station'],
         'arhiva-oprema-za-trening-oprema-za-trening-15' => ['sr' => 'Šipke na stalku', 'en' => 'Barbells on a rack'],
         'arhiva-oprema-za-trening-oprema-za-trening-24' => ['sr' => 'Pec deck sprava i šipke', 'en' => 'Pec deck machine and barbells'],
+        'centar-veslac-i-staza' => ['sr' => 'Veslački ergometar, bicikl i staza za sanke', 'en' => 'Rowing machine, bike and sled track'],
         'arhiva-galerija-fitness-centar-octagon-pancevo-7' => ['sr' => 'Svlačionica', 'en' => 'Changing room'],
     ],
 

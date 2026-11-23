@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('club gallery lightbox', () => {
     test('opens a photo, moves through every club photo and returns focus', async ({ page }) => {
-        await page.goto('/lokacije/centar-pancevo');
+        await page.goto('/lokacije/nova-misa-pancevo');
         const tiles = page.locator('#galerija .fs-gallery__open');
         test.skip((await tiles.count()) === 0, 'No club photos in this database.');
 
@@ -25,11 +25,11 @@ test.describe('club gallery lightbox', () => {
     });
 
     test('links to the full gallery filtered by the club', async ({ page }) => {
-        await page.goto('/lokacije/centar-pancevo');
-        const link = page.locator('#galerija a[href="/galerija?location=centar-pancevo"]');
+        await page.goto('/lokacije/nova-misa-pancevo');
+        const link = page.locator('#galerija a[href="/galerija?location=nova-misa-pancevo"]');
         test.skip((await link.count()) === 0, 'No club photos in this database.');
         await link.click();
-        await expect(page).toHaveURL(/\/galerija\?location=centar-pancevo/);
+        await expect(page).toHaveURL(/\/galerija\?location=nova-misa-pancevo/);
         await expect(page.locator('.fs-gallery-wall__item').first()).toBeVisible();
     });
 });

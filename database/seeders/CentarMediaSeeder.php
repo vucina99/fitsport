@@ -31,7 +31,8 @@ class CentarMediaSeeder extends ContentSeeder
     {
         $data = $this->content('CentarMediaContent');
         $sources = json_decode((string) file_get_contents(public_path('img/octagon/sources.json')), true, flags: JSON_THROW_ON_ERROR);
-        $centar = Location::query()->where('slug', 'centar-pancevo')->firstOrFail();
+        // The owner assigned these photos to Nova Misa (23.11.2026).
+        $centar = Location::query()->where('slug', $data['location'])->firstOrFail();
 
         $order = 0;
         $ids = [];
