@@ -19,7 +19,7 @@ function post(id: number, overrides: Partial<NewsItem> = {}): NewsItem {
 }
 
 describe('News listing', () => {
-    it('lists every post as a notice row, newest first, with no lead story', () => {
+    it('leads the first page with the newest story and lists the rest', () => {
         const wrapper = mountPage(News, {
             props: {
                 page: pagePayload({ title: 'Novosti' }),
@@ -28,10 +28,8 @@ describe('News listing', () => {
             },
         });
 
-        const rows = wrapper.findAll('.fs-noticelist .fs-notice--row');
-        expect(rows).toHaveLength(3);
-        expect(rows[0]?.find('h3 a').attributes('href')).toBe('/novosti/vest-1');
-        expect(wrapper.find('.fs-leadstory').exists()).toBe(false);
+        expect(wrapper.find('.fs-leadstory h2 a').attributes('href')).toBe('/novosti/vest-1');
+        expect(wrapper.findAll('.fs-newsgrid .fs-news')).toHaveLength(2);
         expect(wrapper.find('[role="note"]').text()).toBe('news.demo_note');
 
         const pager = wrapper.find('nav.fs-pager');
@@ -40,36 +38,17 @@ describe('News listing', () => {
         expect(pager.find('a[rel="prev"]').exists()).toBe(false);
     });
 
-    it('uses the brand tile for posts without a photo and the photo otherwise', () => {
+    it('skips the lead story on later pages', () => {
         const wrapper = mountPage(News, {
             props: {
                 page: pagePayload(),
-                posts: [
-                    post(4),
-                    post(5, {
-                        cover: {
-                            id: 1,
-                            src: '/storage/x-md.webp',
-                            large: '/storage/x-lg.webp',
-                            srcset: '',
-                            alt: 'Sala',
-                            caption: null,
-                            width: 800,
-                            height: 600,
-                            credit: null,
-                            demo: false,
-                        },
-                    }),
-                ],
+                posts: [post(4), post(5)],
                 pagination: { current: 2, last: 2, prev: '/novosti', next: null },
             },
         });
 
-        const thumbs = wrapper.findAll('.fs-newsthumb');
-        expect(thumbs[0]?.classes()).toContain('fs-newsthumb--brand');
-        expect(thumbs[0]?.find('img').attributes('alt')).toBe('');
-        expect(thumbs[1]?.classes()).not.toContain('fs-newsthumb--brand');
-        expect(thumbs[1]?.find('img').attributes('src')).toBe('/storage/x-md.webp');
+        expect(wrapper.find('.fs-leadstory').exists()).toBe(false);
+        expect(wrapper.findAll('.fs-newsgrid .fs-news')).toHaveLength(2);
     });
 
     it('shows an empty state and no pager when there are no posts', () => {

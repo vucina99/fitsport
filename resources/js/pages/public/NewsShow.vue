@@ -30,7 +30,7 @@
                         <h2 id="news-more-title" class="fs-noticepage__asidetitle">{{ $t('news.more') }}</h2>
                         <ol v-if="more.length" class="fs-noticepage__more">
                             <li v-for="item in more" :key="item.id">
-                                <NewsCard :post="item" />
+                                <NewsNotice :post="item" />
                             </li>
                         </ol>
                         <Link :href="$url('news')" class="fs-btn fs-btn--dark w-100 mt-4">
@@ -47,7 +47,7 @@
 <script lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
-import NewsCard from '@/components/public/NewsCard.vue';
+import NewsNotice from '@/components/public/NewsNotice.vue';
 import NewsThumb from '@/components/public/NewsThumb.vue';
 import PageHead from '@/components/public/PageHead.vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
@@ -57,7 +57,7 @@ import type { NewsItem } from '@/types/content';
 /** Single news story. The body arrives sanitized by the server (symfony/html-sanitizer). */
 export default defineComponent({
     name: 'NewsShowPage',
-    components: { Link, ArrowIcon, NewsCard, NewsThumb, PageHead },
+    components: { Link, ArrowIcon, NewsNotice, NewsThumb, PageHead },
     layout: PublicLayout,
     props: {
         post: { type: Object as PropType<NewsItem>, required: true },
