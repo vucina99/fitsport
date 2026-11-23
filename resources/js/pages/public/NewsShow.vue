@@ -19,7 +19,6 @@
                                 <span v-if="post.demo" class="fs-demo-badge ms-2">{{ $t('demo') }}</span>
                             </p>
                             <h1 class="fs-noticepage__title">{{ post.title }}</h1>
-                            <p v-if="post.excerpt" class="fs-noticepage__lead">{{ post.excerpt }}</p>
                         </header>
                         <figure v-if="post.cover" class="fs-noticepage__figure">
                             <NewsThumb :cover="post.cover" sizes="(min-width: 992px) 60vw, 100vw" eager />

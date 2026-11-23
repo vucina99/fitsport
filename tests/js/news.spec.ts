@@ -72,6 +72,8 @@ describe('News article', () => {
         expect(wrapper.findAll('h1')).toHaveLength(1);
         expect(wrapper.find('.fs-pagehead p.fs-pagehead__title').text()).toBe('news.kicker');
         expect(wrapper.find('.fs-noticepage__main h1').text()).toBe('Vest 7');
+        // The short summary belongs to the lists, not to the post itself.
+        expect(wrapper.text()).not.toContain('Kratak opis 7');
         expect(wrapper.find('.fs-noticepage__date .fs-demo-badge').exists()).toBe(true);
         expect(wrapper.find('time').attributes('datetime')).toBe('2026-11-20');
         expect(wrapper.find('.fs-prose h2').text()).toBe('Podnaslov');
