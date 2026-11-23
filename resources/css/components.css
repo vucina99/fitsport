@@ -506,14 +506,6 @@
     color: var(--ink-3);
 }
 
-.fs-price-row--featured {
-    margin-inline: calc(var(--s-5) * -1);
-    padding-inline: var(--s-5);
-    border-radius: var(--r-card);
-    border-bottom-color: transparent;
-    background: var(--paper-2);
-}
-
 .fs-price-row__flag {
     display: inline-block;
     margin-bottom: var(--s-1);
