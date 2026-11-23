@@ -61,6 +61,8 @@ class CentarMediaSeederTest extends TestCase
 
             [$width] = getimagesize(public_path("img/octagon/{$file}"));
             $this->assertLessThanOrEqual(2000, $width, $file);
+            // No thumbnails: every gallery photo is large enough to fill a tile and the lightbox.
+            $this->assertGreaterThanOrEqual(900, $width, $file);
         }
         $this->assertSame(count($sources), count(array_unique(array_column($sources, 'source'))), 'One file per source photo');
     }

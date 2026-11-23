@@ -47,7 +47,7 @@ return [
         'centar-kablovske-stanice' => ['sr' => 'Kablovske sprave u teretani', 'en' => 'Cable stations on the gym floor'],
         'centar-sprave-uz-prozore' => ['sr' => 'Sprave za snagu duž prozora sale', 'en' => 'Strength machines along the gym windows'],
         'centar-svlacionica-ormarici' => ['sr' => 'Svlačionica sa zelenim ormarićima', 'en' => 'Changing room with green lockers'],
-        'arhiva-programi-cardio' => ['sr' => 'Kardio zona sa trakama i biciklima', 'en' => 'Cardio area with treadmills and bikes'],
+        'arhiva-programi-cardio' => ['sr' => 'Kardio zona sa eliptičnim trenažerima i trakama za trčanje', 'en' => 'Cardio area with cross-trainers and treadmills'],
         'arhiva-galerija-octagon-teretana-21' => ['sr' => 'Teretana sa spravama za snagu', 'en' => 'Gym floor with strength machines'],
         'arhiva-oprema-za-trening-oprema-za-trening-4' => ['sr' => 'Leg press sprava', 'en' => 'Leg press machine'],
         'arhiva-oprema-za-trening-oprema-za-trening-1' => ['sr' => 'Mesto za biceps pregib šipkom', 'en' => 'Barbell biceps curl station'],
