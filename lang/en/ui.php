@@ -102,8 +102,8 @@ return [
     ],
 
     'consent' => [
-        'title' => 'Cookies',
-        'text' => 'We use essential cookies to keep the site working. Analytics (Google Analytics) and marketing (Meta Pixel) only run if you agree.',
+        'title' => 'We protect your privacy',
+        'text' => 'This website uses cookies to provide its services in line with our privacy policy. You can choose which cookies you accept.',
         'policy_link' => 'Cookie policy',
         'accept_all' => 'Accept all',
         'reject' => 'Reject',

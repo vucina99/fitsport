@@ -102,8 +102,8 @@ return [
     ],
 
     'consent' => [
-        'title' => 'Kolačići',
-        'text' => 'Neophodne kolačiće koristimo da bi sajt radio. Analitiku (Google Analytics) i marketing (Meta Pixel) uključujemo samo ako se složiš.',
+        'title' => 'Čuvamo vašu privatnost',
+        'text' => 'Ova stranica koristi kolačiće za pružanje usluga u skladu sa politikom privatnosti. Možete prilagoditi koje kolačiće želite da prihvatite.',
         'policy_link' => 'Politika kolačića',
         'accept_all' => 'Prihvati sve',
         'reject' => 'Odbij',
