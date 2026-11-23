@@ -31,7 +31,11 @@
                 {{ $t('forms.error_summary') }}
             </div>
 
-            <fieldset class="fs-chips" :aria-describedby="fieldError('type') ? `${uid}-type-error` : undefined">
+            <fieldset
+                v-if="mode === 'feedback'"
+                class="fs-chips"
+                :aria-describedby="fieldError('type') ? `${uid}-type-error` : undefined"
+            >
                 <legend>{{ mode === 'feedback' ? $t('forms.type') : $t('forms.topic_legend') }}</legend>
                 <div class="d-flex flex-wrap gap-2 fs-segmented-like" role="radiogroup">
                     <button
@@ -117,7 +121,7 @@
                         {{ fieldError('phone') }}
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div v-if="mode === 'feedback'" class="col-md-6">
                     <div class="fs-field fs-field--filled">
                         <select :id="`${uid}-location`" v-model="form.location_id" class="fs-field__control">
                             <option :value="null">{{ $t('forms.location_any') }}</option>
@@ -128,7 +132,7 @@
                         <label class="fs-field__label" :for="`${uid}-location`">{{ $t('forms.location') }}</label>
                     </div>
                 </div>
-                <div class="col-12">
+                <div :class="mode === 'feedback' ? 'col-12' : 'col-md-6'">
                     <div class="fs-field" :class="fieldState('subject')">
                         <input
                             :id="`${uid}-subject`"

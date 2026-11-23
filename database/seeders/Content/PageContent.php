@@ -225,12 +225,12 @@ return [
         'status' => 'published',
         'title' => ['sr' => 'Kontakt', 'en' => 'Contact'],
         'lead' => [
-            'sr' => 'Fit Sport ima tri kluba u Pančevu: Big Fashion, Nova Misa i Centar, nekadašnji Octagon. Svaki klub ima svoj telefon.',
-            'en' => 'Fit Sport has three clubs in Pančevo: Big Fashion, Nova Misa and Centar, formerly Octagon. Each club has its own phone line.',
+            'sr' => 'Imaš pitanje o članarini, treninzima ili probnom terminu? Pošalji poruku i javljamo ti se na mejl u toku radnog vremena.',
+            'en' => 'A question about memberships, classes or a trial session? Send us a message and we will reply by email during opening hours.',
         ],
         'body' => [
-            'sr' => '<p>Najbrže je da pozoveš klub u koji dolaziš. Ako pišeš preko forme, izaberi klub i odgovorićemo na e-mail koji ostaviš.</p>',
-            'en' => '<p>The quickest way is to call the club you train at. If you write through the form, pick the club and we will reply to the email address you leave.</p>',
+            'sr' => '<p>Svaki klub ima svoj broj telefona, a radno vreme je isto u sva tri.</p>',
+            'en' => '<p>Every club has its own phone number, and the hours are the same at all three.</p>',
         ],
         'seo_title' => ['sr' => 'Kontakt i adresa | Fit Sport Pančevo', 'en' => 'Contact and address | Fit Sport Pančevo'],
         'seo_description' => [

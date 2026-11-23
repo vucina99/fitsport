@@ -9,9 +9,10 @@ test.describe('contact and feedback forms', () => {
         await expect(form.locator('.fs-alert--error')).toBeVisible();
         await expect(form.locator('.invalid-feedback').first()).toBeVisible();
 
-        // Choosing a topic fills the subject.
-        await page.locator('.fs-chip', { hasText: 'Probni trening' }).click();
-        await expect(page.locator('#contact-subject')).toHaveValue('Probni trening');
+        // The contact form asks only for what an answer needs: no topic chips, no club picker.
+        await expect(form.locator('.fs-chip')).toHaveCount(0);
+        await expect(page.locator('#contact-location')).toHaveCount(0);
+        await page.fill('#contact-subject', 'Probni trening');
 
         await page.fill('#contact-name', 'E2E Posetilac');
         await page.fill('#contact-email', 'e2e@example.com');

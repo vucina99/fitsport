@@ -317,10 +317,10 @@ return [
     ],
 
     'contact' => [
-        'clubs_title' => 'Klubovi',
+        'clubs_title' => 'Radije telefonom?',
         'general_title' => 'Opšti kontakt',
-        'intro' => 'Najbrže je telefonom. Ako ti više odgovara poruka, piši nam i javljamo se u toku radnog vremena.',
-        'form_intro' => 'Izaberi temu, ostavi kontakt i napiši šta te zanima.',
+        'intro' => 'Svaki klub ima svoj broj telefona, a radno vreme je isto u sva tri.',
+        'form_intro' => 'Ostavi ime i mejl, napiši šta te zanima i odgovaramo ti u toku radnog vremena. Telefon nije obavezan.',
         'topics' => ['trial' => 'Probni trening', 'membership' => 'Članarina i cene', 'personal' => 'Personalni trening', 'corporate' => 'Paket za firmu', 'other' => 'Nešto drugo'],
         'form_title' => 'Pošalji poruku',
         'sent' => 'Hvala, poruka je poslata. Javićemo ti se u toku radnog vremena.',

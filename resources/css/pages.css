@@ -1482,3 +1482,35 @@ a.fs-way:hover .fs-way__arrow {
         padding: var(--s-5);
     }
 }
+
+/* ---------- Contact page: the form leads, phone details sit in the side column ---------- */
+@media (min-width: 992px) {
+    .fs-contact--form-first {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: var(--s-12);
+    }
+}
+
+.fs-contact__formtitle {
+    margin: 0 0 var(--s-2);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    text-transform: uppercase;
+}
+
+.fs-contact--form-first .fs-contact__intro h2 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-h3);
+}
+
+.fs-contact--form-first .fs-contact__lead {
+    margin-bottom: var(--s-5);
+    font-size: var(--fs-base);
+    color: var(--ink-2);
+}
+
+@media (min-width: 992px) {
+    .fs-contact--form-first .fs-contact__intro {
+        position: sticky;
+        top: calc(var(--header-h) + var(--s-6));
+    }
+}
