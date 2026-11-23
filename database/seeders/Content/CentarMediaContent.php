@@ -22,8 +22,8 @@ return [
     // Our own photos: no credit line under them (owner, 22.11.2026).
     'credit' => null,
 
-    // Club the photos belong to (owner, 23.11.2026: these are the Nova Misa gallery).
-    'location' => 'nova-misa-pancevo',
+    // Club the photos belong to (owner, 23.11.2026: the Centar gallery).
+    'location' => 'centar-pancevo',
 
     'hero' => 'centar-sprave-za-snagu',
 
