@@ -234,6 +234,7 @@ return [
     ],
 
     'trainings' => [
+        'cta_text' => 'Svaki klub ima svoje termine. Pogledaj raspored za ovu nedelju i izaberi trening koji ti odgovara.',
         'duration' => 'Trajanje',
         'intensity' => 'Intenzitet',
         'intensity_levels' => ['', 'Umeren', 'Srednji', 'Visok'],

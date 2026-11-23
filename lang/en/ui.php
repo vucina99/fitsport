@@ -233,6 +233,7 @@ return [
     ],
 
     'trainings' => [
+        'cta_text' => 'Each club has its own class times. Check the timetable for this week and pick the class that suits you.',
         'duration' => 'Duration',
         'intensity' => 'Intensity',
         'intensity_levels' => ['', 'Moderate', 'Medium', 'High'],

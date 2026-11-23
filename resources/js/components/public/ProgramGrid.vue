@@ -2,6 +2,7 @@
     <ul class="fs-progs">
         <li
             v-for="(program, index) in programs"
+            :id="anchors ? program.slug : undefined"
             :key="program.id"
             class="fs-prog"
             :class="{ 'fs-prog--lead': index === 0 }"
@@ -20,7 +21,13 @@
                 }}</Link>
                 <span v-if="program.demo" class="fs-demo-badge ms-2">{{ $t('demo') }}</span>
             </h3>
-            <p v-if="program.summary" class="fs-prog__text">{{ program.summary }}</p>
+            <!-- description is rich text sanitized on save (RichTextObserver); summary is plain text -->
+            <div
+                v-if="detailed && program.description"
+                class="fs-prog__text fs-prog__text--rich"
+                v-html="program.description"
+            ></div>
+            <p v-else-if="program.summary" class="fs-prog__text">{{ program.summary }}</p>
             <div class="fs-prog__foot">
                 <span v-if="program.intensity" class="fs-prog__level">
                     <span
@@ -88,6 +95,10 @@ export default defineComponent({
     components: { Link, ArrowIcon, FaIcon },
     props: {
         programs: { type: Array as PropType<Program[]>, required: true },
+        /** Full description instead of the one-line summary (trainings page). */
+        detailed: { type: Boolean, default: false },
+        /** Give each card the programme slug as id, so /treninzi#hiit lands on it. */
+        anchors: { type: Boolean, default: false },
     },
     methods: {
         iconFor(slug: string): IconDefinition {

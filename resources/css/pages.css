@@ -1435,3 +1435,23 @@ a.fs-way:hover .fs-way__arrow {
         padding: var(--s-5);
     }
 }
+
+/* ---------- Trainings page: intro above the programme cards ---------- */
+.fs-trainings__intro {
+    max-width: 48rem;
+    margin-bottom: var(--s-10);
+    font-size: var(--fs-lead);
+    color: var(--ink-2);
+}
+
+.fs-prog__text--rich > :last-child {
+    margin-bottom: 0;
+}
+
+.fs-prog__text--rich p {
+    margin: 0 0 var(--s-2);
+}
+
+.fs-prog {
+    scroll-margin-top: calc(var(--header-h) + var(--s-6));
+}

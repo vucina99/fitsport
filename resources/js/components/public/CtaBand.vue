@@ -10,8 +10,8 @@
                     {{ actionLabel || $t('home.cta_button') }}
                     <ArrowIcon />
                 </Link>
-                <Link v-if="showClubs" :href="$url('locations')" class="fs-btn fs-ctaband__ghost">{{
-                    $t('locations.all_clubs')
+                <Link v-if="showClubs" :href="secondaryHref || $url('locations')" class="fs-btn fs-ctaband__ghost">{{
+                    secondaryLabel || $t('locations.all_clubs')
                 }}</Link>
             </div>
         </div>
@@ -34,6 +34,9 @@ export default defineComponent({
         actionLabel: { type: String, default: '' },
         actionHref: { type: String, default: '' },
         showClubs: { type: Boolean, default: true },
+        /** Second button; defaults to the list of clubs. */
+        secondaryLabel: { type: String, default: '' },
+        secondaryHref: { type: String, default: '' },
     },
 });
 </script>

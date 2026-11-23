@@ -45,4 +45,16 @@ describe('ProgramGrid', () => {
         expect(wrapper.findAll('.fs-meter i.is-on')).toHaveLength(3);
         expect(wrapper.find('.fs-demo-badge').exists()).toBe(true);
     });
+    it('shows the full description and anchors each card on the trainings page', () => {
+        const wrapper = mountPage(ProgramGrid, {
+            props: {
+                programs: [program(1, 'hiit', { description: '<p>Kratki intervali punog napora.</p>' })],
+                detailed: true,
+                anchors: true,
+            },
+        });
+
+        expect(wrapper.find('li').attributes('id')).toBe('hiit');
+        expect(wrapper.find('.fs-prog__text--rich p').text()).toBe('Kratki intervali punog napora.');
+    });
 });
