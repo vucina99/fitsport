@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\MediaCollection;
 use App\Enums\NewsStatus;
 use App\Enums\TranslationStatus;
 use App\Http\Controllers\Controller;
@@ -11,16 +12,20 @@ use App\Models\NewsPost;
 use App\Services\ActivityLogger;
 use App\Services\Admin\ContentEditor;
 use App\Services\Admin\SaveResult;
+use App\Services\Media\MediaUploadService;
 use App\Support\LocalizedRoutes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 /**
- * News posts: SR/EN text with per-locale slugs, cover from the media library,
- * draft/scheduled/published through ContentEditor (publishing needs approved English).
+ * News posts: SR/EN text with per-locale slugs, a cover photo uploaded with
+ * the post, draft/scheduled/published through ContentEditor (publishing needs
+ * approved English).
  */
 class NewsController extends Controller
 {
@@ -73,9 +78,9 @@ class NewsController extends Controller
         return Inertia::render('admin/news/Form', ['post' => null, ...$this->formOptions()]);
     }
 
-    public function store(NewsRequest $request, ContentEditor $editor): RedirectResponse
+    public function store(NewsRequest $request, ContentEditor $editor, MediaUploadService $uploads): RedirectResponse
     {
-        $result = $this->save($request, new NewsPost, $editor);
+        $result = $this->save($request, new NewsPost, $editor, $uploads);
 
         return redirect()->route('admin.news.edit', $result->model)->with($result->flashKey(), $result->flashMessage('Vest je sačuvana.'));
     }
@@ -95,7 +100,6 @@ class NewsController extends Controller
                 'body' => $post->getTranslations('body'),
                 'seo_title' => $post->getTranslations('seo_title'),
                 'seo_description' => $post->getTranslations('seo_description'),
-                'cover_media_id' => $post->cover_media_id,
                 'cover' => $post->cover ? $this->coverPreview($post->cover) : null,
                 'published_at' => $post->published_at?->setTimezone($this->timezone())->format(NewsRequest::DATE_FORMAT),
                 'status' => $post->status->value,
@@ -108,43 +112,93 @@ class NewsController extends Controller
         ]);
     }
 
-    public function update(NewsRequest $request, NewsPost $post, ContentEditor $editor): RedirectResponse
+    public function update(NewsRequest $request, NewsPost $post, ContentEditor $editor, MediaUploadService $uploads): RedirectResponse
     {
-        $result = $this->save($request, $post, $editor);
+        $result = $this->save($request, $post, $editor, $uploads);
 
         return back()->with($result->flashKey(), $result->flashMessage('Vest je sačuvana.'));
     }
 
-    public function destroy(NewsPost $post, ActivityLogger $activity): RedirectResponse
+    public function destroy(NewsPost $post, ActivityLogger $activity, MediaUploadService $uploads): RedirectResponse
     {
         $this->authorize('delete', $post);
 
         $activity->log('content.deleted', $post, 'NewsPost #'.$post->id);
+        $cover = $post->cover;
         $post->delete();
+        $this->deleteUnusedCover($cover, $uploads);
 
         return redirect()->route('admin.news.index')->with('success', 'Vest je obrisana.');
     }
 
     /**
      * Save through ContentEditor; a post published without a date gets "now".
+     * A new cover replaces the old one, which is deleted when no other post uses it.
+     * The cover is processed first, so a file the server cannot read stops the save
+     * with an error on the cover field, and a failed save leaves no stray file.
      */
-    private function save(NewsRequest $request, NewsPost $post, ContentEditor $editor): SaveResult
+    private function save(NewsRequest $request, NewsPost $post, ContentEditor $editor, MediaUploadService $uploads): SaveResult
     {
-        return DB::transaction(function () use ($request, $post, $editor) {
-            $attributes = $request->attributesForModel();
+        $previous = $post->cover;
+        $attributes = $request->attributesForModel();
+        $cover = $request->file('cover') ? $this->uploadCover($request, $attributes['title'], $uploads) : null;
 
-            if (! $post->exists) {
-                $attributes['author_id'] = $request->user()->getKey();
+        try {
+            $result = DB::transaction(function () use ($request, $post, $editor, $attributes, $cover) {
+                if (! $post->exists) {
+                    $attributes['author_id'] = $request->user()->getKey();
+                }
+
+                $result = $editor->save($post, $attributes, $request->validated('status'), $request->boolean('english_confirmed'), $request->user());
+
+                if ($post->status === NewsStatus::Published && $post->published_at === null) {
+                    $post->forceFill(['published_at' => now()])->save();
+                }
+
+                if ($cover !== null) {
+                    $post->forceFill(['cover_media_id' => $cover->id])->save();
+                } elseif ($request->boolean('remove_cover')) {
+                    $post->forceFill(['cover_media_id' => null])->save();
+                }
+
+                return $result;
+            });
+        } catch (Throwable $e) {
+            if ($cover !== null) {
+                $uploads->delete($cover);
             }
 
-            $result = $editor->save($post, $attributes, $request->validated('status'), $request->boolean('english_confirmed'), $request->user());
+            throw $e;
+        }
 
-            if ($post->status === NewsStatus::Published && $post->published_at === null) {
-                $post->forceFill(['published_at' => now()])->save();
-            }
+        if ($previous !== null && $previous->id !== $post->cover_media_id) {
+            $this->deleteUnusedCover($previous, $uploads);
+        }
 
-            return $result;
-        });
+        return $result;
+    }
+
+    /**
+     * @param  array<string, string|null>  $title  the post title, which describes the photo for screen readers
+     */
+    private function uploadCover(NewsRequest $request, array $title, MediaUploadService $uploads): Media
+    {
+        try {
+            return $uploads->upload($request->file('cover'), [
+                'alt' => array_filter($title),
+                'collection' => MediaCollection::News,
+            ], $request->user());
+        } catch (ValidationException $e) {
+            // The upload service reports on "file"; the form shows errors next to the cover field.
+            throw ValidationException::withMessages(['cover' => collect($e->errors())->flatten()->first()]);
+        }
+    }
+
+    private function deleteUnusedCover(?Media $cover, MediaUploadService $uploads): void
+    {
+        if ($cover !== null && ! NewsPost::query()->where('cover_media_id', $cover->id)->exists()) {
+            $uploads->delete($cover);
+        }
     }
 
     private function previewUrl(NewsPost $post): ?string
@@ -165,11 +219,11 @@ class NewsController extends Controller
     }
 
     /**
-     * @return array{id: int, url: string, alt: string}
+     * @return array{url: string, alt: string}
      */
     private function coverPreview(Media $media): array
     {
-        return ['id' => $media->id, 'url' => $media->variantUrl('sm'), 'alt' => (string) $media->getTranslation('alt', 'sr')];
+        return ['url' => $media->variantUrl('sm'), 'alt' => (string) $media->getTranslation('alt', 'sr')];
     }
 
     /**

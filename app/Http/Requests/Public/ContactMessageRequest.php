@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Content\Clubs;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,7 @@ class ContactMessageRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\/\s.-]{6,40}$/'],
             'subject' => ['nullable', 'string', 'max:160'],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
-            'location_id' => ['nullable', 'integer', Rule::exists('locations', 'id')],
+            'location_id' => ['nullable', 'integer', Rule::in(app(Clubs::class)->ids())],
             'consent' => ['accepted'],
             'website' => ['nullable', 'string', 'max:255'],
         ];

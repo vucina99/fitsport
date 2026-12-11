@@ -2,22 +2,18 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Redirect;
-use App\Services\ContentCache;
+use App\Content\ContentFiles;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
-use Throwable;
 
 /**
- * Answers old-site URLs from the redirects table (managed in the CMS) and
- * strips trailing slashes, before routing. Single hop, never a chain.
+ * Answers old-site URLs from resources/content/redirects.php and strips
+ * trailing slashes, before routing. Single hop, never a chain.
  */
 class HandleRedirects
 {
-    public function __construct(private readonly ContentCache $cache) {}
+    public function __construct(private readonly ContentFiles $files) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -27,48 +23,47 @@ class HandleRedirects
 
         $rawPath = '/'.ltrim($request->getPathInfo(), '/');
 
-        // The redirect table is checked first (with the normalized path) so
+        // The redirect list is checked first (with the normalized path) so
         // "/politika-kolacica/" goes straight to "/kolacici" in a single hop.
         // The web server does not strip slashes itself (see public/.htaccess).
-        $map = $request->is('admin', 'admin/*') ? [] : $this->map();
-        $path = Redirect::normalizePath($rawPath);
-
-        if (isset($map[$path])) {
-            [$to, $status, $id] = $map[$path];
-            Redirect::query()->whereKey($id)->update(['hits' => DB::raw('hits + 1'), 'last_hit_at' => now()]);
-
-            return redirect()->to($to, $status);
+        $target = $request->is('admin', 'admin/*') ? null : ($this->map()[self::normalizePath($rawPath)] ?? null);
+        if ($target !== null) {
+            return redirect()->to($target, 301);
         }
 
         // "/cenovnik/" -> "/cenovnik" (the old site did the same with 308).
         if ($rawPath !== '/' && str_ends_with($rawPath, '/')) {
-            $target = rtrim($rawPath, '/');
             $query = $request->getQueryString();
 
-            return redirect()->to($target.($query ? '?'.$query : ''), 301);
+            return redirect()->to(rtrim($rawPath, '/').($query ? '?'.$query : ''), 301);
         }
 
         return $next($request);
     }
 
+    /** "/path" without a trailing slash or query string, URL-decoded. */
+    public static function normalizePath(string $path): string
+    {
+        $path = parse_url($path, PHP_URL_PATH) ?: '/';
+        $path = '/'.ltrim(rawurldecode($path), '/');
+
+        return $path === '/' ? '/' : rtrim($path, '/');
+    }
+
     /**
-     * @return array<string, array{0: string, 1: int, 2: int}>
+     * @return array<string, string> normalized old path => new path
      */
     private function map(): array
     {
-        try {
-            return $this->cache->remember('redirects.map', function () {
-                if (! Schema::hasTable('redirects')) {
-                    return [];
-                }
+        $map = [];
 
-                return Redirect::query()->active()->get(['id', 'from_path', 'to_path', 'status_code'])
-                    ->mapWithKeys(fn (Redirect $r) => [$r->from_path => [$r->to_path, $r->status_code, $r->id]])
-                    ->all();
-            });
-        } catch (Throwable) {
-            // A missing table or cache backend must never take the public site down.
-            return [];
+        foreach ($this->files->get('redirects') as $from => $to) {
+            $from = self::normalizePath($from);
+            if ($from !== self::normalizePath($to)) {
+                $map[$from] = $to;
+            }
         }
+
+        return $map;
     }
 }

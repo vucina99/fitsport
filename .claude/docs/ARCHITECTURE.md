@@ -36,51 +36,47 @@ Decided 2026-11-21 by the lead agent. Change only through the lead agent.
 | terms | `/uslovi-koriscenja` | `/en/terms` |
 
 - Route names: `sr.{key}` and `en.{key}`. `sitemap.xml` and `robots.txt` are dynamic routes. Admin lives under `/admin` (Serbian UI, not localized), route names `admin.*`.
-- Old-site URLs are handled by the `redirects` table + `HandleRedirects` middleware (301, no chains).
+- Old-site URLs are handled by `resources/content/redirects.php` + `HandleRedirects` middleware (301, no chains).
+
+## Content in code (owner, 03.12.2026)
+- The site's content is not edited in the admin and has no database tables: clubs (`clubs.php`), page copy (`pages.php`), FAQ (`faq.php`), prices (`pricing.php`), programmes and coaches (`programmes.php`), the fixed weekly timetable (`timetable.php`), club photos (`gallery.php`, files in `public/img/big` and `public/img/oct`), partners, site contact details and profiles (`site.php`) and old-URL redirects (`redirects.php`), all in `resources/content`. Changes go through code and a deploy.
+- `app/Content` reads them: `ContentFiles` (singleton, one `require` per file per request; tests replace a file with `set()`), `Clubs`/`Club`, `Gallery`/`Photo`, `Pages`/`Page` (also FAQ and partners), `PriceList`/`PricePlan`, `Programmes`/`Programme`, `Timetable`/`ClassSlot`, `SiteSettings`. `PublicPresenter` turns them into the same props the Vue pages always had.
+- Club photos: the grid loads `sm/` (480 px) and `md/` (960 px) copies written by `php artisan fitsport:photo-sizes`; only the lightbox loads the full photo.
+- The timetable is the same every week: the schedule shows it on the current week's dates, with filters but no week navigation.
+- Club ids in `clubs.php` are stable: contact messages and complaints store them in `location_id`.
 
 ## Content visibility rules (critical)
-- Every publishable model has `status` (`draft` | `published`, news also `scheduled`) and `is_demo` (bool, sample data that must be replaced).
-- `config('fitsport.show_demo_content')` (env `FITSPORT_SHOW_DEMO`, default `true` only when `APP_ENV=local`) controls whether demo records render publicly. Admins always see demo/draft previews. When rendered, demo content carries a visible DEMO label.
-- Locations additionally have `is_verified` and `is_indexable`. Demo locations (Nova Misa, Zagrebačka): `status=draft`, `is_demo=true`, `is_verified=false`, `is_indexable=false`, no lat/lng, no map URL. Never in sitemap, JSON-LD, or production navigation.
+- Rows marked `'hidden' => true` (FAQ, partners, programmes, coaches) wait for the owner and never render; their `note` says what to confirm.
+- A club with `'verified' => false` (Misa) is public and in the menu, but noindex, without map link, ExerciseGym markup or sitemap entry, and its prices count as demo.
+- `config('fitsport.show_demo_content')` (env `FITSPORT_SHOW_DEMO`, default `true` only when `APP_ENV=local`) controls whether demo content renders publicly: sample news and the prices of an unverified club. Demo content carries a visible DEMO label.
 - Any page that renders demo content gets `noindex, nofollow`.
-- JSON-LD `ExerciseGym` only for `is_verified && status=published && !is_demo` locations. Organization JSON-LD only from verified settings.
+- JSON-LD `ExerciseGym` only for verified clubs. Organization JSON-LD only from values listed under `verified` in `site.php`.
+- English pages from `resources/content` are indexed with hreflang and in the sitemap while `config('seo.english_approved')` (env `FITSPORT_ENGLISH_APPROVED`, default true since the owner's approval on 12.12.2026) is on; off keeps them noindex.
 
-## Translation workflow
-- Translatable models hold `translation_status`: `approved` | `needs_translation` | `machine_draft` | `needs_review`, plus `translation_reviewed_at`, `translation_reviewed_by`.
+## Translation workflow (news posts)
+- News posts hold `translation_status`: `approved` | `needs_translation` | `machine_draft` | `needs_review`, plus `translation_reviewed_at`, `translation_reviewed_by`.
 - `App\Contracts\TranslationProvider` (`isConfigured(): bool`, `translate(array $texts, string $from, string $to): array`). Bindings: `NullTranslationProvider` (default, not configured) and `AnthropicTranslationProvider` (env `TRANSLATION_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, `ANTHROPIC_TRANSLATION_MODEL`).
-- `App\Services\Translation\TranslationWorkflow::afterSave(Model $model, array $changedSourceFields, bool $englishEdited, bool $englishConfirmed)`:
+- `App\Services\Translation\TranslationWorkflow`:
   - SR changed, EN not edited: status `needs_translation`; if provider configured dispatch `TranslateContentJob` (queued) which writes EN drafts and sets `machine_draft`. Never sets `approved`.
   - EN edited and editor ticked confirmation: `approved` (+ reviewer/time).
   - EN edited without confirmation: `needs_review`.
-- Publishing (`status=published`) requires `translation_status=approved`; enforced in FormRequests/services.
-- Public EN rendering of a record that is not `approved`: EN text is shown, but the EN page is `noindex` and EN hreflang alternates are omitted for that page (SR stays indexable).
-- Seeded EN copy was written by the AI lead agent, so it is seeded `needs_review` (honest), SR is source of truth.
+- Publishing a post requires `translation_status=approved` (`PublishGuard`, `ContentEditor`).
+- A post whose English is not approved shows its English text, but the EN page is `noindex` without hreflang.
 
 ## Data model (tables)
-- `users`: + `role` (string, default `admin`), `is_active` bool, `last_login_at`. No registration routes at all.
-- `locations`: slug(unique), name*, tagline*, intro*, story* (rich HTML), highlights* (json list of {title,text}), amenities* (json list of strings), address_line, city, postal_code, phone, email, latitude/longitude (nullable decimal 10,7), map_url (nullable), status, is_demo, is_verified, is_indexable, verification_note, verified_at, verified_by, seo_title*, seo_description*, hero_media_id, accent (string: `orange`|`teal`|`ink`, for per-location art direction), sort_order, translation fields. Index (status, sort_order).
-- `opening_hours`: location_id, day_of_week (1=Mon..7=Sun), opens_at, closes_at (time), is_closed, note*. Unique (location_id, day_of_week).
-- `price_categories`: slug(unique), name*, description*, sort_order.
-- `price_plans`: location_id, price_category_id, name*, description*, conditions*, price (unsigned int, RSD), unit (`month`|`day`|`session`|`package`|`period`), valid_from (date), valid_until (nullable date), is_featured, is_demo, needs_confirmation, confirmation_note, status, sort_order, translation fields. Index (location_id, status, sort_order).
-- `training_types`: slug(unique), name*, summary*, description*, intensity (1-3), duration_minutes, status, is_demo, sort_order, translation fields.
-- `trainers`: slug, name (string), role*, bio*, photo_media_id, is_demo, status, sort_order, translation fields.
-- `class_sessions` (concrete occurrences): location_id, training_type_id, trainer_id (nullable), series_uuid (nullable, groups weekly repeats), starts_at, ends_at (stored UTC; created from Europe/Belgrade local time so DST is correct), capacity (nullable), is_full, status (`scheduled`|`cancelled`), cancellation_reason*, is_demo, note*. Index (location_id, starts_at), (status, starts_at).
-- `pages`: key(unique, one of the page keys above), title*, lead*, body* (rich HTML), seo_title*, seo_description*, status, is_indexable, requires_legal_approval, legal_approved_at, translation fields.
+Only what changes day to day lives in the database:
+- `users`: + `role` (`admin`|`editor`|`reception`), `is_active` bool, `last_login_at`. No registration routes at all.
 - `news_posts`: slug* (json, unique per locale enforced in app), title*, excerpt*, body*, cover_media_id, status (`draft`|`scheduled`|`published`), published_at, author_id, is_demo, seo_title*, seo_description*, translation fields. Index (status, published_at).
-- `faqs`: question*, answer*, category (string), sort_order, status, translation fields.
-- `partners`: name, description*, benefit*, url, logo_media_id, sort_order, status, is_demo, translation fields.
-- `media`: disk, path, variants (json: {sm, md, lg} webp paths), mime, size, width, height, alt*, caption*, credit, license, source_url, is_demo, collection (`gallery`|`hero`|`news`|`partner`|`trainer`|`general`), location_id (nullable), sort_order, uploaded_by.
-- `contact_messages`: name, email, phone, subject, message, location_id, locale, consent_at, ip_hash (sha256 with app key, never raw IP), status (`new`|`read`|`archived`), read_at. Prunable after `fitsport.retention.contact_months` (default 24).
-- `complaints`: reference (unique, e.g. `FS-2611-7Q4K`), type (`complaint`|`suggestion`|`praise`), name (nullable), email, phone (nullable), location_id (nullable), subject, message, locale, status (`new`|`in_review`|`resolved`|`closed`), priority (`low`|`normal`|`high`), assigned_to (nullable), resolved_at, consent_at, ip_hash. Prunable after `fitsport.retention.complaint_months` (default 36, closed/resolved only).
+- `media`: news covers only. disk, path, variants (json: {sm, md, lg} webp paths), mime, size, width, height, alt*, caption*, credit, license, source_url, is_demo, collection, sort_order, uploaded_by.
+- `contact_messages`: name, email, phone, subject, message, location_id (club id from `clubs.php`, no foreign key), locale, consent_at, ip_hash (sha256 with app key, never raw IP), status (`new`|`read`|`archived`), read_at. Prunable after `fitsport.retention.contact_months` (default 24).
+- `complaints`: reference (unique, e.g. `FS-2611-7Q4K`), type (`complaint`|`suggestion`|`praise`), name (nullable), email, phone (nullable), location_id (club id, nullable), subject, message, locale, status (`new`|`in_review`|`resolved`|`closed`), priority (`low`|`normal`|`high`), assigned_to (nullable), resolved_at, consent_at, ip_hash. Prunable after `fitsport.retention.complaint_months` (default 36, closed/resolved only).
 - `complaint_notes`: complaint_id, user_id, body, kind (`note`|`status_change`), meta json.
-- `redirects`: from_path (unique, string 255), to_path, status_code (301|302), hits, last_hit_at, is_active.
-- `settings`: key (unique), value (json). Site name, contact email/phone, socials, `analytics_id`, notification email.
-- `activity_logs`: user_id, action, subject_type, subject_id, description, properties (json, never complaint/contact message bodies), created_at.
+- `activity_logs`: user_id, action, subject_type, subject_id, description, properties (json, never complaint/contact message bodies), created_at. Written by `ActivityLogger`; there is no admin page for it.
 
 `*` = translatable JSON column.
 
 ## Caching
-- `App\Services\ContentCache`: `remember(string $key, Closure $cb)` with a version token; `flush()` bumps the version. A model observer on every content model calls `flush()` on saved/deleted. Public read services use it. SSR re-renders per request, so data invalidation is enough.
+- Content files are plain PHP arrays: OPcache keeps them compiled and `ContentFiles` reads each once per request, so there is no content cache to invalidate. The sitemap is built per request.
 
 ## Public props contract (every Inertia public page)
 Shared: `locale`, `alternates` ({sr, en} URLs or null), `nav` (grouped menu with resolved URLs and `active` key), `site` (name, phone, email, socials), `t` (UI strings dictionary for the locale), `flash`, `showDemo`, `auth.user` (admin only, minimal).

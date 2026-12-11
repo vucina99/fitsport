@@ -72,26 +72,45 @@
                 </nav>
 
                 <aside class="fs-drawer__aside">
+                    <Link :href="$url('one-pass')" class="fs-drawer__onepass" :tabindex="open ? 0 : -1">
+                        <OnePassLogo tone="dark" decorative />
+                        <span>{{ $t('one_pass.drawer_promo') }}</span>
+                        <ArrowIcon class-name="fs-navlink__arrow" />
+                    </Link>
+                    <button
+                        type="button"
+                        class="fs-drawer__app"
+                        aria-haspopup="dialog"
+                        :tabindex="open ? 0 : -1"
+                        @click="openApp"
+                    >
+                        <span class="fs-drawer__app-icon" aria-hidden="true">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                focusable="false"
+                            >
+                                <path d="M7 2h10v20H7z" />
+                                <path d="M11 18h2" />
+                                <path d="M10 7h4v4h-4z" />
+                            </svg>
+                        </span>
+                        <span class="fs-drawer__app-text">
+                            <strong>{{ $t('drawer.app_title') }}</strong>
+                            <span>{{ $t('drawer.app_text') }}</span>
+                        </span>
+                        <span class="fs-drawer__app-stores" aria-hidden="true">
+                            <FaIcon :icon="appleIcon" class-name="fs-drawer__app-store" />
+                            <FaIcon :icon="playIcon" class-name="fs-drawer__app-store" />
+                        </span>
+                    </button>
                     <div class="fs-drawer__card">
                         <h2>{{ $t('locations.all_clubs') }}</h2>
                         <ClubList :tabindex="open ? 0 : -1" />
-                    </div>
-                    <Link :href="$url('contact')" class="fs-btn" :tabindex="open ? 0 : -1">
-                        {{ $t('drawer.cta') }}
-                        <ArrowIcon />
-                    </Link>
-                    <div class="fs-drawer__legal">
-                        <Link :href="$url('privacy')" :tabindex="open ? 0 : -1">{{ $t('nav.privacy') }}</Link>
-                        <Link :href="$url('cookies')" :tabindex="open ? 0 : -1">{{ $t('nav.cookies') }}</Link>
-                        <button
-                            type="button"
-                            class="fs-linkbtn"
-                            aria-haspopup="dialog"
-                            :tabindex="open ? 0 : -1"
-                            @click="openCookieSettings"
-                        >
-                            {{ $t('consent.open_settings') }}
-                        </button>
                     </div>
                 </aside>
             </div>
@@ -100,12 +119,15 @@
 </template>
 
 <script lang="ts">
+import { faApple, faGooglePlay } from '@fortawesome/free-brands-svg-icons';
 import { Link } from '@inertiajs/vue3';
 import { defineComponent } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
-import { openCookieSettings } from '@/lib/consent';
+import FaIcon from '@/components/ui/FaIcon.vue';
+import { openAppDownload } from '@/lib/app-download';
 import ClubList from './ClubList.vue';
 import LanguageSwitch from './LanguageSwitch.vue';
+import OnePassLogo from './OnePassLogo.vue';
 import type { NavGroup, SiteInfo } from '@/types/models';
 
 const FOCUSABLE =
@@ -117,11 +139,14 @@ const FOCUSABLE =
  */
 export default defineComponent({
     name: 'SiteDrawer',
-    components: { Link, LanguageSwitch, ArrowIcon, ClubList },
+    components: { Link, LanguageSwitch, ArrowIcon, ClubList, FaIcon, OnePassLogo },
     props: {
         open: { type: Boolean, required: true },
     },
     emits: ['close'],
+    data() {
+        return { appleIcon: faApple, playIcon: faGooglePlay };
+    },
     computed: {
         groups(): NavGroup[] {
             return this.$page.props.nav ?? [];
@@ -143,11 +168,11 @@ export default defineComponent({
         },
         /**
          * Close the menu first; the layout then returns focus to the menu button,
-         * which becomes the place focus goes back to when the cookie dialog closes.
+         * which becomes the place focus goes back to when the app dialog closes.
          */
-        openCookieSettings(): void {
+        openApp(): void {
             this.close();
-            window.setTimeout(openCookieSettings, 0);
+            window.setTimeout(openAppDownload, 0);
         },
         onKeydown(event: KeyboardEvent): void {
             if (!this.open) {

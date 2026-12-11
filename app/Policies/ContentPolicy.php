@@ -8,10 +8,9 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Shared policy for CMS content models (locations, prices, trainings, pages,
- * news, FAQ, partners, media). Active administrators and editors may manage
- * content; reception may not. Publishing additionally passes PublishGuard.
- * Settings and redirects use SiteSettingsPolicy (administrators only).
+ * Policy for news posts and their cover images. Active administrators and
+ * editors may manage them; reception may not. Publishing additionally passes
+ * PublishGuard.
  */
 class ContentPolicy
 {

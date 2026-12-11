@@ -90,7 +90,6 @@ const NO_PERMISSIONS: AdminPermissions = {
     manageContent: false,
     manageUsers: false,
     useInbox: false,
-    manageSettings: false,
 };
 
 /**
@@ -136,26 +135,6 @@ export default defineComponent({
             return [
                 { label: 'Pregled', items: [{ label: 'Kontrolna tabla', route: 'admin.dashboard' }] },
                 {
-                    label: 'Sadržaj',
-                    items: [
-                        { label: 'Lokacije', route: 'admin.locations.index', requires: 'manageContent' },
-                        { label: 'Stranice', route: 'admin.pages.index', requires: 'manageContent' },
-                        { label: 'Novosti', route: 'admin.news.index', requires: 'manageContent' },
-                        { label: 'FAQ', route: 'admin.faqs.index', requires: 'manageContent' },
-                        { label: 'Partneri', route: 'admin.partners.index', requires: 'manageContent' },
-                        { label: 'Mediji i galerija', route: 'admin.media.index', requires: 'manageContent' },
-                    ],
-                },
-                {
-                    label: 'Ponuda',
-                    items: [
-                        { label: 'Cenovnik', route: 'admin.prices.index', requires: 'manageContent' },
-                        { label: 'Programi', route: 'admin.training-types.index', requires: 'manageContent' },
-                        { label: 'Treneri', route: 'admin.trainers.index', requires: 'manageContent' },
-                        { label: 'Raspored', route: 'admin.sessions.index', requires: 'manageContent' },
-                    ],
-                },
-                {
                     label: 'Prijemno sanduče',
                     items: [
                         {
@@ -173,14 +152,12 @@ export default defineComponent({
                     ],
                 },
                 {
-                    label: 'Podešavanja',
-                    items: [
-                        { label: 'Prevodi', route: 'admin.translations.index', requires: 'manageContent' },
-                        { label: 'SEO i preusmerenja', route: 'admin.redirects.index', requires: 'manageSettings' },
-                        { label: 'Podešavanja sajta', route: 'admin.settings.edit', requires: 'manageSettings' },
-                        { label: 'Korisnici', route: 'admin.users.index', requires: 'manageUsers' },
-                        { label: 'Dnevnik aktivnosti', route: 'admin.activity.index', requires: 'manageSettings' },
-                    ],
+                    label: 'Sadržaj',
+                    items: [{ label: 'Novosti', route: 'admin.news.index', requires: 'manageContent' }],
+                },
+                {
+                    label: 'Nalozi',
+                    items: [{ label: 'Korisnici', route: 'admin.users.index', requires: 'manageUsers' }],
                 },
             ];
         },

@@ -39,7 +39,7 @@ class ComplaintReceivedMail extends Mailable implements ShouldQueue
             with: [
                 'reference' => $this->complaint->reference,
                 'typeLabel' => $this->complaint->type->label(),
-                'locationName' => $this->complaint->location?->getTranslation('name', 'sr'),
+                'locationName' => $this->complaint->club()?->name('sr'),
                 'receivedAt' => $this->complaint->created_at?->setTimezone(config('fitsport.timezone'))->format('d.m.Y. H:i'),
                 'adminUrl' => Route::has('admin.complaints.show') ? route('admin.complaints.show', $this->complaint) : url('/admin'),
             ],

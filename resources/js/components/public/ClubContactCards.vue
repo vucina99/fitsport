@@ -1,68 +1,76 @@
 <template>
-    <div class="fs-clubcards">
-        <div v-if="location.address" class="fs-way">
-            <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.pin" /></span>
-            <span>
-                <small>{{ $t('locations.address') }}</small>
-                <strong>{{ location.address }}</strong>
-                <a
-                    v-if="location.mapUrl"
-                    :href="location.mapUrl"
-                    class="fs-clubcards__link"
-                    rel="noopener"
-                    target="_blank"
-                >
-                    {{ $t('locations.open_maps') }}
-                </a>
-            </span>
-        </div>
-
-        <a v-if="location.phone && location.phoneHref" :href="location.phoneHref" class="fs-way">
-            <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.phone" /></span>
-            <span>
-                <small>{{ $t('locations.phone') }}</small>
-                <strong class="tabular">{{ location.phone }}</strong>
-            </span>
-            <ArrowIcon class-name="fs-way__arrow" />
-        </a>
-
-        <div v-if="hoursLine" class="fs-way">
-            <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.clock" /></span>
-            <span>
-                <small>
-                    {{ $t('locations.hours') }}
-                    <template v-if="site?.sharedHours"> · {{ $t('footer.hours_all') }}</template>
-                </small>
-                <strong class="tabular">{{ hoursLine }}</strong>
-                <span v-if="openNow !== null" class="fs-clubcards__status" :class="{ 'is-open': openNow }">
-                    <span class="fs-clubcards__dot" aria-hidden="true"></span>
-                    {{ openNow ? $t('locations.open_now') : $t('locations.closed_now') }}
+    <div>
+        <div class="fs-clubcards">
+            <a
+                v-if="location.address && location.mapsHref"
+                :href="location.mapsHref"
+                class="fs-way"
+                target="_blank"
+                rel="noopener"
+                data-maps
+            >
+                <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.pin" /></span>
+                <span>
+                    <small>{{ $t('locations.address') }}</small>
+                    <strong>{{ location.address }}</strong>
+                    <span class="fs-clubcards__link">{{ $t('locations.open_maps') }}</span>
+                    <span class="visually-hidden">, {{ $t('locations.maps_hint') }}</span>
                 </span>
-            </span>
+                <ArrowIcon class-name="fs-way__arrow" />
+            </a>
+            <div v-else-if="location.address" class="fs-way">
+                <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.pin" /></span>
+                <span>
+                    <small>{{ $t('locations.address') }}</small>
+                    <strong>{{ location.address }}</strong>
+                </span>
+            </div>
+
+            <a v-if="location.phone && location.phoneHref" :href="location.phoneHref" class="fs-way">
+                <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.phone" /></span>
+                <span>
+                    <small>{{ $t('locations.phone') }}</small>
+                    <strong class="tabular">{{ location.phone }}</strong>
+                </span>
+                <ArrowIcon class-name="fs-way__arrow" />
+            </a>
+
+            <div v-if="hoursLine" class="fs-way">
+                <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.clock" /></span>
+                <span>
+                    <small>
+                        {{ $t('locations.hours') }}
+                        <template v-if="site?.sharedHours"> · {{ $t('footer.hours_all') }}</template>
+                    </small>
+                    <strong class="tabular">{{ hoursLine }}</strong>
+                    <span v-if="openNow !== null" class="fs-clubcards__status" :class="{ 'is-open': openNow }">
+                        <span class="fs-clubcards__dot" aria-hidden="true"></span>
+                        {{ openNow ? $t('locations.open_now') : $t('locations.closed_now') }}
+                    </span>
+                </span>
+            </div>
+
+            <a v-if="email" :href="`mailto:${email}`" class="fs-way">
+                <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.mail" /></span>
+                <span>
+                    <small>{{ email === site?.email ? $t('contact.general_title') : $t('locations.email') }}</small>
+                    <strong>{{ email }}</strong>
+                </span>
+                <ArrowIcon class-name="fs-way__arrow" />
+            </a>
         </div>
 
-        <a v-if="location.email" :href="`mailto:${location.email}`" class="fs-way">
-            <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.mail" /></span>
-            <span>
-                <small>{{ $t('locations.email') }}</small>
-                <strong>{{ location.email }}</strong>
-            </span>
-            <ArrowIcon class-name="fs-way__arrow" />
-        </a>
-
-        <div v-if="hasSocials" class="fs-way fs-way--social">
-            <span class="fs-way__icon" aria-hidden="true"><FaIcon :icon="icons.share" /></span>
-            <span>
-                <small>{{ $t('footer.follow') }}</small>
-                <SocialLinks variant="light" />
-            </span>
+        <!-- Same as the contact page: a plain heading and the icons, not another card. -->
+        <div v-if="hasSocials" class="fs-contact__social">
+            <h3>{{ $t('footer.follow') }}</h3>
+            <SocialLinks variant="light" />
         </div>
     </div>
 </template>
 
 <script lang="ts">
 import { faClock, faEnvelope } from '@fortawesome/free-regular-svg-icons';
-import { faLocationDot, faPhone, faShareNodes } from '@fortawesome/free-solid-svg-icons';
+import { faLocationDot, faPhone } from '@fortawesome/free-solid-svg-icons';
 import { defineComponent, type PropType } from 'vue';
 import SocialLinks from '@/components/public/SocialLinks.vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
@@ -80,7 +88,7 @@ function belgradeTime(): string {
     }).format(new Date());
 }
 
-/** Address, phone, hours, email and social profiles of one club, styled like the contact page. */
+/** Address, phone, hours and email of one club as cards, then the social profiles, styled like the contact page. */
 export default defineComponent({
     name: 'ClubContactCards',
     components: { ArrowIcon, FaIcon, SocialLinks },
@@ -89,13 +97,17 @@ export default defineComponent({
     },
     data() {
         return {
-            icons: { pin: faLocationDot, phone: faPhone, clock: faClock, mail: faEnvelope, share: faShareNodes },
+            icons: { pin: faLocationDot, phone: faPhone, clock: faClock, mail: faEnvelope },
             openNow: null as boolean | null,
         };
     },
     computed: {
         site(): SiteInfo | undefined {
             return this.$page.props.site;
+        },
+        /** The club's own address, or the general Fit Sport one, as on the contact page. */
+        email(): string | null {
+            return this.location.email || this.site?.email || null;
         },
         hasSocials(): boolean {
             return (this.site?.socials ?? []).length > 0;

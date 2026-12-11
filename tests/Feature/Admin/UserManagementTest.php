@@ -380,13 +380,13 @@ class UserManagementTest extends TestCase
         $editor = User::factory()->editor()->create(['email' => 'urednik@example.test', 'password' => self::NEW_PASSWORD]);
 
         // The editor is signed in and working.
-        $this->actingAs($editor)->get('/admin/faqs')->assertOk();
+        $this->actingAs($editor)->get('/admin/news')->assertOk();
 
         // An admin deactivates the account meanwhile.
         $this->actingAs($admin)->post("/admin/users/{$editor->id}/deactivate")->assertRedirect();
 
         // The editor's next request ends the session.
-        $this->actingAs($editor->refresh())->get('/admin/faqs')->assertRedirect('/admin/login');
+        $this->actingAs($editor->refresh())->get('/admin/news')->assertRedirect('/admin/login');
         $this->assertGuest();
 
         // And signing in again fails with the generic message.

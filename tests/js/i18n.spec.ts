@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, dayMonth, isoWeekday, todayInBelgrade } from '@/lib/dates';
-import { buildUrl, interpolate, translate } from '@/lib/i18n';
+import { buildUrl, interpolate, keepTogether, translate } from '@/lib/i18n';
 
 describe('i18n helpers', () => {
     it('translates known keys and falls back to the key', () => {
@@ -12,6 +12,18 @@ describe('i18n helpers', () => {
         expect(interpolate('Nedelja :from - :to', { from: '23.11.', to: '29.11.2026.' })).toBe(
             'Nedelja 23.11. - 29.11.2026.',
         );
+    });
+
+    it('keeps brand names, units and phone numbers on one line', () => {
+        const nb = '\u00A0';
+        expect(keepTogether('Kako se plaća Fit Sport One Pass?')).toBe(`Kako se plaća Fit${nb}Sport One${nb}Pass?`);
+        expect(keepTogether('Tae Bo ili HIIT, 1.100 m², 3.000 RSD')).toBe(
+            `Tae${nb}Bo ili HIIT, 1.100${nb}m², 3.000${nb}RSD`,
+        );
+        expect(keepTogether('Pozovi +381 64 58 08 173.')).toBe(`Pozovi +381${nb}64${nb}58${nb}08${nb}173.`);
+        // Only the gaps inside the names change; other words still wrap normally.
+        expect(keepTogether('One more pass at Big Fashion')).toBe(`One more pass at Big${nb}Fashion`);
+        expect(translate({ cta: 'Pitaj za Fit Sport One Pass' }, 'cta')).toBe(`Pitaj za Fit${nb}Sport One${nb}Pass`);
     });
 
     it('builds localized URLs from route patterns', () => {

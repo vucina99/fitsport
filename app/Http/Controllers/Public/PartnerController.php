@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Models\Partner;
 use Inertia\Response;
 
 class PartnerController extends PublicController
@@ -11,11 +10,12 @@ class PartnerController extends PublicController
     {
         $locale = $this->locale();
         $page = $this->pageRecord('partners');
-        $partners = Partner::query()->visibleToPublic()->ordered()->with('logo')->get();
+        $partners = $this->pages->partners();
 
-        return $this->render('public/Partners', $this->pageSeo('partners', $page, hasDemoContent: $partners->contains('is_demo', true) || $partners->isEmpty()), [
+        // An empty partner page is not worth indexing.
+        return $this->render('public/Partners', $this->pageSeo('partners', $page, hasDemoContent: $partners === []), [
             'page' => $this->presenter->page($page, $locale),
-            'partners' => $partners->map(fn (Partner $p) => $this->presenter->partner($p, $locale))->all(),
+            'partners' => array_map(fn (array $partner) => $this->presenter->partner($partner, $locale), $partners),
         ]);
     }
 }

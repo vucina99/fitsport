@@ -48,7 +48,7 @@ export interface ArtImage {
 }
 
 /**
- * Image frame. Shows a real photo when one is approved in the CMS, otherwise a quiet
+ * Image frame. Shows a real photo when there is one, otherwise a quiet
  * brand surface with the FS monogram. It never pretends to be a photo of a real venue.
  * `variant` and `tone` are kept for compatibility with existing callers.
  */

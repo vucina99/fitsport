@@ -3,7 +3,6 @@
 namespace Tests\Feature\Public;
 
 use App\Support\LocalizedRoutes;
-use Database\Seeders\DatabaseSeeder;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class StaticPagesSeoTest extends PublicTestCase
@@ -85,9 +84,9 @@ class StaticPagesSeoTest extends PublicTestCase
         }
     }
 
-    public function test_seeded_content_has_unique_titles_and_canonicals(): void
+    public function test_site_content_has_unique_titles_and_canonicals(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        // The real copy from resources/content.
         config(['seo.allow_indexing' => true]);
 
         foreach (LocalizedRoutes::LOCALES as $locale) {
@@ -100,14 +99,14 @@ class StaticPagesSeoTest extends PublicTestCase
                 $titles[$key] = $this->title($response);
             }
 
-            $this->assertSame(count($titles), count(array_unique($titles)), "duplicate seeded <title> in {$locale}");
+            $this->assertSame(count($titles), count(array_unique($titles)), "duplicate <title> in {$locale}");
         }
     }
 
     #[DataProvider('staticRoutes')]
     public function test_approved_page_has_reciprocal_hreflang_when_indexing_is_on(string $key, string $locale): void
     {
-        // createPages() builds legal pages without requires_legal_approval, i.e. legally approved copy.
+        // createPages() builds legal pages without legal_draft, i.e. legally approved copy.
         config(['seo.allow_indexing' => true]);
         $this->createPages();
         $this->createListingContent();
@@ -146,7 +145,7 @@ class StaticPagesSeoTest extends PublicTestCase
     {
         config(['seo.allow_indexing' => true]);
         $this->createPages(overrides: [
-            'privacy' => ['requires_legal_approval' => true, 'legal_approved_at' => null],
+            'privacy' => ['legal_draft' => true],
         ]);
 
         $response = $this->get(LocalizedRoutes::url('privacy', 'sr'));
@@ -172,9 +171,11 @@ class StaticPagesSeoTest extends PublicTestCase
         }
     }
 
-    public function test_draft_page_returns_404_for_guests(): void
+    public function test_page_without_copy_returns_404(): void
     {
-        $this->createPages(overrides: ['corporate' => ['status' => 'draft']]);
+        $pages = $this->createPages();
+        unset($pages['corporate']);
+        $this->useContent('pages', $pages);
 
         $this->get(LocalizedRoutes::url('corporate', 'sr'))->assertNotFound();
         $this->get(LocalizedRoutes::url('corporate', 'en'))->assertNotFound();

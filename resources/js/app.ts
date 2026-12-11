@@ -7,6 +7,7 @@ import '../css/base.css';
 import '../css/layout.css';
 import '../css/components.css';
 import '../css/pages.css';
+import '../css/onepass.css';
 import '../css/content.css';
 import '../css/consent.css';
 import { createInertiaApp } from '@inertiajs/vue3';

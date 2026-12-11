@@ -24,26 +24,16 @@ return new class extends Migration
             $table->string('source_url', 2048)->nullable();
             $table->boolean('is_demo')->default(false);
             $table->string('collection', 20)->default('general');
-            $table->foreignId('location_id')->nullable()->constrained()->nullOnDelete();
             $table->unsignedSmallInteger('sort_order')->default(0);
             $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
 
             $table->index(['collection', 'sort_order']);
-            $table->index(['location_id', 'sort_order']);
-        });
-
-        Schema::table('locations', function (Blueprint $table) {
-            $table->foreign('hero_media_id')->references('id')->on('media')->nullOnDelete();
         });
     }
 
     public function down(): void
     {
-        Schema::table('locations', function (Blueprint $table) {
-            $table->dropForeign(['hero_media_id']);
-        });
-
         Schema::dropIfExists('media');
     }
 };

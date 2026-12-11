@@ -9,7 +9,6 @@ use App\Mail\ComplaintReceivedMail;
 use App\Models\ActivityLog;
 use App\Models\Complaint;
 use App\Models\ComplaintNote;
-use App\Models\Location;
 use App\Models\User;
 use App\Services\Complaints\ComplaintService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,15 +54,16 @@ class ComplaintServiceTest extends TestCase
         Mail::fake();
         config(['fitsport.notifications.complaint_email' => 'uprava@example.com']);
         $this->travelTo(now()->setDate(2026, 11, 21));
-        $location = Location::factory()->create();
-
-        $complaint = $this->service->submit($this->data(['location_id' => $location->id, 'type' => 'suggestion', 'locale' => 'en']), $this->request());
+        // Club 2 in resources/content/clubs.php is Misa.
+        $complaint = $this->service->submit($this->data(['location_id' => 2, 'type' => 'suggestion', 'locale' => 'en']), $this->request());
 
         $this->assertMatchesRegularExpression('/^FS-2611-[2-9A-HJ-KM-NP-Z]{4}$/', $complaint->reference);
         $this->assertSame(ComplaintType::Suggestion, $complaint->type);
         $this->assertSame(ComplaintStatus::New, $complaint->status);
         $this->assertSame(ComplaintPriority::Normal, $complaint->priority);
         $this->assertSame('en', $complaint->locale);
+        $this->assertSame(2, $complaint->fresh()->location_id);
+        $this->assertSame('Misa', $complaint->club()?->name('sr'));
         $this->assertNotNull($complaint->consent_at);
         $this->assertSame(hash_hmac('sha256', '203.0.113.7', config('app.key')), $complaint->ip_hash);
         $this->assertStringNotContainsString('203.0.113.7', json_encode($complaint->getAttributes()));
@@ -115,6 +115,14 @@ class ComplaintServiceTest extends TestCase
         $this->expectException(\ValueError::class);
 
         $this->service->submit($this->data(['type' => 'spam']), $this->request());
+    }
+
+    public function test_complaint_without_a_club_or_with_an_unknown_club_id_has_no_club(): void
+    {
+        Mail::fake();
+
+        $this->assertNull($this->service->submit($this->data(), $this->request())->club());
+        $this->assertNull(Complaint::factory()->create(['location_id' => 999])->club());
     }
 
     public function test_unknown_locale_falls_back_to_serbian(): void

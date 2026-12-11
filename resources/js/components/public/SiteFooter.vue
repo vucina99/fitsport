@@ -3,28 +3,19 @@
         <div class="container-xxl">
             <div class="fs-footer__top">
                 <div class="fs-footer__brand">
-                    <img
-                        src="/img/brand/logo-white-400.webp"
-                        alt="Fit Sport, Health and Fitness Club"
-                        width="190"
-                        height="73"
-                        loading="lazy"
-                    />
+                    <img src="/img/brand/logo-white-400.webp" alt="Fit Sport" width="190" height="73" loading="lazy" />
                     <p>{{ $t('footer.tagline') }}</p>
-                    <div class="fs-footer__reach">
-                        <p v-if="site.email" class="fs-footer__mail">
+                    <ul class="fs-footer__reach pt-2">
+                        <li v-if="site.email" class="fs-footer__mail">
                             <a :href="`mailto:${site.email}`">{{ site.email }}</a>
-                        </p>
-                        <div v-if="site.sharedHours">
-                            <h2>{{ $t('footer.hours') }}</h2>
-                            <p class="fs-footer__hours tabular">{{ site.sharedHours }}</p>
-                            <p class="fs-footer__note">{{ $t('footer.hours_all') }}</p>
-                        </div>
-                        <div v-if="site.socials.length">
-                            <h2>{{ $t('footer.follow') }}</h2>
+                        </li>
+                        <li v-if="site.sharedHours" class="fs-footer__hours tabular">
+                            <span class="visually-hidden">{{ $t('footer.hours') }}: </span>{{ site.sharedHours }}
+                        </li>
+                        <li v-if="site.socials.length" class="pt-4">
                             <SocialLinks />
-                        </div>
-                    </div>
+                        </li>
+                    </ul>
                 </div>
                 <nav :aria-label="$t('footer.explore')">
                     <h2>{{ $t('footer.explore') }}</h2>
@@ -81,7 +72,7 @@ export default defineComponent({
     data() {
         return {
             exploreKeys: ['about', 'locations', 'equipment', 'gallery', 'corporate', 'partners', 'news'],
-            trainingKeys: ['trainings', 'schedule', 'pricing', 'faq', 'contact', 'feedback'],
+            trainingKeys: ['one-pass', 'trainings', 'schedule', 'pricing', 'faq', 'contact', 'feedback'],
         };
     },
     computed: {

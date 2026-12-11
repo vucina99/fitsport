@@ -6,8 +6,8 @@ namespace App\Enums;
  * CMS role. There is no public registration; accounts are created by an
  * administrator (or the env-driven AdminUserSeeder for the first admin).
  *
- * - Admin: everything, including users, site settings, redirects and the activity log.
- * - Editor: all content modules and the inbox.
+ * - Admin: everything, including user accounts.
+ * - Editor: news and the inbox.
  * - Reception: only the inbox (contact messages and complaints).
  */
 enum UserRole: string
@@ -30,9 +30,9 @@ enum UserRole: string
     public function description(): string
     {
         return match ($this) {
-            self::Admin => 'Pun pristup: sadržaj, prijemno sanduče, korisnici, podešavanja sajta, preusmerenja i dnevnik aktivnosti.',
-            self::Editor => 'Uređuje sav sadržaj sajta i radi sa porukama i žalbama. Nema pristup korisnicima ni podešavanjima.',
-            self::Reception => 'Samo prijemno sanduče: čita i obrađuje poruke i žalbe. Ne može da menja sadržaj sajta.',
+            self::Admin => 'Pun pristup: poruke, žalbe i sugestije, novosti i korisnici.',
+            self::Editor => 'Piše novosti i radi sa porukama, žalbama i sugestijama. Nema pristup korisnicima.',
+            self::Reception => 'Samo poruke, žalbe i sugestije: čita ih i obrađuje. Ne piše novosti.',
         };
     }
 
@@ -47,12 +47,6 @@ enum UserRole: string
     }
 
     public function canManageUsers(): bool
-    {
-        return $this === self::Admin;
-    }
-
-    /** Site settings, redirects and the activity log. */
-    public function canManageSettings(): bool
     {
         return $this === self::Admin;
     }

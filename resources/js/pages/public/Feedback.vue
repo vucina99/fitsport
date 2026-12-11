@@ -14,7 +14,7 @@
                         <h2 class="h3 mb-3">{{ $t('feedback.form_title') }}</h2>
                         <p class="lead text-soft">{{ $t('feedback.intro') }}</p>
                         <div v-if="page.body" class="fs-prose mt-4" v-html="page.body"></div>
-                        <p class="fs-note mt-4">{{ $t('feedback.privacy') }}</p>
+                        <p class="fs-note fs-note--accent mt-4">{{ $t('feedback.privacy') }}</p>
                     </div>
                     <div class="fs-panel">
                         <ContactForm

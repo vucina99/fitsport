@@ -2,11 +2,9 @@
 
 namespace Tests\Feature\Domain;
 
+use App\Http\Middleware\HandleRedirects;
 use App\Models\ActivityLog;
-use App\Models\Location;
 use App\Models\NewsPost;
-use App\Models\Redirect;
-use App\Models\Setting;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\Privacy\IpHasher;
@@ -17,40 +15,24 @@ class SupportServicesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_settings_get_set_and_cache_invalidation(): void
-    {
-        $this->assertSame('fallback', Setting::get('site.name', 'fallback'));
-
-        Setting::set('site.name', 'Fit Sport', verified: true);
-        $this->assertSame('Fit Sport', Setting::get('site.name'));
-        $this->assertTrue(Setting::isVerified('site.name'));
-
-        Setting::set('site.name', 'Fit Sport Pančevo');
-        $this->assertSame('Fit Sport Pančevo', Setting::get('site.name'), 'Cache was invalidated');
-        $this->assertTrue(Setting::isVerified('site.name'), 'Verification kept when not passed');
-
-        Setting::set('social.instagram', ['url' => 'https://example.com'], verified: false);
-        $this->assertSame(['url' => 'https://example.com'], Setting::get('social.instagram'));
-        $this->assertSame(['site.name' => 'Fit Sport Pančevo'], Setting::verified());
-    }
-
     public function test_activity_logger_strips_private_fields(): void
     {
         $user = User::factory()->create();
-        $location = Location::factory()->create();
+        $post = NewsPost::factory()->create();
 
-        $log = app(ActivityLogger::class)->log('location.updated', $location, 'Izmena lokacije', [
-            'fields' => ['name'],
+        $log = app(ActivityLogger::class)->log('news.updated', $post, 'Izmena novosti', [
+            'fields' => ['title'],
             'message' => 'secret body',
             'nested' => ['body' => 'secret', 'ip' => '1.2.3.4', 'keep' => 1],
             'email' => 'x@example.com',
+            'Phone' => '+381 60 000 0000',
         ], $user);
 
         $this->assertSame($user->id, $log->user_id);
-        $this->assertSame(Location::class, $log->subject_type);
-        $this->assertSame($location->id, $log->subject_id);
-        $this->assertSame(['fields' => ['name'], 'nested' => ['keep' => 1]], $log->properties);
-        $this->assertTrue($log->subject->is($location));
+        $this->assertSame(NewsPost::class, $log->subject_type);
+        $this->assertSame($post->id, $log->subject_id);
+        $this->assertSame(['fields' => ['title'], 'nested' => ['keep' => 1]], $log->properties);
+        $this->assertTrue($log->subject->is($post));
     }
 
     public function test_activity_logger_uses_authenticated_user(): void
@@ -61,8 +43,18 @@ class SupportServicesTest extends TestCase
         $log = app(ActivityLogger::class)->log('login');
 
         $this->assertSame($user->id, $log->user_id);
+        $this->assertNull($log->subject_type);
         $this->assertNull($log->properties);
         $this->assertSame(1, ActivityLog::count());
+    }
+
+    public function test_activity_logger_truncates_long_action_and_description(): void
+    {
+        $log = app(ActivityLogger::class)->log(str_repeat('a', 80), null, str_repeat('š', 300));
+
+        $this->assertSame(60, mb_strlen($log->action));
+        $this->assertSame(255, mb_strlen((string) $log->description));
+        $this->assertNull($log->user_id);
     }
 
     public function test_ip_hasher_is_keyed_and_one_way(): void
@@ -77,31 +69,25 @@ class SupportServicesTest extends TestCase
         $this->assertNull($a->hash(''));
     }
 
-    public function test_redirect_normalization_lookup_and_hits(): void
+    public function test_redirect_path_normalization(): void
     {
-        $redirect = Redirect::factory()->create(['from_path' => 'politika-kolacica/?x=1', 'to_path' => '/kolacici']);
-
-        $this->assertSame('/politika-kolacica', $redirect->from_path);
-        $this->assertSame('/', Redirect::normalizePath(''));
-        $this->assertSame('/a/b', Redirect::normalizePath('https://www.fitsport.co.rs/a/b/'));
-        $this->assertTrue(Redirect::findActiveFor('/politika-kolacica/')->is($redirect));
-
-        $redirect->recordHit();
-        $this->assertSame(1, $redirect->fresh()->hits);
-        $this->assertNotNull($redirect->fresh()->last_hit_at);
-
-        $redirect->update(['is_active' => false]);
-        $this->assertNull(Redirect::findActiveFor('/politika-kolacica'));
+        $this->assertSame('/', HandleRedirects::normalizePath(''));
+        $this->assertSame('/', HandleRedirects::normalizePath('/'));
+        $this->assertSame('/politika-kolacica', HandleRedirects::normalizePath('politika-kolacica/?x=1'));
+        $this->assertSame('/a/b', HandleRedirects::normalizePath('https://www.fitsport.co.rs/a/b/'));
+        $this->assertSame('/vesti/čas', HandleRedirects::normalizePath('/vesti/%C4%8Das/'));
     }
 
-    public function test_redirect_chain_detection(): void
+    public function test_redirect_file_has_no_chains(): void
     {
-        Redirect::factory()->create(['from_path' => '/a', 'to_path' => '/b']);
+        $redirects = require resource_path('content/redirects.php');
+        $sources = array_map(HandleRedirects::normalizePath(...), array_keys($redirects));
 
-        $this->assertTrue(Redirect::wouldCreateChain('/b', '/c'), 'Target of an existing redirect cannot become a source');
-        $this->assertTrue(Redirect::wouldCreateChain('/x', '/a'), 'Cannot point at an existing source');
-        $this->assertTrue(Redirect::wouldCreateChain('/same', '/same/'));
-        $this->assertFalse(Redirect::wouldCreateChain('/x', '/y'));
+        $this->assertNotEmpty($redirects);
+        foreach ($redirects as $from => $to) {
+            $this->assertStringStartsWith('/', $to, "{$from} must point at a site path");
+            $this->assertNotContains(HandleRedirects::normalizePath($to), $sources, "{$from} -> {$to} would be a redirect chain");
+        }
     }
 
     public function test_rich_text_is_sanitized_on_save_for_every_locale(): void
@@ -117,7 +103,14 @@ class SupportServicesTest extends TestCase
         $this->assertSame('<p>Tekst</p>', $post->getTranslation('body', 'sr'));
         $this->assertStringNotContainsString('javascript', $post->getTranslation('body', 'en'));
 
-        $location = Location::factory()->create(['story' => ['sr' => '<p>Ok</p><iframe src="https://evil.example"></iframe>', 'en' => '<p>Ok</p>']]);
-        $this->assertSame('<p>Ok</p>', $location->fresh()->getTranslation('story', 'sr'));
+        $post->update(['body' => ['sr' => '<p>Ok</p><iframe src="https://evil.example"></iframe>', 'en' => '<p>Ok</p>']]);
+        $this->assertSame('<p>Ok</p>', $post->fresh()->getTranslation('body', 'sr'));
+    }
+
+    public function test_plain_text_news_fields_are_not_rewritten_as_html(): void
+    {
+        $post = NewsPost::factory()->create(['title' => ['sr' => 'Treninzi <subotom>', 'en' => 'Saturday <classes>']]);
+
+        $this->assertSame('Treninzi <subotom>', $post->fresh()->getTranslation('title', 'sr'));
     }
 }

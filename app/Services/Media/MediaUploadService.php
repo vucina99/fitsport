@@ -29,7 +29,7 @@ use Throwable;
 class MediaUploadService
 {
     /** Attributes the caller may set on the Media record. */
-    private const ATTRIBUTES = ['alt', 'caption', 'credit', 'license', 'source_url', 'is_demo', 'collection', 'location_id', 'sort_order'];
+    private const ATTRIBUTES = ['alt', 'caption', 'credit', 'license', 'source_url', 'is_demo', 'collection', 'sort_order'];
 
     /** Width and height every news cover is cropped to (16:9). */
     public const NEWS_COVER = [1600, 900];
@@ -43,7 +43,7 @@ class MediaUploadService
     ) {}
 
     /**
-     * @param  array<string, mixed>  $attributes  alt (['sr'=>..,'en'=>..]), caption, credit, license, source_url, is_demo, collection, location_id, sort_order
+     * @param  array<string, mixed>  $attributes  alt (['sr'=>..,'en'=>..]), caption, credit, license, source_url, is_demo, collection, sort_order
      *
      * @throws ValidationException
      */

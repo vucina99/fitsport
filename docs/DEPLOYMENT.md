@@ -19,7 +19,7 @@ Copy `.env.example` and set at least:
 | `MAIL_*`, `MAIL_FROM_ADDRESS` | real SMTP account |
 | `FITSPORT_COMPLAINT_EMAIL`, `FITSPORT_CONTACT_EMAIL` | where notifications go |
 | `FITSPORT_SHOW_DEMO` | `false` in production |
-| `FITSPORT_DEMO_PREVIEW_REQUIRES_AUTH` | `true` |
+| `FITSPORT_ENGLISH_APPROVED` | `true` once the English copy in `resources/content` has been reviewed; until then English pages stay noindex |
 | `SEO_ALLOW_INDEXING` | `true` only on the live domain, `false` on staging |
 | `INERTIA_SSR_ENABLED` | `true` |
 | `TRANSLATION_PROVIDER` | `null` (manual) or `anthropic` with `ANTHROPIC_API_KEY` |
@@ -30,11 +30,21 @@ Copy `.env.example` and set at least:
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build          # client bundle + SSR bundle (bootstrap/ssr)
 php artisan migrate --force
-php artisan db:seed --force      # first deploy only: seeds content and the first admin
+php artisan db:seed --force      # first deploy only: the first admin (and sample news)
 php artisan storage:link
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
-Re-running the seeders overwrites seeded rows with the copy in `database/seeders/Content`. Do not re-seed production after editors have changed content.
+The site's content (clubs, prices, timetable, FAQ, gallery, page copy, redirects) lives in `resources/content` and ships with the code: a deploy is all it takes to change it. Only news, messages, complaints and user accounts live in the database.
+
+## Every deploy
+```bash
+git pull && composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan inertia:stop-ssr     # the process manager starts it again
+```
+The migration `2026_12_03_100000_move_site_content_to_code` (first deploy after 03.12.2026) drops the old content tables, keeps the club id on messages and complaints, and deletes the uploaded club photos from `storage/app/public` (they now live in `public/img`). Uploaded news covers stay. Back up the database before running it.
 
 ## Processes
 - Web server document root: `public/`. Apache `.htaccess` already redirects trailing slashes; the app also handles them.
@@ -44,7 +54,7 @@ Re-running the seeders overwrites seeded rows with the copy in `database/seeders
 
 ## Domain and redirects
 - Choose one canonical host (`https://www.fitsport.co.rs`) and 301 the apex `fitsport.co.rs` and `http://` to it at the web server or CDN.
-- Old URLs: the old site used the same Serbian slugs, so only `/politika-kolacica` needs a redirect (seeded, editable in the CMS under "SEO i preusmerenja"). `/api/treninzi` answers 410.
+- Old URLs: the old site used the same Serbian slugs, so only `/politika-kolacica` needs a redirect; it and the later ones are in `resources/content/redirects.php`. `/api/treninzi` answers 410.
 - After launch submit `https://www.fitsport.co.rs/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and inspect the home page and the Big Fashion page with URL Inspection.
 
 ## Performance
@@ -82,11 +92,11 @@ What the app already does: SSR HTML, the two needed font files preloaded, admin-
 
 ## Launch checklist (owner approvals needed)
 - [ ] Big Fashion: address, phone, email, opening hours, holiday hours, parking, payment terms, every price and its conditions.
-- [ ] Decide what happens to the two demo locations (Nova Misa, Zagrebačka): confirm real name, address and data, or keep them as unpublished drafts.
+- [ ] Misa: phone and email, then set `'verified' => true` in `resources/content/clubs.php`.
 - [ ] Coach names and photos only with written consent.
 - [ ] Partner names and logos (PanSport, Technogym) and any corporate client names only with permission.
 - [ ] Real photos with usage rights, alt text in Serbian and English.
-- [ ] Legal entity data and lawyer-reviewed privacy policy, cookie policy and terms. Approve them in the CMS (they stay noindex drafts until then).
-- [ ] English review: every record marked "needs review" in the CMS translation queue must be checked by a person.
+- [ ] Legal entity data and lawyer-reviewed privacy and cookie policies (`resources/content/pages.php`; a page with `'legal_draft' => true` stays a noindex draft).
+- [ ] English review: a person checks the English copy in `resources/content`, then `FITSPORT_ENGLISH_APPROVED=true`. News posts are approved one by one in the admin.
 - [ ] Turn `SEO_ALLOW_INDEXING=true` only on the live domain, then verify robots.txt and the sitemap.
 - [ ] Google Business Profile details must match the website exactly.

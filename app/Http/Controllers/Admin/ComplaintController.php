@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Content\Club;
+use App\Content\Clubs;
 use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
 use App\Enums\ComplaintType;
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
 use App\Models\ComplaintNote;
-use App\Models\Location;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,7 @@ class ComplaintController extends Controller
         ];
 
         $complaints = Complaint::query()
-            ->with(['location:id,name', 'assignee:id,name'])
+            ->with('assignee:id,name')
             ->when($filters['q'] !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('reference', 'like', "%{$filters['q']}%")
                 ->orWhere('email', 'like', "%{$filters['q']}%")
@@ -57,7 +58,7 @@ class ComplaintController extends Controller
                 'type' => $complaint->type->value,
                 'type_label' => $complaint->type->label(),
                 'subject' => $complaint->subject,
-                'location' => $complaint->location?->getTranslation('name', 'sr'),
+                'location' => $complaint->club()?->name('sr'),
                 'status' => $complaint->status->value,
                 'priority' => $complaint->priority->value,
                 'priority_label' => $complaint->priority->label(),
@@ -79,7 +80,7 @@ class ComplaintController extends Controller
     {
         $this->authorize('view', $complaint);
 
-        $complaint->load(['location:id,name', 'assignee:id,name', 'notes.user:id,name']);
+        $complaint->load(['assignee:id,name', 'notes.user:id,name']);
 
         return Inertia::render('admin/complaints/Show', [
             'complaint' => [
@@ -90,7 +91,7 @@ class ComplaintController extends Controller
                 'name' => $complaint->name,
                 'email' => $complaint->email,
                 'phone' => $complaint->phone,
-                'location' => $complaint->location?->getTranslation('name', 'sr'),
+                'location' => $complaint->club()?->name('sr'),
                 'subject' => $complaint->subject,
                 'body' => $complaint->message,
                 'locale' => $complaint->locale,
@@ -146,8 +147,7 @@ class ComplaintController extends Controller
             'statuses' => $options(ComplaintStatus::cases()),
             'types' => $options(ComplaintType::cases()),
             'priorities' => $options(ComplaintPriority::cases()),
-            'locations' => Location::query()->ordered()->get(['id', 'name'])
-                ->map(fn (Location $l) => ['id' => $l->id, 'name' => $l->getTranslation('name', 'sr')])->all(),
+            'locations' => array_map(fn (Club $club) => ['id' => $club->id, 'name' => $club->name('sr')], app(Clubs::class)->all()),
         ];
     }
 

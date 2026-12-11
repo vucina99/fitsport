@@ -9,20 +9,42 @@ use App\Models\ActivityLog;
 use App\Models\Media;
 use App\Models\NewsPost;
 use App\Models\User;
+use App\Services\Admin\ContentEditor;
+use App\Services\Media\MediaUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class NewsCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $diskRoot;
+
     protected function setUp(): void
     {
         parent::setUp();
         Queue::fake();
+
+        // A fake public disk in its own temp directory (like Storage::fake, but
+        // safe when several test processes run at the same time).
+        $this->diskRoot = sys_get_temp_dir().DIRECTORY_SEPARATOR.'fitsport-news-'.getmypid().'-'.Str::random(8);
+        Storage::set('public', Storage::build(['driver' => 'local', 'root' => $this->diskRoot, 'url' => '/storage', 'throw' => false]));
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->diskRoot);
+
+        parent::tearDown();
     }
 
     private function admin(): User
@@ -42,7 +64,6 @@ class NewsCrudTest extends TestCase
             'body' => ['sr' => '<p>Tekst vesti</p>', 'en' => '<p>News text</p>'],
             'seo_title' => ['sr' => null, 'en' => null],
             'seo_description' => ['sr' => null, 'en' => null],
-            'cover_media_id' => null,
             'published_at' => null,
             'status' => 'draft',
             'is_demo' => false,
@@ -182,10 +203,9 @@ class NewsCrudTest extends TestCase
     {
         Carbon::setTestNow('2026-11-21 12:00:00');
         $admin = $this->admin();
-        $cover = Media::factory()->create(['collection' => MediaCollection::News]);
 
         $this->actingAs($admin)
-            ->post('/admin/news', $this->payload(['status' => 'published', 'english_confirmed' => true, 'cover_media_id' => $cover->id, 'is_demo' => true]))
+            ->post('/admin/news', $this->payload(['status' => 'published', 'english_confirmed' => true, 'is_demo' => true]))
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -194,7 +214,7 @@ class NewsCrudTest extends TestCase
         $this->assertSame(TranslationStatus::Approved, $post->translation_status);
         $this->assertTrue($post->published_at->equalTo(Carbon::parse('2026-11-21 12:00:00')));
         $this->assertSame($admin->id, $post->author_id);
-        $this->assertSame($cover->id, $post->cover_media_id);
+        $this->assertNull($post->cover_media_id);
         $this->assertTrue($post->is_demo);
         $this->assertSame('new-yoga-group', $post->getTranslation('slug', 'en'));
         $this->assertTrue(ActivityLog::query()->where('action', 'content.created')->where('subject_id', $post->id)->exists());
@@ -245,13 +265,217 @@ class NewsCrudTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_cover_must_come_from_news_or_general_collection(): void
+    public function test_cover_upload_creates_a_news_media_record_linked_to_the_post(): void
     {
-        $gallery = Media::factory()->create(['collection' => MediaCollection::Gallery]);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post('/admin/news', $this->payload(['cover' => UploadedFile::fake()->image('cover.jpg', 1600, 900)]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $post = NewsPost::query()->sole();
+        $cover = Media::query()->sole();
+
+        $this->assertSame($cover->id, $post->cover_media_id);
+        $this->assertSame(MediaCollection::News, $cover->collection);
+        $this->assertSame($admin->id, $cover->uploaded_by);
+        // The alt text is the post title in both languages.
+        $this->assertSame('Nova grupa joge', $cover->getTranslation('alt', 'sr'));
+        $this->assertSame('New yoga group', $cover->getTranslation('alt', 'en'));
+        $this->assertSame([1600, 900], [$cover->width, $cover->height]);
+
+        foreach ($cover->allPaths() as $path) {
+            Storage::disk('public')->assertExists($path);
+        }
+
+        $this->actingAs($admin)->get("/admin/news/{$post->id}/edit")
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('post.cover.url', $cover->variantUrl('sm'))
+                ->where('post.cover.alt', 'Nova grupa joge'));
+    }
+
+    public function test_a_new_cover_replaces_the_old_one_and_deletes_its_files(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)
+            ->post('/admin/news', $this->payload(['cover' => UploadedFile::fake()->image('first.jpg', 1600, 900)]))
+            ->assertSessionHasNoErrors();
+
+        $post = NewsPost::query()->sole();
+        $old = $post->cover;
+        $oldPaths = $old->allPaths();
+
+        // Forms with a file are sent as POST with a spoofed PUT.
+        $this->actingAs($admin)
+            ->post("/admin/news/{$post->id}", $this->payload([
+                '_method' => 'put',
+                'cover' => UploadedFile::fake()->image('second.png', 1920, 1080),
+            ]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $post->refresh();
+        $new = Media::query()->sole();
+        $this->assertSame($new->id, $post->cover_media_id);
+        $this->assertNotSame($old->id, $new->id);
+        $this->assertModelMissing($old);
+        foreach ($oldPaths as $path) {
+            Storage::disk('public')->assertMissing($path);
+        }
+        foreach ($new->allPaths() as $path) {
+            Storage::disk('public')->assertExists($path);
+        }
+    }
+
+    public function test_an_update_without_a_file_keeps_the_cover(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)
+            ->post('/admin/news', $this->payload(['cover' => UploadedFile::fake()->image('cover.jpg', 1600, 900)]));
+
+        $post = NewsPost::query()->sole();
+        $coverId = $post->cover_media_id;
+
+        $this->actingAs($admin)
+            ->put("/admin/news/{$post->id}", $this->payload(['title' => ['sr' => 'Drugi naslov']]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($coverId, $post->refresh()->cover_media_id);
+        $this->assertSame(1, Media::query()->count());
+    }
+
+    public function test_remove_cover_clears_it_and_deletes_the_files(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)
+            ->post('/admin/news', $this->payload(['cover' => UploadedFile::fake()->image('cover.jpg', 1600, 900)]));
+
+        $post = NewsPost::query()->sole();
+        $paths = $post->cover->allPaths();
+
+        $this->actingAs($admin)
+            ->put("/admin/news/{$post->id}", $this->payload(['remove_cover' => true]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($post->refresh()->cover_media_id);
+        $this->assertSame(0, Media::query()->count());
+        foreach ($paths as $path) {
+            Storage::disk('public')->assertMissing($path);
+        }
+    }
+
+    public function test_a_cover_still_used_by_another_post_is_not_deleted(): void
+    {
+        $shared = app(MediaUploadService::class)->upload(UploadedFile::fake()->image('shared.jpg', 1600, 900), ['collection' => MediaCollection::News]);
+        $first = NewsPost::factory()->create(['cover_media_id' => $shared->id, 'slug' => ['sr' => 'prva', 'en' => 'first']]);
+        $second = NewsPost::factory()->create(['cover_media_id' => $shared->id]);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->put("/admin/news/{$first->id}", $this->payload(['slug' => ['sr' => 'prva', 'en' => 'first'], 'remove_cover' => true]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($first->refresh()->cover_media_id);
+        $this->assertModelExists($shared);
+        Storage::disk('public')->assertExists($shared->path);
+
+        // Once the last post using it is deleted, the photo goes too.
+        $this->actingAs($admin)->delete("/admin/news/{$second->id}")->assertRedirect('/admin/news');
+        $this->assertModelMissing($shared);
+        Storage::disk('public')->assertMissing($shared->path);
+    }
+
+    /**
+     * @return array<string, array{0: \Closure(): UploadedFile}>
+     */
+    public static function invalidCovers(): array
+    {
+        return [
+            'php text named jpg' => [fn () => UploadedFile::fake()->createWithContent('cover.jpg', '<'.'?php echo "x";')],
+            'pdf' => [fn () => UploadedFile::fake()->create('cover.pdf', 10, 'application/pdf')],
+            'gif' => [fn () => UploadedFile::fake()->image('cover.gif', 1600, 900)],
+            'oversized' => [fn () => UploadedFile::fake()->image('cover.jpg', 1600, 900)->size((int) config('fitsport.uploads.max_kb') + 1)],
+        ];
+    }
+
+    /**
+     * @param  \Closure(): UploadedFile  $file
+     */
+    #[DataProvider('invalidCovers')]
+    public function test_invalid_cover_files_are_rejected(\Closure $file): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/admin/news', $this->payload(['cover' => $file()]))
+            ->assertSessionHasErrors(['cover']);
+
+        $this->assertDatabaseCount('news_posts', 0);
+        $this->assertSame(0, Media::query()->count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_a_failed_validation_does_not_store_the_uploaded_cover(): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/admin/news', $this->payload([
+                'slug' => ['sr' => 'Los Slug'],
+                'cover' => UploadedFile::fake()->image('cover.jpg', 1600, 900),
+            ]))
+            ->assertSessionHasErrors(['slug.sr']);
+
+        $this->assertSame(0, Media::query()->count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_a_photo_the_server_cannot_process_is_reported_on_the_cover_field(): void
+    {
+        $this->mock(MediaUploadService::class, fn ($mock) => $mock->shouldReceive('upload')
+            ->andThrow(ValidationException::withMessages(['file' => 'Slika nije mogla da se obradi. Pokušajte sa drugom datotekom.'])));
 
         $this->actingAs($this->admin())
-            ->post('/admin/news', $this->payload(['cover_media_id' => $gallery->id]))
-            ->assertSessionHasErrors(['cover_media_id']);
+            ->from('/admin/news/create')
+            ->post('/admin/news', $this->payload(['cover' => UploadedFile::fake()->image('cover.jpg', 1600, 900)]))
+            ->assertRedirect('/admin/news/create')
+            ->assertSessionHasErrors(['cover' => 'Slika nije mogla da se obradi. Pokušajte sa drugom datotekom.'])
+            ->assertSessionDoesntHaveErrors('file');
+
+        $this->assertSame(0, NewsPost::query()->count());
+    }
+
+    public function test_a_save_that_fails_after_the_upload_leaves_no_cover_behind(): void
+    {
+        $this->withoutExceptionHandling();
+        $this->mock(ContentEditor::class, fn ($mock) => $mock->shouldReceive('save')->andThrow(new \RuntimeException('database went away')));
+
+        try {
+            $this->actingAs($this->admin())
+                ->post('/admin/news', $this->payload(['cover' => UploadedFile::fake()->image('cover.jpg', 1600, 900)]));
+            $this->fail('The save should have failed.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('database went away', $e->getMessage());
+        }
+
+        $this->assertSame(0, Media::query()->count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_deleting_a_post_deletes_its_cover(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)
+            ->post('/admin/news', $this->payload(['cover' => UploadedFile::fake()->image('cover.jpg', 1600, 900)]));
+
+        $post = NewsPost::query()->sole();
+        $cover = $post->cover;
+        $paths = $cover->allPaths();
+
+        $this->actingAs($admin)->delete("/admin/news/{$post->id}")->assertRedirect('/admin/news');
+
+        $this->assertModelMissing($post);
+        $this->assertModelMissing($cover);
+        foreach ($paths as $path) {
+            Storage::disk('public')->assertMissing($path);
+        }
     }
 
     public function test_editing_serbian_title_sends_english_back_and_unpublishes(): void

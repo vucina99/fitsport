@@ -7,9 +7,9 @@ import type { AdminPermissions } from '@/types/models';
 const LinkStub = { name: 'Link', props: ['href'], template: '<a :href="href"><slot /></a>' };
 
 const PERMISSIONS: Record<string, AdminPermissions> = {
-    admin: { manageContent: true, manageUsers: true, useInbox: true, manageSettings: true },
-    editor: { manageContent: true, manageUsers: false, useInbox: true, manageSettings: false },
-    reception: { manageContent: false, manageUsers: false, useInbox: true, manageSettings: false },
+    admin: { manageContent: true, manageUsers: true, useInbox: true },
+    editor: { manageContent: true, manageUsers: false, useInbox: true },
+    reception: { manageContent: false, manageUsers: false, useInbox: true },
 };
 
 const LABELS: Record<string, string> = { admin: 'Administrator', editor: 'Urednik', reception: 'Recepcija' };
@@ -50,34 +50,21 @@ function navLabels(wrapper: ReturnType<typeof mountLayout>): string[] {
 }
 
 describe('AdminLayout navigation by role', () => {
-    it('shows everything, including Korisnici under Podešavanja, to administrators', () => {
+    it('shows administrators only the inbox, news and users', () => {
         const wrapper = mountLayout('admin');
-        const labels = navLabels(wrapper);
 
-        expect(labels).toEqual(
-            expect.arrayContaining([
-                'Lokacije',
-                'Cenovnik',
-                'Poruke',
-                'Prevodi',
-                'SEO i preusmerenja',
-                'Podešavanja sajta',
-                'Korisnici',
-                'Dnevnik aktivnosti',
-            ]),
-        );
-        const groups = wrapper.findAll('.adm-side__group').map((g) => g.text());
-        expect(groups).toContain('Podešavanja');
-        expect(labels.indexOf('Korisnici')).toBeGreaterThan(labels.indexOf('Podešavanja sajta'));
+        // Everything else on the site changes through code (owner, 03.12.2026).
+        expect(navLabels(wrapper)).toEqual(['Kontrolna tabla', 'Poruke', 'Žalbe i sugestije', 'Novosti', 'Korisnici']);
+        expect(wrapper.findAll('.adm-side__group').map((g) => g.text())).toEqual([
+            'Pregled',
+            'Prijemno sanduče',
+            'Sadržaj',
+            'Nalozi',
+        ]);
     });
 
-    it('hides users, settings, redirects and the activity log from editors', () => {
-        const labels = navLabels(mountLayout('editor'));
-
-        expect(labels).toEqual(expect.arrayContaining(['Lokacije', 'Novosti', 'Raspored', 'Poruke', 'Prevodi']));
-        for (const hidden of ['Korisnici', 'Podešavanja sajta', 'SEO i preusmerenja', 'Dnevnik aktivnosti']) {
-            expect(labels).not.toContain(hidden);
-        }
+    it('hides users from editors', () => {
+        expect(navLabels(mountLayout('editor'))).toEqual(['Kontrolna tabla', 'Poruke', 'Žalbe i sugestije', 'Novosti']);
     });
 
     it('shows only the dashboard and the inbox to reception, with empty groups removed', () => {

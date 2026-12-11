@@ -137,7 +137,7 @@ test.describe('cookie consent', () => {
         expect(await consentCookie(page)).toMatchObject({ analytics: true, marketing: false });
     });
 
-    test('footer and menu links reopen the settings, in both languages', async ({ page }) => {
+    test('the footer link reopens the settings, in both languages', async ({ page }) => {
         await page.goto('/en');
         await page.locator('[data-consent="reject"]').click();
 
@@ -150,15 +150,6 @@ test.describe('cookie consent', () => {
         await page.locator('.fs-consent-dialog__close').click();
         await expect(dialog).toBeHidden();
         await expect(footerButton).toBeFocused();
-
-        await page.locator('.fs-menu-btn').click();
-        await page.locator('.fs-drawer__legal button').click();
-        await expect(page.locator('#fs-drawer')).not.toHaveClass(/is-open/);
-        await expect(dialog).toBeVisible();
-        await expect(page.locator('.fs-consent-dialog__close')).toBeFocused();
-        await page.keyboard.press('Escape');
-        await expect(dialog).toBeHidden();
-        await expect(page.locator('.fs-menu-btn')).toBeFocused();
     });
 
     test('banner and dialog have no serious accessibility issues', async ({ page }) => {

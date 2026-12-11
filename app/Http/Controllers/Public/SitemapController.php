@@ -2,30 +2,30 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Enums\MediaCollection;
+use App\Content\Clubs;
+use App\Content\Gallery;
+use App\Content\Pages;
 use App\Http\Controllers\Controller;
-use App\Models\Location;
-use App\Models\Media;
 use App\Models\NewsPost;
-use App\Models\Page;
-use App\Models\Partner;
-use App\Services\ContentCache;
 use App\Support\LocalizedRoutes;
 use Illuminate\Http\Response;
 
 /**
- * XML sitemap with approved, indexable URLs only (plus hreflang annotations),
- * and robots.txt that follows the global indexing switch.
+ * XML sitemap with indexable URLs only (plus hreflang annotations), and
+ * robots.txt that follows the global indexing switch.
  */
 class SitemapController extends Controller
 {
-    public function __construct(private readonly ContentCache $cache) {}
+    public function __construct(
+        private readonly Pages $pages,
+        private readonly Clubs $clubs,
+        private readonly Gallery $gallery,
+    ) {}
 
     public function sitemap(): Response
     {
-        $xml = $this->cache->remember('sitemap.xml', fn () => $this->build());
-
-        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        // Built per request: a few arrays and one news query, never stale after a deploy.
+        return response($this->build(), 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     public function robots(): Response
@@ -53,27 +53,32 @@ class SitemapController extends Controller
             return [];
         }
 
+        $english = (bool) config('seo.english_approved');
+        $empty = $this->emptyListings();
         $entries = [];
 
-        $pages = Page::query()->whereIn('key', LocalizedRoutes::STATIC_PAGE_KEYS)->get();
-        $empty = $this->emptyListings();
-        foreach ($pages as $page) {
-            if (! $page->isIndexableNow() || in_array($page->key, $empty, true)) {
+        // Pages and clubs live in code: no reliable last-modified date, so none is claimed.
+        foreach (LocalizedRoutes::STATIC_PAGE_KEYS as $key) {
+            $page = $this->pages->find($key);
+            if ($page === null || ! $page->isIndexable() || in_array($key, $empty, true)) {
                 continue;
             }
             $entries[] = [
-                'sr' => LocalizedRoutes::url($page->key, 'sr'),
-                'en' => $page->isTranslationApproved() ? LocalizedRoutes::url($page->key, 'en') : null,
-                'lastmod' => $page->updated_at?->toDateString(),
+                'sr' => LocalizedRoutes::url($key, 'sr'),
+                'en' => $english ? LocalizedRoutes::url($key, 'en') : null,
+                'lastmod' => null,
             ];
         }
 
-        foreach (Location::query()->indexable()->ordered()->get() as $location) {
-            $parameters = ['location' => $location->slug];
+        foreach ($this->clubs->all() as $club) {
+            if (! $club->isIndexable()) {
+                continue;
+            }
+            $parameters = ['location' => $club->slug];
             $entries[] = [
                 'sr' => LocalizedRoutes::url('locations.show', 'sr', $parameters),
-                'en' => $location->isTranslationApproved() ? LocalizedRoutes::url('locations.show', 'en', $parameters) : null,
-                'lastmod' => $location->updated_at?->toDateString(),
+                'en' => $english ? LocalizedRoutes::url('locations.show', 'en', $parameters) : null,
+                'lastmod' => null,
             ];
         }
 
@@ -105,10 +110,10 @@ class SitemapController extends Controller
         if (! NewsPost::query()->published()->where('is_demo', false)->exists()) {
             $empty[] = 'news';
         }
-        if (! Partner::query()->published()->where('is_demo', false)->exists()) {
+        if ($this->pages->partners() === []) {
             $empty[] = 'partners';
         }
-        if (! Media::query()->inCollection(MediaCollection::Gallery)->where('is_demo', false)->exists()) {
+        if ($this->gallery->photos() === []) {
             $empty[] = 'gallery';
         }
 
@@ -121,7 +126,7 @@ class SitemapController extends Controller
         $out[] = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
 
         foreach ($this->entries() as $entry) {
-            foreach (['sr' => $entry['sr'], 'en' => $entry['en']] as $locale => $loc) {
+            foreach (['sr' => $entry['sr'], 'en' => $entry['en']] as $loc) {
                 if ($loc === null) {
                     continue;
                 }

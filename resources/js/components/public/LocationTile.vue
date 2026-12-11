@@ -16,6 +16,7 @@
             <span v-if="location.hoursSummary && !sharedHours" class="tabular">{{ location.hoursSummary }}</span>
             <span v-else></span>
             <span v-if="location.demo" class="fs-demo-badge">{{ $t('demo') }}</span>
+            <span v-if="location.openingSoon" class="fs-soon-badge">{{ $t('locations.opening_soon') }}</span>
         </div>
         <div class="fs-loc__body">
             <h3>{{ location.name }}</h3>

@@ -250,7 +250,7 @@ interface Chip {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^[0-9+()/\s.-]{6,40}$/;
-const CONTACT_TOPICS = ['trial', 'membership', 'personal', 'corporate', 'other'];
+const CONTACT_TOPICS = ['trial', 'membership', 'corporate', 'other'];
 
 /** Small check mark shown inside a valid field. */
 const CheckIcon = {

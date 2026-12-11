@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import SiteDrawer from '@/components/public/SiteDrawer.vue';
+import { OPEN_APP_EVENT } from '@/lib/app-download';
 
 const LinkStub = defineComponent({
     props: { href: { type: String, default: '' } },
@@ -103,6 +104,38 @@ describe('SiteDrawer', () => {
         expect(wrapper.emitted('close')).toHaveLength(1);
         await wrapper.get('.fs-drawer__close').trigger('click');
         expect(wrapper.emitted('close')).toHaveLength(2);
+        wrapper.unmount();
+    });
+
+    it('offers the GoFitness app: closes the menu first, then opens the app dialog', async () => {
+        vi.useFakeTimers();
+        const listener = vi.fn();
+        window.addEventListener(OPEN_APP_EVENT, listener);
+        const wrapper = mountDrawer(true);
+
+        const button = wrapper.get('button.fs-drawer__app');
+        expect(button.attributes('aria-haspopup')).toBe('dialog');
+        expect(button.text()).toContain('drawer.app_title');
+        expect(button.findAll('.fs-drawer__app-store')).toHaveLength(2);
+
+        await button.trigger('click');
+        expect(wrapper.emitted('close')).toHaveLength(1);
+        expect(listener).not.toHaveBeenCalled();
+        vi.runAllTimers();
+        expect(listener).toHaveBeenCalledTimes(1);
+
+        window.removeEventListener(OPEN_APP_EVENT, listener);
+        vi.useRealTimers();
+        wrapper.unmount();
+    });
+
+    it('drops the trial-training button and the legal links from the menu', () => {
+        const wrapper = mountDrawer(true);
+        expect(wrapper.text()).not.toContain('drawer.cta');
+        expect(wrapper.find('a[href="/contact"].fs-btn').exists()).toBe(false);
+        expect(wrapper.find('a[href="/privacy"]').exists()).toBe(false);
+        expect(wrapper.find('a[href="/cookies"]').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('consent.open_settings');
         wrapper.unmount();
     });
 

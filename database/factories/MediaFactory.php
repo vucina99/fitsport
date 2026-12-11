@@ -28,7 +28,7 @@ class MediaFactory extends Factory
             'height' => 1067,
             'alt' => ['sr' => 'Opis slike', 'en' => 'Image description'],
             'is_demo' => false,
-            'collection' => MediaCollection::Gallery,
+            'collection' => MediaCollection::News,
             'sort_order' => 0,
         ];
     }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LocationController;
 use App\Http\Controllers\Public\NewsController;
+use App\Http\Controllers\Public\OnePassController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PartnerController;
 use App\Http\Controllers\Public\PricingController;
@@ -41,6 +42,7 @@ foreach (LocalizedRoutes::LOCALES as $locale) {
             Route::get($slug('locations'), [LocationController::class, 'index'])->name('locations');
             Route::get($slug('locations.show'), [LocationController::class, 'show'])->name('locations.show');
             Route::get($slug('pricing'), PricingController::class)->name('pricing');
+            Route::get($slug('one-pass'), OnePassController::class)->name('one-pass');
             Route::get($slug('trainings'), TrainingController::class)->name('trainings');
             Route::get($slug('schedule'), ScheduleController::class)->name('schedule');
             Route::get($slug('equipment'), [PageController::class, 'equipment'])->name('equipment');

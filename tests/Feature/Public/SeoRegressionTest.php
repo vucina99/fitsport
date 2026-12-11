@@ -3,10 +3,6 @@
 namespace Tests\Feature\Public;
 
 use App\Http\Middleware\HandleRedirects;
-use App\Models\ClassSession;
-use App\Models\Location;
-use App\Models\Redirect;
-use App\Models\TrainingType;
 use Illuminate\Http\Request;
 
 /**
@@ -16,8 +12,6 @@ class SeoRegressionTest extends PublicTestCase
 {
     public function test_old_url_with_trailing_slash_redirects_in_a_single_hop(): void
     {
-        Redirect::query()->create(['from_path' => '/politika-kolacica', 'to_path' => '/kolacici', 'status_code' => 301, 'is_active' => true]);
-
         $response = $this->app->make(HandleRedirects::class)
             ->handle(Request::create('/politika-kolacica/', 'GET'), fn () => response('next'));
 
@@ -35,29 +29,28 @@ class SeoRegressionTest extends PublicTestCase
         $this->assertSame('/politika-privatnosti', $alternates['sr']);
     }
 
-    public function test_verified_location_showing_demo_sessions_is_not_indexed(): void
+    public function test_club_showing_demo_prices_is_not_indexed(): void
     {
         config(['seo.allow_indexing' => true, 'fitsport.show_demo_content' => true]);
-        $this->createPages();
+        // A verified club whose prices are still samples (as if it were not verified yet).
+        $clubs = require resource_path('content/clubs.php');
+        $misa = array_search('nova-misa-pancevo', array_column($clubs, 'slug'), true);
+        $clubs[$misa]['verified'] = true;
+        $clubs[$misa]['indexable'] = true;
+        $this->useContent('clubs', $clubs);
+        $this->useContent('pricing', ['categories' => [['slug' => 'clanarine', 'name' => ['sr' => 'Članarine', 'en' => 'Memberships']]], 'plans' => []]);
 
-        $location = Location::factory()->verified()->published()->approved()->create(['slug' => 'big-fashion-pancevo']);
-        ClassSession::factory()->demo()->create([
-            'location_id' => $location->id,
-            'training_type_id' => TrainingType::factory()->published()->create()->id,
-            'starts_at' => now()->startOfWeek()->addDays(2)->setTime(16, 0),
-            'ends_at' => now()->startOfWeek()->addDays(2)->setTime(17, 0),
-        ]);
+        $this->assertStringStartsWith('index', (string) $this->robots($this->get('/lokacije/nova-misa-pancevo')));
 
-        $html = $this->get('/lokacije/big-fashion-pancevo')->assertOk();
-        $this->assertSame('noindex, nofollow', $this->robots($html));
+        $clubs[$misa]['verified'] = false;
+        $this->useContent('clubs', $clubs);
+        $this->useContent('pricing', require resource_path('content/pricing.php'));
+        $this->assertSame('noindex, nofollow', $this->robots($this->get('/lokacije/nova-misa-pancevo')));
     }
 
-    public function test_verified_location_without_demo_content_stays_indexable(): void
+    public function test_verified_club_without_demo_content_stays_indexable(): void
     {
         config(['seo.allow_indexing' => true]);
-        $this->createPages();
-
-        Location::factory()->verified()->published()->approved()->create(['slug' => 'big-fashion-pancevo']);
 
         $this->assertStringStartsWith('index', (string) $this->robots($this->get('/lokacije/big-fashion-pancevo')));
     }
@@ -66,6 +59,8 @@ class SeoRegressionTest extends PublicTestCase
     {
         config(['seo.allow_indexing' => true]);
         $this->createPages();
+        $this->useContent('gallery', []);
+        $this->useContent('partners', []);
 
         $this->assertSame('noindex, nofollow', $this->robots($this->get('/novosti')));
         $this->assertSame('noindex, nofollow', $this->robots($this->get('/partneri')));

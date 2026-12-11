@@ -15,7 +15,8 @@ return new class extends Migration
             $table->string('name', 120)->nullable();
             $table->string('email');
             $table->string('phone', 50)->nullable();
-            $table->foreignId('location_id')->nullable()->constrained()->nullOnDelete();
+            // The club the visitor picked: its id in resources/content/clubs.php.
+            $table->unsignedBigInteger('location_id')->nullable()->index();
             $table->string('subject', 200);
             $table->text('message');
             $table->string('locale', 5)->default('sr');

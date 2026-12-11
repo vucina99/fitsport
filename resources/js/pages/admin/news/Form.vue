@@ -169,15 +169,40 @@
                                 >DEMO sadržaj (primer, mora biti zamenjen)</label
                             >
                         </div>
-                        <MediaPicker
-                            id="cover"
-                            v-model="form.cover_media_id"
-                            label="Naslovna slika"
-                            collection="news"
-                            :preview="post?.cover ?? null"
-                            :error="errors.cover_media_id"
-                            hint="Iz kolekcije Novosti ili Opšte. Proverite da slika ima alternativni tekst."
-                        />
+                        <div>
+                            <label class="form-label mb-1" for="cover">Naslovna slika</label>
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="adm-cover-preview" :class="{ 'border-danger': errors.cover }">
+                                    <img v-if="coverPreview" :src="coverPreview" alt="" />
+                                    <span v-else class="small text-muted">Nema slike</span>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <input
+                                        id="cover"
+                                        ref="cover"
+                                        type="file"
+                                        class="form-control"
+                                        :class="{ 'is-invalid': errors.cover }"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        aria-describedby="cover-help"
+                                        @change="pickCover"
+                                    />
+                                    <div v-if="post?.cover && !form.cover" class="form-check">
+                                        <input
+                                            id="remove_cover"
+                                            v-model="form.remove_cover"
+                                            class="form-check-input"
+                                            type="checkbox"
+                                        />
+                                        <label class="form-check-label" for="remove_cover">Ukloni naslovnu sliku</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="errors.cover" class="invalid-feedback d-block">{{ errors.cover }}</div>
+                            <div id="cover-help" class="form-text">
+                                JPG, PNG ili WebP. Slika se seče na format 16:9, a naslov vesti služi kao njen opis.
+                            </div>
+                        </div>
                     </div>
                 </section>
                 <TranslationReview
@@ -199,7 +224,6 @@
 <script lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
-import MediaPicker, { type MediaPreview } from '@/components/admin/MediaPicker.vue';
 import TranslatableField, { type Translations } from '@/components/admin/TranslatableField.vue';
 import TranslationReview from '@/components/admin/TranslationReview.vue';
 import { SLUG_PATTERN, slugify } from '@/components/admin/slug';
@@ -215,8 +239,7 @@ interface NewsPayload {
     body: Translations;
     seo_title: Translations;
     seo_description: Translations;
-    cover_media_id: number | null;
-    cover: MediaPreview | null;
+    cover: { url: string; alt: string } | null;
     published_at: string | null;
     status: string;
     is_demo: boolean;
@@ -229,7 +252,7 @@ const pair = (value?: Translations): { sr: string; en: string } => ({ sr: value?
 
 export default defineComponent({
     name: 'AdminNewsForm',
-    components: { AdminLayout, Link, MediaPicker, TranslatableField, TranslationReview },
+    components: { AdminLayout, Link, TranslatableField, TranslationReview },
     props: {
         post: { type: Object as PropType<NewsPayload | null>, default: null },
         providerConfigured: { type: Boolean, default: false },
@@ -238,6 +261,8 @@ export default defineComponent({
     data() {
         return {
             processing: false,
+            /** Object URL of the newly picked cover, shown until the form is saved. */
+            pickedCoverUrl: '',
             locales: ['sr', 'en'] as Locale[],
             // Existing slugs are never overwritten automatically (published URLs must stay stable).
             slugTouched: { sr: Boolean(this.post?.slug.sr), en: Boolean(this.post?.slug.en) } as Record<
@@ -251,7 +276,8 @@ export default defineComponent({
                 body: pair(this.post?.body),
                 seo_title: pair(this.post?.seo_title),
                 seo_description: pair(this.post?.seo_description),
-                cover_media_id: this.post?.cover_media_id ?? null,
+                cover: null as File | null,
+                remove_cover: false,
                 published_at: this.post?.published_at ?? '',
                 status: this.post?.status ?? 'draft',
                 is_demo: this.post?.is_demo ?? false,
@@ -262,6 +288,10 @@ export default defineComponent({
     computed: {
         errors(): Record<string, string> {
             return (this.$page.props.errors ?? {}) as Record<string, string>;
+        },
+        coverPreview(): string {
+            if (this.pickedCoverUrl) return this.pickedCoverUrl;
+            return this.form.remove_cover ? '' : (this.post?.cover?.url ?? '');
         },
     },
     watch: {
@@ -274,6 +304,9 @@ export default defineComponent({
             },
         },
     },
+    beforeUnmount() {
+        if (this.pickedCoverUrl) URL.revokeObjectURL(this.pickedCoverUrl);
+    },
     methods: {
         suggest(locale: Locale): void {
             this.form.slug[locale] = slugify(this.form.title[locale]);
@@ -285,16 +318,37 @@ export default defineComponent({
                 ? 'Samo mala slova bez dijakritika, brojevi i crtice između reči.'
                 : '';
         },
+        pickCover(event: Event): void {
+            const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+            if (this.pickedCoverUrl) URL.revokeObjectURL(this.pickedCoverUrl);
+            this.pickedCoverUrl = file ? URL.createObjectURL(file) : '';
+            this.form.cover = file;
+            if (file) this.form.remove_cover = false;
+        },
+        clearPickedCover(): void {
+            if (this.pickedCoverUrl) URL.revokeObjectURL(this.pickedCoverUrl);
+            this.pickedCoverUrl = '';
+            this.form.cover = null;
+            this.form.remove_cover = false;
+            const input = this.$refs.cover as HTMLInputElement | undefined;
+            if (input) input.value = '';
+        },
         submit(): void {
             const options = {
                 preserveScroll: true,
+                // A file goes as multipart form data; without one the form stays plain JSON.
+                forceFormData: this.form.cover !== null,
                 onStart: () => (this.processing = true),
                 onFinish: () => (this.processing = false),
-                onSuccess: () => (this.form.english_confirmed = false),
+                onSuccess: () => {
+                    this.form.english_confirmed = false;
+                    this.clearPickedCover();
+                },
             };
             const data = { ...this.form, published_at: this.form.published_at || null };
             if (this.post) {
-                router.put(this.$route('admin.news.update', this.post.id), data, options);
+                // Multipart requests cannot be PUT in PHP: Laravel reads the method from _method.
+                router.post(this.$route('admin.news.update', this.post.id), { ...data, _method: 'put' }, options);
             } else {
                 router.post(this.$route('admin.news.store'), data, options);
             }
@@ -302,3 +356,23 @@ export default defineComponent({
     },
 });
 </script>
+
+<style scoped>
+.adm-cover-preview {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 160px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #f3f3f3;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+}
+
+.adm-cover-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+</style>

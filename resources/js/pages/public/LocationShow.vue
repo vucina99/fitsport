@@ -10,7 +10,7 @@
                 aria-hidden="true"
             />
             <div class="container-xxl">
-                <nav class="fs-crumbs" aria-label="Breadcrumb">
+                <nav class="fs-crumbs" :aria-label="$t('breadcrumb')">
                     <ol>
                         <li>
                             <Link :href="$url('home')">{{ $t('nav.home') }}</Link>
@@ -30,6 +30,9 @@
                             <small>{{ titleParts.brand }}</small>
                             {{ titleParts.place }}
                             <span v-if="location.demo" class="fs-demo-badge align-middle">{{ $t('demo') }}</span>
+                            <span v-if="location.openingSoon" class="fs-soon-badge align-middle">{{
+                                $t('locations.opening_soon')
+                            }}</span>
                         </h1>
                         <p v-if="location.intro" class="lead">{{ location.intro }}</p>
                         <div class="fs-hero__actions mt-4">
@@ -46,7 +49,9 @@
                         <dl>
                             <template v-if="location.address">
                                 <dt>{{ $t('locations.address') }}</dt>
-                                <dd>{{ location.address }}</dd>
+                                <dd>
+                                    <MapLink :href="location.mapsHref" :address="location.address" :icon="false" />
+                                </dd>
                             </template>
                             <template v-if="location.hoursSummary">
                                 <dt>{{ $t('locations.hours') }}</dt>
@@ -58,6 +63,10 @@
                                     <a v-if="location.phoneHref" :href="location.phoneHref">{{ location.phone }}</a>
                                     <template v-else>{{ location.phone }}</template>
                                 </dd>
+                            </template>
+                            <template v-else-if="location.openingSoon">
+                                <dt>{{ $t('locations.phone') }}</dt>
+                                <dd>{{ $t('locations.phone_soon') }}</dd>
                             </template>
                             <template v-if="location.email">
                                 <dt>{{ $t('locations.email') }}</dt>
@@ -76,12 +85,12 @@
             <div class="container-xxl">
                 <ul>
                     <li>
-                        <a href="#o-klubu">{{ $t('locations.section_story') }}</a>
+                        <a href="#o-teretani">{{ $t('locations.section_story') }}</a>
                     </li>
                     <li>
                         <a href="#cene">{{ $t('locations.section_pricing') }}</a>
                     </li>
-                    <li>
+                    <li v-if="location.hasSchedule">
                         <a href="#raspored">{{ $t('locations.section_schedule') }}</a>
                     </li>
                     <li>
@@ -94,7 +103,7 @@
             </div>
         </nav>
 
-        <section id="o-klubu" class="fs-section">
+        <section id="o-teretani" class="fs-section">
             <div class="container-xxl">
                 <div class="fs-split fs-split--wide-text fs-split--top">
                     <div>
@@ -119,7 +128,7 @@
                                     {{ $t('locations.section_pricing') }}
                                     <ArrowIcon class-name="" />
                                 </a>
-                                <a href="#raspored" class="fs-link-arrow">
+                                <a v-if="location.hasSchedule" href="#raspored" class="fs-link-arrow">
                                     {{ $t('locations.section_schedule') }}
                                     <ArrowIcon class-name="" />
                                 </a>
@@ -161,7 +170,7 @@
             </div>
         </section>
 
-        <section id="raspored" class="fs-section fs-section--paper">
+        <section v-if="location.hasSchedule" id="raspored" class="fs-section fs-section--paper">
             <div class="container-xxl">
                 <header class="fs-section__head fs-section__head--split">
                     <div>
@@ -176,14 +185,14 @@
                         </Link>
                     </div>
                 </header>
-                <WeekSchedule
-                    v-if="sessions.length"
-                    hide-demo-badges
-                    :days="days"
-                    :sessions="sessions"
-                    :show-location="false"
-                />
-                <p v-else class="fs-note">{{ $t('locations.no_schedule') }}</p>
+                <WeekSchedule hide-demo-badges :days="days" :sessions="sessions" :show-location="false">
+                    <template #empty>
+                        <p>{{ $t('locations.no_schedule_text') }}</p>
+                        <a v-if="location.phoneHref" :href="location.phoneHref" class="fs-btn fs-btn--dark fs-btn--sm">
+                            {{ $t('locations.call') }} {{ location.phone }}
+                        </a>
+                    </template>
+                </WeekSchedule>
             </div>
         </section>
 
@@ -219,11 +228,33 @@
                         <ArrowIcon class-name="" />
                     </Link>
                 </template>
-                <div v-else class="row g-3 align-items-center">
-                    <div class="col-6 col-lg-3"><ArtFrame variant="pulse" tone="teal" ratio="1 / 1" /></div>
-                    <div class="col-6 col-lg-3"><ArtFrame variant="grid" tone="dark" ratio="1 / 1" /></div>
-                    <div class="col-lg-6">
-                        <p class="lead text-soft mb-0">{{ $t('locations.no_gallery') }}</p>
+                <div v-else class="fs-gallery-soon">
+                    <div class="fs-gallery-soon__frames" aria-hidden="true">
+                        <span class="fs-gallery-soon__frame"></span>
+                        <span class="fs-gallery-soon__frame"></span>
+                        <span class="fs-gallery-soon__frame">
+                            <img
+                                src="/img/brand/monogram-white-640.webp"
+                                alt=""
+                                width="640"
+                                height="231"
+                                loading="lazy"
+                            />
+                        </span>
+                    </div>
+                    <div class="fs-gallery-soon__text">
+                        <svg class="fs-gallery-soon__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path
+                                d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.1l1.4-2h6l1.4 2h2.1A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linejoin="round"
+                            />
+                            <circle cx="12" cy="12.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        </svg>
+                        <h3>{{ $t('locations.gallery_soon_title') }}</h3>
+                        <p>{{ $t('locations.no_gallery') }}</p>
                     </div>
                 </div>
             </div>
@@ -283,6 +314,7 @@ import ClubContactCards from '@/components/public/ClubContactCards.vue';
 import ContactForm from '@/components/public/ContactForm.vue';
 import DemoBanner from '@/components/public/DemoBanner.vue';
 import LocationTile from '@/components/public/LocationTile.vue';
+import MapLink from '@/components/public/MapLink.vue';
 import PriceList from '@/components/public/PriceList.vue';
 import WeekSchedule, { type DayColumn } from '@/components/public/WeekSchedule.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
@@ -300,6 +332,7 @@ export default defineComponent({
         GalleryLightbox,
         DemoBanner,
         LocationTile,
+        MapLink,
         PriceList,
         WeekSchedule,
     },
@@ -347,9 +380,10 @@ export default defineComponent({
             return this.sessions.some((session) => session.demo);
         },
         heroImage(): ArtImage | null {
-            const hero = this.location.hero;
-            return hero
-                ? { src: hero.src, srcset: hero.srcset, alt: hero.alt, width: hero.width, height: hero.height }
+            // The same photo as on the club's card.
+            const photo = this.location.hero;
+            return photo
+                ? { src: photo.src, srcset: photo.srcset, alt: photo.alt, width: photo.width, height: photo.height }
                 : null;
         },
         titleParts(): { brand: string; place: string } {

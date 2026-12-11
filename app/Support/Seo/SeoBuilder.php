@@ -72,6 +72,51 @@ final class SeoBuilder
         ];
     }
 
+    /**
+     * WebSite markup for the home page: the site name Google shows next to the results.
+     * One name for both languages (site names work per domain, not per subfolder).
+     *
+     * @return array<string, mixed>
+     */
+    public function website(): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            '@id' => $this->homeUrl().'#website',
+            'name' => config('seo.site_name'),
+            'alternateName' => $this->alternateNames(),
+            'url' => $this->homeUrl(),
+            'publisher' => ['@id' => $this->organizationId()],
+        ];
+    }
+
+    /**
+     * Other names people use for the brand, in order of preference, ending with the domain.
+     *
+     * @return list<string>
+     */
+    public function alternateNames(): array
+    {
+        $host = preg_replace('/^www\./', '', strtolower((string) parse_url(url('/'), PHP_URL_HOST)));
+
+        return array_values(array_unique(array_filter([
+            ...config('seo.alternate_names', []),
+            $host !== '' && str_contains($host, '.') ? $host : null,
+        ])));
+    }
+
+    public function organizationId(): string
+    {
+        return $this->homeUrl().'#organization';
+    }
+
+    /** The home page with its trailing slash, the form Google shows in its examples. */
+    public function homeUrl(): string
+    {
+        return rtrim(url('/'), '/').'/';
+    }
+
     public function title(string $title): string
     {
         $site = (string) config('seo.site_name');

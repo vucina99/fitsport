@@ -4,9 +4,10 @@
 |--------------------------------------------------------------------------
 | Fit Sport domain configuration
 |--------------------------------------------------------------------------
-| The application time zone stays UTC (config/app.php). All schedule input
-| and display uses `fitsport.timezone`, so DST transitions are handled when
-| converting local wall-clock time to UTC.
+| The application time zone stays UTC (config/app.php). The timetable and
+| news dates are shown in `fitsport.timezone`. The site's content itself
+| (clubs, prices, timetable, FAQ, gallery, page copy) lives in
+| resources/content, not in configuration.
 */
 
 return [
@@ -19,12 +20,9 @@ return [
     'source_locale' => 'sr',
     'target_locale' => 'en',
 
-    // Demo records (is_demo = true) render publicly only when this is on.
-    // Defaults to true only in the local environment.
+    // Demo content (sample news, prices of a club that is not verified yet) renders
+    // publicly only when this is on. Defaults to true only in the local environment.
     'show_demo_content' => (bool) env('FITSPORT_SHOW_DEMO', env('APP_ENV', 'production') === 'local'),
-
-    // In production, previews of unverified/demo content require an admin session.
-    'demo_preview_requires_auth' => (bool) env('FITSPORT_DEMO_PREVIEW_REQUIRES_AUTH', env('APP_ENV', 'production') === 'production'),
 
     'retention' => [
         'contact_months' => (int) env('FITSPORT_RETENTION_CONTACT_MONTHS', 24),
@@ -80,11 +78,6 @@ return [
     'rate_limits' => [
         'forms_per_minute' => (int) env('FITSPORT_FORMS_PER_MINUTE', 3),
         'forms_per_hour' => (int) env('FITSPORT_FORMS_PER_HOUR', 12),
-    ],
-
-    // Upper bound for one weekly series created in a single admin action.
-    'schedule' => [
-        'max_series_weeks' => 52,
     ],
 
 ];

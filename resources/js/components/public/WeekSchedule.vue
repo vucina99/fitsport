@@ -1,5 +1,34 @@
 <template>
-    <div class="fs-week">
+    <div v-if="!sessions.length" class="fs-week-soon">
+        <ol class="fs-week-soon__days" aria-hidden="true">
+            <li v-for="day in days" :key="day.date" :class="{ 'is-today': day.today }">
+                {{ day.short }}
+                <span class="tabular">{{ day.dayMonth }}</span>
+            </li>
+        </ol>
+        <div class="fs-week-soon__panel">
+            <span class="fs-week-soon__icon" aria-hidden="true">
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    focusable="false"
+                >
+                    <path d="M4 6h16v14H4z" />
+                    <path d="M4 10h16M8 3v4M16 3v4" />
+                    <path d="M12 13v3l2 1.5" />
+                </svg>
+            </span>
+            <h3 class="fs-week-soon__title">{{ emptyTitle || $t('schedule.soon') }}</h3>
+            <div v-if="$slots.empty" class="fs-week-soon__text">
+                <slot name="empty" />
+            </div>
+        </div>
+    </div>
+    <div v-else class="fs-week">
         <section
             v-for="day in days"
             :key="day.date"
@@ -71,6 +100,8 @@ export default defineComponent({
         hideEmptyOnMobile: { type: Boolean, default: false },
         /** The page already shows one demo notice, so cards stay quiet. */
         hideDemoBadges: { type: Boolean, default: false },
+        /** Heading of a week without classes; "Raspored uskoro" when not set. The empty slot holds the text below it. */
+        emptyTitle: { type: String, default: '' },
     },
     computed: {
         byDay(): Record<string, SessionItem[]> {

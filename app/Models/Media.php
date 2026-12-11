@@ -20,7 +20,7 @@ use Spatie\Translatable\HasTranslations;
  */
 #[Fillable([
     'disk', 'path', 'variants', 'mime', 'size', 'width', 'height', 'alt', 'caption', 'credit',
-    'license', 'source_url', 'is_demo', 'collection', 'location_id', 'sort_order', 'uploaded_by',
+    'license', 'source_url', 'is_demo', 'collection', 'sort_order', 'uploaded_by',
 ])]
 class Media extends Model
 {
@@ -43,12 +43,6 @@ class Media extends Model
             'collection' => MediaCollection::class,
             'sort_order' => 'integer',
         ];
-    }
-
-    /** @return BelongsTo<Location, $this> */
-    public function location(): BelongsTo
-    {
-        return $this->belongsTo(Location::class);
     }
 
     /** @return BelongsTo<User, $this> */

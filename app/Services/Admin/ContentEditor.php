@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
- * One place for the CMS save rules shared by every content controller:
+ * The save rules for admin content (news posts):
  *  1. save the record and run the English translation workflow,
  *  2. publish only when PublishGuard allows it (otherwise keep it as a draft and say why),
  *  3. write an activity log entry.
@@ -35,9 +35,8 @@ class ContentEditor
         bool $englishConfirmed,
         User $user,
         string $draftStatus = 'draft',
-        bool $allowDemoPreview = false,
     ): SaveResult {
-        return DB::transaction(function () use ($model, $attributes, $requestedStatus, $englishConfirmed, $user, $draftStatus, $allowDemoPreview) {
+        return DB::transaction(function () use ($model, $attributes, $requestedStatus, $englishConfirmed, $user, $draftStatus) {
             $isNew = ! $model->exists;
             $previousStatus = $this->statusValue($model);
 
@@ -62,8 +61,8 @@ class ContentEditor
             $wantsLive = in_array($requestedStatus, ['published', 'scheduled'], true);
 
             if ($requestedStatus !== null && $model->isFillable('status')) {
-                if ($wantsLive && ! $this->guard->canPublish($model, $allowDemoPreview)) {
-                    $message = 'Sačuvano kao nacrt. '.$this->guard->reason($model, $allowDemoPreview);
+                if ($wantsLive && ! $this->guard->canPublish($model)) {
+                    $message = 'Sačuvano kao nacrt. '.$this->guard->reason($model);
                     $model->setAttribute('status', $draftStatus);
                 } else {
                     $model->setAttribute('status', $requestedStatus);

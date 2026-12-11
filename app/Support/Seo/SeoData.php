@@ -16,9 +16,14 @@ final class SeoData implements Arrayable
 
     public const NOINDEX = 'noindex, nofollow';
 
+    /** A finished public page kept out of results on purpose: its links still count. */
+    public const NOINDEX_FOLLOW = 'noindex';
+
     private ?string $canonical = null;
 
     private bool $indexable = true;
+
+    private bool $followLinks = false;
 
     /** @var list<array{hreflang: string, href: string}> */
     private array $alternates = [];
@@ -57,6 +62,19 @@ final class SeoData implements Arrayable
     }
 
     /**
+     * Out of the index by choice, not because it is a draft or a demo (owner, 11.12.2026:
+     * only the home page, two clubs, One Pass, contact and news posts are indexed). Google
+     * may still follow its links to the indexed pages.
+     */
+    public function excluded(): self
+    {
+        $this->indexable = false;
+        $this->followLinks = true;
+
+        return $this;
+    }
+
+    /**
      * A filtered or paged view of a listing (another week, one club, page 2). It is not a
      * duplicate of the clean URL, so it is canonical to itself and kept out of the index,
      * instead of mixing noindex with a canonical that points somewhere else.
@@ -65,6 +83,7 @@ final class SeoData implements Arrayable
     {
         $this->canonical = $url;
         $this->indexable = false;
+        $this->followLinks = false;
         $this->alternates = [];
 
         return $this;
@@ -119,13 +138,18 @@ final class SeoData implements Arrayable
      */
     public function toArray(): array
     {
-        $indexable = $this->indexable && (bool) config('seo.allow_indexing');
+        $allowed = (bool) config('seo.allow_indexing');
+        $indexable = $this->indexable && $allowed;
 
         return [
             'title' => $this->title,
             'description' => $this->description,
             'canonical' => $this->canonical,
-            'robots' => $indexable ? self::INDEX : self::NOINDEX,
+            'robots' => match (true) {
+                $indexable => self::INDEX,
+                $allowed && $this->followLinks => self::NOINDEX_FOLLOW,
+                default => self::NOINDEX,
+            },
             // hreflang only between indexable pages (Google ignores or flags the rest)
             'alternates' => $indexable ? $this->alternates : [],
             // structured data only on pages we allow to be indexed

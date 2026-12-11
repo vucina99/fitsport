@@ -22,6 +22,11 @@ export const testSite: SiteInfo = {
     hoursSummary: null,
     socials: [],
     sharedHours: null,
+    app: {
+        name: 'GoFitness',
+        ios: 'https://apps.apple.com/rs/app/gofitness-app/id1',
+        android: 'https://play.google.com/store/apps/details?id=example',
+    },
     tracking: { gaId: null, pixelId: null },
     locations: [
         {
@@ -30,7 +35,9 @@ export const testSite: SiteInfo = {
             name: 'Big Fashion',
             demo: false,
             verified: true,
+            openingSoon: false,
             address: 'Miloša Obrenovića 12, Pančevo',
+            mapsHref: 'https://www.google.com/maps/search/?api=1&query=Milo%C5%A1a%20Obrenovi%C4%87a%2012',
             phone: '013 000 000',
             phoneHref: 'tel:+38113000000',
             email: null,
@@ -43,7 +50,9 @@ export const testSite: SiteInfo = {
             name: 'Centar',
             demo: false,
             verified: false,
+            openingSoon: false,
             address: null,
+            mapsHref: null,
             phone: null,
             phoneHref: null,
             email: null,
@@ -96,6 +105,7 @@ export function mountPage(component: Component, options: MountPageOptions = {}):
             mocks: {
                 $t: fakeTranslate,
                 $url: (key: string) => `/${key}`,
+                $nb: (text: string) => text,
                 $page,
             },
             stubs: { Link: LinkStub },

@@ -30,7 +30,6 @@ class ContactMessageController extends Controller
         ];
 
         $messages = ContactMessage::query()
-            ->with('location:id,name')
             ->when($filters['q'] !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('name', 'like', "%{$filters['q']}%")
                 ->orWhere('email', 'like', "%{$filters['q']}%")
@@ -45,7 +44,7 @@ class ContactMessageController extends Controller
                 'name' => $message->name,
                 'email' => $message->email,
                 'subject' => $message->subject,
-                'location' => $message->location?->getTranslation('name', 'sr'),
+                'location' => $message->club()?->name('sr'),
                 'status' => $message->status->value,
                 'received_at' => $this->local($message->created_at),
             ]);
@@ -62,7 +61,6 @@ class ContactMessageController extends Controller
         $this->authorize('view', $message);
 
         $service->markRead($message, $request->user());
-        $message->loadMissing('location:id,name');
 
         return Inertia::render('admin/messages/Show', [
             'message' => [
@@ -72,7 +70,7 @@ class ContactMessageController extends Controller
                 'phone' => $message->phone,
                 'subject' => $message->subject,
                 'body' => $message->message,
-                'location' => $message->location?->getTranslation('name', 'sr'),
+                'location' => $message->club()?->name('sr'),
                 'locale' => $message->locale,
                 'status' => $message->status->value,
                 'received_at' => $this->local($message->created_at),

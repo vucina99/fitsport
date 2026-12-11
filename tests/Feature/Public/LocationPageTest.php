@@ -2,68 +2,35 @@
 
 namespace Tests\Feature\Public;
 
-use App\Models\Location;
-use App\Models\OpeningHour;
-use App\Models\User;
 use App\Support\LocalizedRoutes;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Testing\TestResponse;
 
+/**
+ * Club pages, rendered from resources/content (clubs.php, gallery.php,
+ * pricing.php, timetable.php).
+ */
 class LocationPageTest extends PublicTestCase
 {
-    private function verifiedLocation(): Location
-    {
-        $location = Location::factory()->verified()->approved()->create([
-            'slug' => 'big-fashion-pancevo',
-            'name' => ['sr' => 'Big Fashion', 'en' => 'Big Fashion'],
-            'seo_title' => ['sr' => 'Teretana Big Fashion', 'en' => 'Big Fashion gym'],
-            'seo_description' => ['sr' => 'Opis lokacije', 'en' => 'Location description'],
-            'phone' => '+381 13 000 000',
-            'latitude' => 44.8700000,
-            'longitude' => 20.6400000,
-        ]);
-
-        foreach (range(1, 7) as $day) {
-            OpeningHour::factory()->create([
-                'location_id' => $location->id,
-                'day_of_week' => $day,
-                'opens_at' => '07:00:00',
-                'closes_at' => '23:00:00',
-                'is_closed' => false,
-            ]);
-        }
-
-        return $location;
-    }
-
-    private function demoLocation(): Location
-    {
-        return Location::factory()->demo()->create([
-            'slug' => 'nova-misa-pancevo',
-            'name' => ['sr' => 'Nova Misa', 'en' => 'Nova Misa'],
-        ]);
-    }
-
     private function show(string $slug, string $locale = 'sr'): TestResponse
     {
         return $this->get(LocalizedRoutes::url('locations.show', $locale, ['location' => $slug]));
     }
 
-    public function test_verified_location_is_indexable_with_exercise_gym_without_geo_or_rating(): void
+    public function test_verified_club_is_indexable_with_exercise_gym_without_geo_or_rating(): void
     {
-        config(['seo.allow_indexing' => true]);
-        $location = $this->verifiedLocation();
+        config(['seo.allow_indexing' => true, 'seo.english_approved' => true]);
+        $url = LocalizedRoutes::url('locations.show', 'sr', ['location' => 'big-fashion-pancevo']);
 
-        $response = $this->show($location->slug);
+        $response = $this->show('big-fashion-pancevo');
 
         $response->assertOk();
         $this->assertSame('public/LocationShow', $this->inertiaComponent($response));
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($response));
-        $this->assertSame(LocalizedRoutes::url('locations.show', 'sr', ['location' => $location->slug]), $this->canonical($response));
+        $this->assertSame($url, $this->canonical($response));
         $this->assertSame([
-            'sr-RS' => LocalizedRoutes::url('locations.show', 'sr', ['location' => $location->slug]),
-            'en' => LocalizedRoutes::url('locations.show', 'en', ['location' => $location->slug]),
-            'x-default' => LocalizedRoutes::url('locations.show', 'sr', ['location' => $location->slug]),
+            'sr-RS' => $url,
+            'en' => LocalizedRoutes::url('locations.show', 'en', ['location' => 'big-fashion-pancevo']),
+            'x-default' => $url,
         ], $this->hreflangs($response));
 
         $gyms = array_values(array_filter($this->jsonLd($response), fn (array $s) => ($s['@type'] ?? null) === 'ExerciseGym'));
@@ -72,129 +39,98 @@ class LocationPageTest extends PublicTestCase
         foreach (['geo', 'aggregateRating', 'review', 'latitude', 'longitude'] as $forbidden) {
             $this->assertArrayNotHasKey($forbidden, $gym, "ExerciseGym must not contain {$forbidden}");
         }
+        $this->assertSame('Fit Sport Big Fashion', $gym['name']);
         $this->assertSame('RS', $gym['address']['addressCountry']);
         $this->assertCount(7, $gym['openingHoursSpecification']);
+        $this->assertSame(['opens' => '06:00', 'closes' => '23:00'], array_intersect_key($gym['openingHoursSpecification'][0], ['opens' => 1, 'closes' => 1]));
         $this->assertFalse($this->props($response)['preview']);
         $this->assertFalse($this->props($response)['location']['demo']);
         $response->assertDontSee('aggregateRating', false);
     }
 
-    public function test_english_location_page_is_noindex_until_translation_approved(): void
+    public function test_english_club_page_is_noindex_until_the_english_copy_is_approved(): void
     {
-        config(['seo.allow_indexing' => true]);
-        $location = $this->verifiedLocation();
-        $location->forceFill(['translation_status' => 'needs_review'])->save();
+        config(['seo.allow_indexing' => true, 'seo.english_approved' => false]);
 
-        $sr = $this->show($location->slug, 'sr');
+        $sr = $this->show('big-fashion-pancevo', 'sr');
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($sr));
         $this->assertSame([], $this->hreflangs($sr));
 
-        $en = $this->show($location->slug, 'en');
+        $en = $this->show('big-fashion-pancevo', 'en');
         $en->assertOk();
         $this->assertSame('en', $this->htmlLang($en));
         $this->assertSame('noindex, nofollow', $this->robots($en));
         $this->assertSame([], $this->hreflangs($en));
+        $this->assertSame('Big Fashion', $this->props($en)['location']['name']);
     }
 
-    public function test_unknown_location_returns_404(): void
+    public function test_unknown_club_returns_404(): void
     {
         $this->show('does-not-exist')->assertNotFound();
+        $this->show('zagrebacka-pancevo', 'en')->assertRedirect('/en/locations/centar-pancevo');
     }
 
-    public function test_demo_location_is_404_when_demo_content_is_off(): void
+    public function test_unverified_club_is_public_but_noindex_without_map_or_gym_markup(): void
     {
-        config(['fitsport.show_demo_content' => false, 'fitsport.demo_preview_requires_auth' => false]);
-        $demo = $this->demoLocation();
+        config(['seo.allow_indexing' => true, 'seo.english_approved' => true]);
 
-        $this->show($demo->slug)->assertNotFound();
-        $this->show($demo->slug, 'en')->assertNotFound();
-    }
-
-    public function test_demo_location_preview_is_noindex_labelled_and_has_no_gym_schema(): void
-    {
-        config([
-            'seo.allow_indexing' => true,
-            'fitsport.show_demo_content' => true,
-            'fitsport.demo_preview_requires_auth' => false,
-        ]);
-        $demo = $this->demoLocation();
-
-        $response = $this->show($demo->slug);
+        $response = $this->show('nova-misa-pancevo');
 
         $response->assertOk();
         $this->assertSame('noindex, nofollow', $this->robots($response));
         $this->assertSame([], $this->hreflangs($response));
         $this->assertNotContains('ExerciseGym', $this->jsonLdTypes($response));
-        $response->assertDontSee('ExerciseGym', false);
 
         $props = $this->props($response);
-        $this->assertTrue($props['preview']);
-        $this->assertTrue($props['location']['demo']);
         $this->assertFalse($props['location']['verified']);
         $this->assertNull($props['location']['mapUrl']);
-        $this->assertSame('DEMO', $props['t']['demo'] ?? null);
+        $this->assertSame('Misa', $props['location']['name']);
+        $this->assertSame('Novoseljanski put 37A, 26000 Pančevo', $props['location']['address']);
+        // No photos yet, so no card photo and nothing next to the text either.
+        $this->assertNull($props['location']['hero']);
+        // The owner confirmed its prices (04.12.2026): the memberships show as real prices,
+        // and the group heading says there are no group classes here.
+        $this->assertSame(['one-pass', 'studenti', 'dnevni', 'grupni'], array_column($props['priceGroups'], 'key'));
+        $plans = collect($props['priceGroups'])->pluck('plans')->flatten(1);
+        $this->assertSame([3000, 3600, 5000, 33000, 2600, 700], $plans->pluck('price')->all());
+        $this->assertTrue($plans->every(fn (array $plan) => $plan['demo'] === false));
+        $this->assertStringStartsWith('U teretani Misa nema grupnih treninga.', (string) collect($props['priceGroups'])->firstWhere('key', 'grupni')['note']);
 
-        // The drawer marks the demo location with a DEMO badge.
-        $badges = collect($props['nav'])->pluck('links')->flatten(1)
-            ->firstWhere('key', 'location:'.$demo->slug)['badge'] ?? null;
-        $this->assertSame('DEMO', $badges);
+        // It is still in the menu, without a badge: it is a real club.
+        $link = collect($props['nav'])->pluck('links')->flatten(1)->firstWhere('key', 'location:nova-misa-pancevo');
+        $this->assertNotNull($link);
+        $this->assertNull($link['badge']);
     }
 
-    public function test_demo_location_is_404_for_guests_when_previews_require_auth(): void
+    public function test_confirmed_prices_of_an_unverified_club_are_never_marked_as_demo(): void
     {
-        config(['fitsport.show_demo_content' => true, 'fitsport.demo_preview_requires_auth' => true]);
-        $demo = $this->demoLocation();
+        config(['fitsport.show_demo_content' => true]);
 
-        $this->show($demo->slug)->assertNotFound();
+        $plans = collect($this->props($this->show('nova-misa-pancevo'))['priceGroups'])->pluck('plans')->flatten(1);
+
+        $this->assertNotEmpty($plans);
+        $this->assertTrue($plans->every(fn (array $plan) => $plan['demo'] === false));
     }
 
-    public function test_admin_can_preview_demo_location_and_it_stays_noindex(): void
+    public function test_every_club_is_in_the_navigation(): void
     {
-        config([
-            'seo.allow_indexing' => true,
-            'fitsport.show_demo_content' => false,
-            'fitsport.demo_preview_requires_auth' => true,
-        ]);
-        $demo = $this->demoLocation();
-
-        $response = $this->actingAs(User::factory()->admin()->create())->show($demo->slug);
-
-        $response->assertOk();
-        $this->assertSame('noindex, nofollow', $this->robots($response));
-        $this->assertNotContains('ExerciseGym', $this->jsonLdTypes($response));
-        $this->assertTrue($this->props($response)['preview']);
-    }
-
-    public function test_unverified_real_draft_location_is_404_for_guests(): void
-    {
-        config(['fitsport.show_demo_content' => true, 'fitsport.demo_preview_requires_auth' => false]);
-        $draft = Location::factory()->draft()->create(['slug' => 'draft-real']);
-
-        $this->show($draft->slug)->assertNotFound();
-    }
-
-    public function test_demo_location_is_not_in_public_navigation_when_demo_is_off(): void
-    {
-        $this->createPages();
-        $real = $this->verifiedLocation();
-        $demo = $this->demoLocation();
-
         $props = $this->props($this->get('/'));
         $keys = collect($props['nav'])->pluck('links')->flatten(1)->pluck('key')->all();
 
-        $this->assertContains('location:'.$real->slug, $keys);
-        $this->assertNotContains('location:'.$demo->slug, $keys);
+        foreach (['big-fashion-pancevo', 'nova-misa-pancevo', 'centar-pancevo'] as $slug) {
+            $this->assertContains('location:'.$slug, $keys);
+        }
     }
 
-    public function test_seeded_locations_follow_the_visibility_rules(): void
+    public function test_club_visibility_rules_for_the_real_clubs(): void
     {
-        $this->seed(DatabaseSeeder::class);
         config(['seo.allow_indexing' => true]);
 
         $big = $this->show('big-fashion-pancevo');
         $big->assertOk();
-        // SR is indexable; seeded EN copy is needs_review so no hreflang yet.
+        // SR is indexable; English waits for review, so no hreflang yet.
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($big));
+        $this->assertSame([], $this->hreflangs($big));
         $this->assertContains('ExerciseGym', $this->jsonLdTypes($big));
 
         // Centar (formerly Octagon) is sourced and verified: indexable, with gym markup.
@@ -203,41 +139,60 @@ class LocationPageTest extends PublicTestCase
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($centar));
         $this->assertContains('ExerciseGym', $this->jsonLdTypes($centar));
 
-        // A real but unverified club is reachable from the menu, yet stays out of the index and schema.
-        $novaMisa = $this->show('nova-misa-pancevo');
-        $novaMisa->assertOk();
-        $this->assertStringContainsString('noindex', (string) $this->robots($novaMisa));
-        $this->assertNotContains('ExerciseGym', $this->jsonLdTypes($novaMisa));
-
         $this->get('/lokacije/zagrebacka-pancevo')->assertRedirect('/lokacije/centar-pancevo')->assertStatus(301);
         $this->get('/en/locations/zagrebacka-pancevo')->assertRedirect('/en/locations/centar-pancevo')->assertStatus(301);
     }
 
-    public function test_seeded_centar_page_shows_its_real_timetable_prices_and_contact(): void
+    public function test_centar_page_shows_the_network_prices_its_photos_and_contact_without_its_old_programmes(): void
     {
-        $this->seed(DatabaseSeeder::class);
-        config(['fitsport.show_demo_content' => false]);
-
         $props = $this->props($this->show('centar-pancevo')->assertOk());
 
         $this->assertFalse($props['preview']);
-        $this->assertFalse($props['location']['demo']);
         $this->assertStringStartsWith('https://www.google.com/maps/place/', $props['location']['mapUrl']);
+        $this->assertSame('kontakt@fitsport.co.rs', $props['location']['email']);
 
-        // Real sessions stay visible with demo content off, at Europe/Belgrade wall-clock times.
-        $sessions = collect($props['sessions']);
-        $this->assertCount(24, $sessions);
-        $this->assertFalse($sessions->contains('demo', true));
-        $sunday = $sessions->where('weekday', 7)->sortBy('start')->values();
-        $this->assertSame(['11:00', '14:00'], $sunday->pluck('start')->all());
-        $this->assertSame(['Open mat, u dogovoru sa grupom', 'Sparing za takmičare'], $sunday->pluck('note')->all());
-        $this->assertSame(50, $sunday[1]['minutes']);
+        // Owner, 30.11.2026: the Octagon programmes are hidden for now, so their classes are too.
+        $this->assertSame([], $props['sessions']);
 
-        $en = collect($this->props($this->show('centar-pancevo', 'en'))['sessions']);
-        $this->assertContains('Sparring for competitors', $en->pluck('note')->filter()->all());
-
+        $this->assertSame('one-pass', $props['priceGroups'][0]['key']);
         $prices = collect($props['priceGroups'])->pluck('plans')->flatten(1);
-        $this->assertCount(7, $prices);
-        $this->assertContains(3999, $prices->pluck('price')->all());
+        $this->assertSame([3000, 3600, 5000, 33000, 2600, 700], $prices->pluck('price')->all());
+        // No group class prices here, only the group heading with a note that they are coming soon.
+        $this->assertSame(['one-pass', 'studenti', 'dnevni', 'grupni'], array_column($props['priceGroups'], 'key'));
+        $group = collect($props['priceGroups'])->firstWhere('key', 'grupni');
+        $this->assertSame([], $group['plans']);
+        $this->assertSame('Grupni programi', $group['title']);
+        $this->assertSame('Grupni treninzi u teretani Centar stižu uskoro.', $group['note']);
+        $this->assertNull($props['priceGroups'][0]['note']);
+        $day = collect($props['priceGroups'])->firstWhere('key', 'dnevni');
+        $this->assertSame('FitPass kartica važi u teretani Centar.', $day['note']);
+        // FitPass shows as its own card; the group class note stays a plain note.
+        $this->assertSame('fitpass', $day['noteKind']);
+        // PriceList.vue shows the FitPass app icon on that card.
+        $this->assertFileExists(public_path('img/fitpass/fitpass-app-icon.png'));
+        $this->assertSame('info', $group['noteKind']);
+        $this->assertStringNotContainsString('MMA', json_encode($props['location'], JSON_UNESCAPED_UNICODE));
+
+        // The owner's own photos from public/img/oct. On the card and next to the text: the
+        // retouched biceps bench photo (owner, 03.12.2026).
+        $this->assertSame(asset('img/oct/centar-skot-klupa-i-sipke-sa-fiksnim-tegovima.webp'), $props['location']['hero']['large']);
+        $this->assertArrayNotHasKey('storyImage', $props['location']);
+        $this->assertCount(39, $props['gallery']);
+        $this->assertSame(39, $props['galleryTotal']);
+        $this->assertSame(asset('img/oct/sm/centar-dug-pogled-na-salu-sa-spravama-za-snagu-i-zelenim-stubovima.webp'), $props['gallery'][0]['thumb']);
+    }
+
+    public function test_big_fashion_page_shows_its_weekly_classes_photos_and_hero(): void
+    {
+        $props = $this->props($this->show('big-fashion-pancevo', 'en')->assertOk());
+
+        // 13 group classes a week: Tae Bo, HIIT and both yogas, the same every week.
+        $this->assertCount(13, $props['sessions']);
+        $this->assertSame(['HIIT', 'Hatha Yoga', 'Tae Bo', 'Workout Yoga'], collect($props['sessions'])->pluck('type')->unique()->sort()->values()->all());
+        $this->assertTrue(collect($props['sessions'])->every(fn (array $session) => $session['locationSlug'] === 'big-fashion-pancevo'));
+
+        $this->assertSame(asset('img/big/big-fashion-kablovske-stanice-i-klupe-u-sali.webp'), $props['location']['hero']['large']);
+        $this->assertSame('Cable stations and benches on the gym floor', $props['location']['hero']['alt']);
+        $this->assertCount(34, $props['gallery']);
     }
 }

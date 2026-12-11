@@ -16,6 +16,10 @@
             ></div>
             <p v-else class="fs-row__text">{{ program.summary }}</p>
             <dl class="fs-row__meta">
+                <div v-if="program.trainers && program.trainers.length">
+                    <dt>{{ $t(program.trainers.length > 1 ? 'trainings.trainers' : 'trainings.trainer') }}</dt>
+                    <dd>{{ program.trainers.join(', ') }}</dd>
+                </div>
                 <div v-if="program.duration">
                     <dt>{{ $t('trainings.duration') }}</dt>
                     <dd class="tabular">{{ $t('schedule.minutes', { count: program.duration }) }}</dd>

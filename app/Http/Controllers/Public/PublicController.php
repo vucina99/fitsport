@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Content\Page;
+use App\Content\Pages;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\PublicPresenter;
-use App\Models\Page;
-use App\Services\ContentCache;
 use App\Support\LocalizedRoutes;
 use App\Support\Seo\SeoBuilder;
 use App\Support\Seo\SeoData;
@@ -14,14 +14,14 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Shared helpers for public pages: the CMS page record, SEO and rendering.
+ * Shared helpers for public pages: the page copy, SEO and rendering.
  */
 abstract class PublicController extends Controller
 {
     public function __construct(
         protected readonly PublicPresenter $presenter,
         protected readonly SeoBuilder $seo,
-        protected readonly ContentCache $cache,
+        protected readonly Pages $pages,
     ) {}
 
     protected function locale(): string
@@ -29,21 +29,18 @@ abstract class PublicController extends Controller
         return App::getLocale();
     }
 
-    /**
-     * The CMS record for a static page. Drafts are only visible to admins.
-     */
+    /** The copy of a page from resources/content/pages.php. */
     protected function pageRecord(string $key): Page
     {
-        $page = Page::query()->forKey($key)->first();
+        $page = $this->pages->find($key);
 
         abort_if($page === null, 404);
-        abort_unless($page->isPublished() || auth()->user()?->canManageContent(), 404);
 
         return $page;
     }
 
     /**
-     * Standard SEO for a static page record, honouring legal drafts and translation review.
+     * Standard SEO for a page, honouring legal drafts and the English review switch.
      *
      * @param  array{sr?: array<string, mixed>, en?: array<string, mixed>}  $parameters
      */
@@ -54,17 +51,21 @@ abstract class PublicController extends Controller
         $seo = $this->seo->forPage(
             key: $key,
             locale: $locale,
-            title: $page->getTranslation('seo_title', $locale) ?: $page->getTranslation('title', $locale),
-            description: $page->getTranslation('seo_description', $locale) ?: (string) $page->getTranslation('lead', $locale),
+            title: $page->text('seo_title', $locale) ?? $page->title($locale),
+            description: $page->text('seo_description', $locale) ?? (string) $page->text('lead', $locale),
             parameters: $parameters,
-            indexable: $page->isIndexableNow() && ! $hasDemoContent,
-            englishApproved: $page->isTranslationApproved(),
+            indexable: $page->isIndexable() && ! $hasDemoContent,
+            englishApproved: (bool) config('seo.english_approved'),
         );
+
+        if (! $page->indexable && ! $page->legalDraft) {
+            $seo->excluded();
+        }
 
         if ($key !== 'home') {
             $seo->addJsonLd($this->seo->breadcrumbs([
                 [__('ui.nav.home'), route("{$locale}.home")],
-                [$page->getTranslation('title', $locale), route("{$locale}.{$key}", $parameters[$locale] ?? [])],
+                [$page->title($locale), route("{$locale}.{$key}", $parameters[$locale] ?? [])],
             ]));
         }
 

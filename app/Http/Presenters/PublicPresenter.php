@@ -2,30 +2,31 @@
 
 namespace App\Http\Presenters;
 
-use App\Models\ClassSession;
-use App\Models\Faq;
-use App\Models\Location;
+use App\Content\ClassSlot;
+use App\Content\Club;
+use App\Content\ContentFiles;
+use App\Content\Page;
+use App\Content\Photo;
+use App\Content\PricePlan;
+use App\Content\Programme;
 use App\Models\Media;
 use App\Models\NewsPost;
-use App\Models\OpeningHour;
-use App\Models\Page;
-use App\Models\Partner;
-use App\Models\PricePlan;
-use App\Models\TrainingType;
 use App\Support\LocalizedRoutes;
 use App\Support\PublicContext;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
 
 /**
- * Turns models into the plain arrays public Vue pages receive.
- * Keeps controllers thin and keeps internal fields (notes, IDs of reviewers) out of props.
+ * Turns site content and news records into the plain arrays public Vue pages
+ * receive (shapes in resources/js/types/content.ts). Keeps controllers thin
+ * and internal notes out of props.
  */
 class PublicPresenter
 {
     public function __construct(private readonly PublicContext $context) {}
 
     /**
+     * An uploaded news cover.
+     *
      * @return array<string, mixed>|null
      */
     public function media(?Media $media, string $locale): ?array
@@ -37,6 +38,7 @@ class PublicPresenter
         return [
             'id' => $media->id,
             'src' => $media->variantUrl('md'),
+            'thumb' => $media->variantUrl('sm'),
             'large' => $media->variantUrl('lg'),
             'srcset' => $media->srcset(),
             'alt' => (string) $media->getTranslation('alt', $locale),
@@ -49,122 +51,205 @@ class PublicPresenter
     }
 
     /**
+     * A club photo from public/img, same shape as an uploaded image.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function photo(?Photo $photo, string $locale): ?array
+    {
+        if ($photo === null) {
+            return null;
+        }
+
+        $size = $photo->dimensions();
+
+        return [
+            'id' => $photo->id,
+            'src' => $photo->url('md'),
+            'thumb' => $photo->url('sm'),
+            'large' => $photo->url(),
+            'srcset' => $photo->srcset(),
+            'alt' => $photo->alt($locale),
+            'caption' => null,
+            'width' => $size[0] ?? null,
+            'height' => $size[1] ?? null,
+            'credit' => null,
+            'demo' => false,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function page(Page $page, string $locale): array
     {
         return [
             'key' => $page->key,
-            'title' => $page->getTranslation('title', $locale),
-            'lead' => $page->getTranslation('lead', $locale) ?: null,
-            'body' => $page->getTranslation('body', $locale) ?: null,
-            'legalDraft' => $page->isLegalDraft(),
+            'title' => $page->title($locale),
+            'lead' => $page->text('lead', $locale),
+            'body' => $page->text('body', $locale),
+            'legalDraft' => $page->legalDraft,
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function locationCard(Location $location, string $locale): array
+    public function locationCard(Club $club, string $locale): array
     {
         return [
-            'id' => $location->id,
-            'slug' => $location->slug,
-            'name' => $location->getTranslation('name', $locale),
-            'tagline' => $location->getTranslation('tagline', $locale) ?: null,
-            'intro' => $location->getTranslation('intro', $locale) ?: null,
-            'address' => $this->context->address($location),
-            'hoursSummary' => $location->relationLoaded('openingHours') ? $this->context->hoursSummary($location, $locale) : null,
-            'accent' => $location->accent,
-            'demo' => $location->is_demo,
-            'href' => LocalizedRoutes::url('locations.show', $locale, ['location' => $location->slug], false),
-            'hero' => $this->media($location->relationLoaded('heroMedia') ? $location->heroMedia : null, $locale),
+            'id' => $club->id,
+            'slug' => $club->slug,
+            'name' => $club->name($locale),
+            'tagline' => $club->text('tagline', $locale),
+            'intro' => $club->text('intro', $locale),
+            'address' => $club->address(),
+            'mapsHref' => $club->mapsHref(),
+            'hoursSummary' => $this->context->hoursSummary($club, $locale),
+            'accent' => $club->accent,
+            'demo' => false,
+            'openingSoon' => $club->openingSoon,
+            'href' => LocalizedRoutes::url('locations.show', $locale, ['location' => $club->slug], false),
+            'hero' => $this->photo($club->hero, $locale),
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function locationDetail(Location $location, string $locale): array
+    public function locationDetail(Club $club, string $locale): array
     {
         return [
-            ...$this->locationCard($location, $locale),
-            'story' => $location->getTranslation('story', $locale) ?: null,
-            'highlights' => array_values(array_filter((array) $location->getTranslation('highlights', $locale))),
-            'amenities' => array_values(array_filter((array) $location->getTranslation('amenities', $locale))),
-            'phone' => $location->phone,
-            'phoneHref' => $location->phone && preg_match('/\d{6,}/', preg_replace('/\D/', '', $location->phone) ?? '')
-                ? 'tel:'.preg_replace('/[^\d+]/', '', $location->phone)
-                : null,
-            'email' => $location->email,
-            'mapUrl' => $location->is_verified ? $location->map_url : null,
-            'verified' => $location->is_verified,
-            'hours' => $this->hours($location->openingHours, $locale),
+            ...$this->locationCard($club, $locale),
+            'story' => $club->text('story', $locale),
+            'highlights' => $club->list('highlights', $locale),
+            'amenities' => $club->list('amenities', $locale),
+            'phone' => $club->phone,
+            'phoneHref' => $this->context->phoneHref($club->phone),
+            'email' => $club->email,
+            'mapUrl' => $club->verified ? $club->mapUrl : null,
+            'verified' => $club->verified,
+            'hasSchedule' => $club->hasSchedule,
+            'hours' => $this->hours($club, $locale),
         ];
     }
 
     /**
-     * @param  Collection<int, OpeningHour>  $hours
      * @return list<array<string, mixed>>
      */
-    public function hours(Collection $hours, string $locale): array
+    public function hours(Club $club, string $locale): array
     {
         $today = CarbonImmutable::now(config('fitsport.timezone'))->isoWeekday();
+        $rows = [];
 
-        return $hours->sortBy('day_of_week')->map(fn (OpeningHour $hour) => [
-            'day' => $hour->day_of_week,
-            'label' => trans("ui.days.{$hour->day_of_week}", [], $locale),
-            'opens' => $hour->opensAtShort(),
-            'closes' => $hour->closesAtShort(),
-            'closed' => $hour->is_closed,
-            'note' => $hour->getTranslation('note', $locale) ?: null,
-            'today' => $hour->day_of_week === $today,
-        ])->values()->all();
+        for ($day = 1; $day <= 7; $day++) {
+            if (! array_key_exists($day, $club->hours)) {
+                continue;
+            }
+
+            $window = $club->hours[$day];
+            $rows[] = [
+                'day' => $day,
+                'label' => trans("ui.days.{$day}", [], $locale),
+                'opens' => $window[0] ?? null,
+                'closes' => $window[1] ?? null,
+                'closed' => $window === null,
+                'note' => null,
+                'today' => $day === $today,
+            ];
+        }
+
+        return $rows;
     }
 
     /**
      * Plans grouped by category, in category order.
      *
-     * @param  Collection<int, PricePlan>  $plans
+     * @param  list<PricePlan>  $plans
+     * @param  array<string, array{category: array<string, mixed>, note: array<string, string>}>  $notes  a note under a group heading, by category slug (PriceList::groupNotes)
      * @return list<array<string, mixed>>
      */
-    public function priceGroups(Collection $plans, string $locale): array
+    public function priceGroups(array $plans, string $locale, array $notes = []): array
     {
-        return $plans
-            ->groupBy('price_category_id')
-            ->map(function (Collection $group) use ($locale) {
-                $category = $group->first()->category;
+        $groups = [];
+        $rates = $this->onePassRates($plans, $locale);
 
-                return [
-                    'key' => $category?->slug ?? 'other',
-                    'sort' => $category?->sort_order ?? 999,
-                    'title' => $category?->getTranslation('name', $locale) ?? '',
-                    'description' => $category?->getTranslation('description', $locale) ?: null,
-                    'plans' => $group->map(fn (PricePlan $plan) => $this->pricePlan($plan, $locale))->values()->all(),
-                ];
-            })
-            ->sortBy('sort')
-            ->values()
-            ->all();
+        foreach ($plans as $plan) {
+            $category = $plan->category;
+            $groups[$category['slug']] ??= [
+                'key' => $category['slug'],
+                'sort' => $category['sort'],
+                'title' => (string) ContentFiles::localized($category['name'], $locale),
+                'description' => ContentFiles::localized($category['description'], $locale) ?: null,
+                'note' => null,
+                'noteKind' => null,
+                'plans' => [],
+            ];
+            $groups[$category['slug']]['plans'][] = $this->pricePlan($plan, $locale, $rates);
+        }
+
+        // A noted group shows even without plans: its heading and the note say why it is empty here.
+        foreach ($notes as $slug => $entry) {
+            $groups[$slug] ??= [
+                'key' => $slug,
+                'sort' => $entry['category']['sort'],
+                'title' => (string) ContentFiles::localized($entry['category']['name'], $locale),
+                'description' => ContentFiles::localized($entry['category']['description'], $locale) ?: null,
+                'note' => null,
+                'noteKind' => null,
+                'plans' => [],
+            ];
+            $groups[$slug]['note'] = ContentFiles::localized($entry['note'], $locale) ?: null;
+            // "info" is a plain note; "fitpass" / "fitpass-no" show as a FitPass card with a tick or a cross.
+            $groups[$slug]['noteKind'] = $entry['note']['kind'] ?? 'info';
+        }
+
+        usort($groups, fn (array $a, array $b) => $a['sort'] <=> $b['sort']);
+
+        return array_map(fn (array $group) => array_diff_key($group, ['sort' => true]), $groups);
     }
 
     /**
+     * The One Pass instalments of a price list, longest first: what a group class
+     * One Pass covers costs a month on each term.
+     *
+     * @param  iterable<PricePlan>  $plans
+     * @return list<array{months: int, price: int, priceFormatted: string}>
+     */
+    public function onePassRates(iterable $plans, string $locale): array
+    {
+        $rates = [];
+        foreach ($plans as $plan) {
+            if ($plan->categorySlug() === 'one-pass' && $plan->commitmentMonths !== null) {
+                $rates[] = ['months' => $plan->commitmentMonths, 'price' => $plan->price, 'priceFormatted' => $this->money($plan->price, $locale)];
+            }
+        }
+        usort($rates, fn (array $a, array $b) => $b['months'] <=> $a['months']);
+
+        return $rates;
+    }
+
+    /**
+     * @param  list<array{months: int, price: int, priceFormatted: string}>  $onePassRates  shown on a plan One Pass covers
      * @return array<string, mixed>
      */
-    public function pricePlan(PricePlan $plan, string $locale): array
+    public function pricePlan(PricePlan $plan, string $locale, array $onePassRates = []): array
     {
         return [
             'id' => $plan->id,
-            'name' => $plan->getTranslation('name', $locale),
-            'description' => $plan->getTranslation('description', $locale) ?: null,
-            'conditions' => $plan->getTranslation('conditions', $locale) ?: null,
+            'name' => $plan->name($locale),
+            'description' => $plan->text('description', $locale),
+            'conditions' => $plan->text('conditions', $locale),
             'price' => $plan->price,
             'priceFormatted' => $this->money($plan->price, $locale),
             'unit' => $plan->unit->value,
-            'featured' => $plan->is_featured,
-            'demo' => $plan->is_demo,
-            'needsConfirmation' => $plan->needs_confirmation,
-            'validFrom' => $plan->valid_from?->format('Y-m-d'),
+            'commitmentMonths' => $plan->commitmentMonths,
+            'commitmentTotalFormatted' => $plan->commitmentMonths ? $this->money($plan->price * $plan->commitmentMonths, $locale) : null,
+            'featured' => $plan->featured,
+            'demo' => $plan->demo,
+            'needsConfirmation' => false,
+            'validFrom' => null,
+            'onePassRates' => $plan->withOnePass ? $onePassRates : [],
         ];
     }
 
@@ -178,46 +263,43 @@ class PublicPresenter
     /**
      * @return array<string, mixed>
      */
-    public function trainingType(TrainingType $type, string $locale): array
+    public function trainingType(Programme $programme, string $locale): array
     {
         return [
-            'id' => $type->id,
-            'slug' => $type->slug,
-            'name' => $type->getTranslation('name', $locale),
-            'summary' => $type->getTranslation('summary', $locale) ?: null,
-            'description' => $type->getTranslation('description', $locale) ?: null,
-            'intensity' => $type->intensity,
-            'duration' => $type->duration_minutes,
-            'demo' => $type->is_demo,
+            'id' => $programme->id,
+            'slug' => $programme->slug,
+            'name' => $programme->name($locale),
+            'summary' => $programme->text('summary', $locale),
+            'description' => $programme->text('description', $locale),
+            'intensity' => $programme->intensity,
+            'duration' => $programme->duration,
+            'demo' => false,
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function session(ClassSession $session, string $locale): array
+    public function session(ClassSlot $slot, string $locale): array
     {
-        $start = $session->localStartsAt();
-        $end = $session->localEndsAt();
-
         return [
-            'id' => $session->id,
-            'date' => $start->format('Y-m-d'),
-            'weekday' => $start->isoWeekday(),
-            'start' => $start->format('H:i'),
-            'end' => $end->format('H:i'),
-            'iso' => $start->toIso8601String(),
-            'minutes' => (int) $start->diffInMinutes($end),
-            'type' => $session->trainingType?->getTranslation('name', $locale),
-            'typeSlug' => $session->trainingType?->slug,
-            'trainer' => $session->trainer?->name,
-            'location' => $session->location?->getTranslation('name', $locale),
-            'locationSlug' => $session->location?->slug,
-            'cancelled' => $session->isCancelled(),
-            'cancellationReason' => $session->getTranslation('cancellation_reason', $locale) ?: null,
-            'note' => $session->getTranslation('note', $locale) ?: null,
-            'full' => $session->is_full,
-            'demo' => $session->is_demo,
+            'id' => $slot->id,
+            'date' => $slot->startsAt->format('Y-m-d'),
+            'weekday' => $slot->startsAt->isoWeekday(),
+            'start' => $slot->startsAt->format('H:i'),
+            'end' => $slot->endsAt->format('H:i'),
+            'iso' => $slot->startsAt->toIso8601String(),
+            'minutes' => (int) $slot->startsAt->diffInMinutes($slot->endsAt),
+            'type' => $slot->programme->name($locale),
+            'typeSlug' => $slot->programme->slug,
+            'trainer' => $slot->coach,
+            'location' => $slot->club->name($locale),
+            'locationSlug' => $slot->club->slug,
+            'cancelled' => false,
+            'cancellationReason' => null,
+            'note' => $slot->note($locale),
+            'full' => false,
+            'demo' => false,
         ];
     }
 
@@ -239,31 +321,50 @@ class PublicPresenter
     }
 
     /**
+     * @param  array{id: int, category: ?string, question: array<string, string>, answer: array<string, string>}  $faq
      * @return array<string, mixed>
      */
-    public function faq(Faq $faq, string $locale): array
+    public function faq(array $faq, string $locale): array
     {
         return [
-            'id' => $faq->id,
-            'question' => $faq->getTranslation('question', $locale),
-            'answer' => $faq->getTranslation('answer', $locale),
-            'category' => $faq->category,
+            'id' => $faq['id'],
+            'question' => (string) ContentFiles::localized($faq['question'], $locale),
+            'answer' => (string) ContentFiles::localized($faq['answer'], $locale),
+            'category' => $faq['category'],
         ];
     }
 
     /**
+     * @param  array{id: int, name: string, group: string, logo: ?string, surface: string, url: ?string, category: ?array<string, string>, description: ?array<string, string>, benefit: ?array<string, string>}  $partner
      * @return array<string, mixed>
      */
-    public function partner(Partner $partner, string $locale): array
+    public function partner(array $partner, string $locale): array
     {
         return [
-            'id' => $partner->id,
-            'name' => $partner->name,
-            'description' => $partner->getTranslation('description', $locale) ?: null,
-            'benefit' => $partner->getTranslation('benefit', $locale) ?: null,
-            'url' => $partner->url,
-            'logo' => $this->media($partner->relationLoaded('logo') ? $partner->logo : null, $locale),
-            'demo' => $partner->is_demo,
+            'id' => $partner['id'],
+            'name' => $partner['name'],
+            'group' => $partner['group'],
+            'category' => ContentFiles::localized($partner['category'], $locale) ?: null,
+            'description' => ContentFiles::localized($partner['description'], $locale) ?: null,
+            'benefit' => ContentFiles::localized($partner['benefit'], $locale) ?: null,
+            'url' => $partner['url'],
+            'logo' => $this->partnerLogo($partner['logo']),
+            'surface' => $partner['surface'],
+            'demo' => false,
         ];
+    }
+
+    /**
+     * The logo file with its size (the page scales every logo to the same visual weight
+     * from its proportions), or null while the file is missing.
+     *
+     * @return array{src: string, width: int, height: int}|null
+     */
+    private function partnerLogo(?string $path): ?array
+    {
+        $file = $path !== null ? public_path($path) : null;
+        $size = $file !== null && is_file($file) ? @getimagesize($file) : false;
+
+        return $size ? ['src' => asset($path), 'width' => (int) $size[0], 'height' => (int) $size[1]] : null;
     }
 }

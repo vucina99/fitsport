@@ -25,18 +25,21 @@
 
         <section class="fs-section fs-section--paper">
             <div class="container-xxl">
-                <div class="fs-split fs-split--wide-text fs-approach">
-                    <div>
-                        <p class="fs-kicker">{{ $t('about.approach_kicker') }}</p>
-                        <h2>{{ $t('about.approach_title') }}</h2>
-                    </div>
-                    <ul class="fs-values">
-                        <li v-for="value in values" :key="value.title">
-                            <strong>{{ value.title }}</strong>
-                            <span>{{ value.text }}</span>
-                        </li>
-                    </ul>
-                </div>
+                <header class="fs-section__head">
+                    <p class="fs-kicker">{{ $t('about.approach_kicker') }}</p>
+                    <h2>{{ $t('about.approach_title') }}</h2>
+                </header>
+                <ul class="fs-clubfacts">
+                    <li v-for="fact in facts" :key="fact.label" class="fs-clubfact">
+                        <p class="fs-clubfact__label">{{ fact.label }}</p>
+                        <p class="fs-clubfact__value">{{ fact.value }}</p>
+                        <p class="fs-clubfact__text">{{ fact.text }}</p>
+                        <Link :href="fact.href" class="fs-link-arrow fs-clubfact__link">
+                            {{ fact.link }}
+                            <ArrowIcon class-name="" />
+                        </Link>
+                    </li>
+                </ul>
             </div>
         </section>
 
@@ -80,6 +83,14 @@ import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { LocationCard, PagePayload } from '@/types/content';
 
+interface ClubFact {
+    label: string;
+    value: string;
+    text: string;
+    link: string;
+    href: string;
+}
+
 export default defineComponent({
     name: 'AboutPage',
     components: { Link, ArrowIcon, ArtFrame, CtaBand, LocationTile, PageHead },
@@ -87,16 +98,48 @@ export default defineComponent({
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },
         locations: { type: Array as PropType<LocationCard[]>, default: () => [] },
+        onePassSaving: { type: Number, default: 0 },
     },
     computed: {
-        /** Built from the same approved UI facts the home page uses, so nothing new is claimed here. */
-        values(): { title: string; text: string }[] {
-            return [
-                { title: this.$t('home.facts_equipment'), text: this.$t('home.facts_equipment_sub') },
-                { title: this.$t('nav.trainings'), text: this.$t('nav_desc.trainings') },
-                { title: this.$t('home.pricing_title'), text: this.$t('nav_desc.pricing') },
-                { title: this.$t('nav.schedule'), text: this.$t('nav_desc.schedule') },
+        /** Facts the owner confirmed; the saving and the hours come from resources/content, so they follow any change there. */
+        facts(): ClubFact[] {
+            const facts: ClubFact[] = [
+                {
+                    label: this.$t('about.club_equipment'),
+                    value: this.$t('about.club_equipment_value'),
+                    text: this.$t('about.club_equipment_text'),
+                    link: this.$t('about.club_equipment_link'),
+                    href: this.$url('equipment'),
+                },
+                {
+                    label: this.$t('about.club_classes'),
+                    value: this.$t('about.club_classes_value'),
+                    text: this.$t('about.club_classes_text'),
+                    link: this.$t('about.club_classes_link'),
+                    href: this.$url('schedule'),
+                },
+                {
+                    label: 'Fit Sport One Pass',
+                    value: this.onePassSaving
+                        ? this.$t('about.club_onepass_value', { percent: this.onePassSaving })
+                        : this.$t('about.club_onepass_value_plain'),
+                    text: this.$t('about.club_onepass_text'),
+                    link: this.$t('about.club_onepass_link'),
+                    href: this.$url('one-pass'),
+                },
             ];
+            const hours = this.$page.props.site.sharedHours;
+            if (hours) {
+                facts.push({
+                    label: this.$t('about.club_hours'),
+                    value: hours,
+                    text: this.$t('about.club_hours_text'),
+                    link: this.$t('about.club_hours_link'),
+                    href: this.$url('locations'),
+                });
+            }
+
+            return facts;
         },
     },
 });

@@ -8,7 +8,7 @@
     <h1 style="font-size: 20px;">Nova poruka sa sajta</h1>
     <table role="presentation" cellpadding="4" cellspacing="0">
         <tr><td><strong>Ime</strong></td><td>{{ $senderName }}</td></tr>
-        <tr><td><strong>E-mail</strong></td><td>{{ $senderEmail }}</td></tr>
+        <tr><td><strong>Mejl</strong></td><td>{{ $senderEmail }}</td></tr>
         @if ($senderPhone)
             <tr><td><strong>Telefon</strong></td><td>{{ $senderPhone }}</td></tr>
         @endif
@@ -20,7 +20,7 @@
         @endif
     </table>
     <p style="white-space: pre-line; border-left: 3px solid #F47720; padding-left: 12px;">{{ $body }}</p>
-    <p>Odgovor na ovaj e-mail ide direktno pošiljaocu.</p>
+    <p>Odgovor na ovaj mejl ide direktno pošiljaocu.</p>
     <p><a href="{{ $adminUrl }}" style="color: #F47720;">Otvori u administraciji</a></p>
 </body>
 </html>

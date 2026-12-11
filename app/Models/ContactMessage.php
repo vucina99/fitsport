@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Content\Club;
+use App\Content\Clubs;
 use App\Enums\MessageStatus;
 use Database\Factories\ContactMessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,7 +12,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Private contact form submission. Never exposed publicly, in sitemaps or in
@@ -32,10 +33,10 @@ class ContactMessage extends Model
         ];
     }
 
-    /** @return BelongsTo<Location, $this> */
-    public function location(): BelongsTo
+    /** The club the visitor picked (location_id is the club id in resources/content/clubs.php). */
+    public function club(): ?Club
     {
-        return $this->belongsTo(Location::class);
+        return app(Clubs::class)->findById($this->location_id);
     }
 
     /**

@@ -14,13 +14,11 @@
     cursor: pointer;
 }
 
-.fs-footer__bottom .fs-linkbtn,
-.fs-drawer__legal .fs-linkbtn {
+.fs-footer__bottom .fs-linkbtn {
     color: var(--on-night-3);
 }
 
-.fs-footer__bottom .fs-linkbtn:hover,
-.fs-drawer__legal .fs-linkbtn:hover {
+.fs-footer__bottom .fs-linkbtn:hover {
     color: var(--on-night);
 }
 

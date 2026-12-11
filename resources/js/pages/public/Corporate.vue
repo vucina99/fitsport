@@ -24,8 +24,7 @@
                         <div class="fs-corp__steps">
                             <h2 class="fs-corp__steps-title">{{ $t('corporate.steps_title') }}</h2>
                             <ol class="fs-steps">
-                                <li v-for="(step, index) in steps" :key="index">
-                                    <span class="fs-steps__num" aria-hidden="true">{{ pad(index + 1) }}</span>
+                                <li v-for="step in steps" :key="step">
                                     <p>{{ step }}</p>
                                 </li>
                             </ol>
@@ -39,7 +38,13 @@
             </div>
         </section>
 
-        <CtaBand :title="$t('corporate.cta_title')" :text="$t('corporate.cta_text')" />
+        <CtaBand
+            :title="$t('corporate.cta_title')"
+            :text="$t('corporate.cta_text')"
+            :action-label="$t('corporate.steps_cta')"
+            :action-href="$url('contact')"
+            :show-clubs="false"
+        />
     </div>
 </template>
 
@@ -47,7 +52,6 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import EmptyState from '@/components/content/EmptyState.vue';
-import { pad } from '@/components/content/content-utils';
 import ArtFrame from '@/components/public/ArtFrame.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
 import PageHead from '@/components/public/PageHead.vue';
@@ -66,9 +70,6 @@ export default defineComponent({
         steps(): string[] {
             return [0, 1, 2].map((n) => this.$t(`corporate.steps.${n}`));
         },
-    },
-    methods: {
-        pad,
     },
 });
 </script>

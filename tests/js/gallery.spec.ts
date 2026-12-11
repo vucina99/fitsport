@@ -8,6 +8,7 @@ function media(id: number, overrides: Partial<MediaItem> = {}): MediaItem {
     return {
         id,
         src: `/storage/g/${id}-md.webp`,
+        thumb: `/storage/g/${id}-sm.webp`,
         large: `/storage/g/${id}-lg.webp`,
         srcset: `/storage/g/${id}-sm.webp 480w, /storage/g/${id}-md.webp 960w`,
         alt: `Fotografija ${id}`,
@@ -24,6 +25,8 @@ const locations = [
     { id: 1, slug: 'big-fashion', name: 'Big Fashion', demo: false },
     { id: 2, slug: 'nova-misa', name: 'Nova Misa', demo: true },
 ];
+
+const FULL_PHOTO = '[role="dialog"] img.fs-viewer__img:not(.fs-viewer__img--placeholder)';
 
 let wrapper: VueWrapper | null = null;
 
@@ -86,7 +89,14 @@ describe('Gallery page', () => {
         const dialog = page.find('[role="dialog"]');
         expect(dialog.exists()).toBe(true);
         expect(dialog.attributes('aria-modal')).toBe('true');
-        expect(dialog.find('img').attributes('src')).toBe('/storage/g/2-lg.webp');
+        // The small copy shows at once and the full photo stays hidden until it has loaded.
+        const photo = dialog.find('img.fs-viewer__img:not(.fs-viewer__img--placeholder)');
+        expect(photo.attributes('src')).toBe('/storage/g/2-lg.webp');
+        expect(photo.classes()).not.toContain('is-loaded');
+        expect(dialog.find('.fs-viewer__img--placeholder').attributes('src')).toBe('/storage/g/2-sm.webp');
+        await photo.trigger('load');
+        expect(photo.classes()).toContain('is-loaded');
+        expect(dialog.find('.fs-viewer__img--placeholder').exists()).toBe(false);
         expect(document.documentElement.classList.contains('is-scroll-locked')).toBe(true);
         expect(dialog.element.contains(document.activeElement)).toBe(true);
 
@@ -104,11 +114,32 @@ describe('Gallery page', () => {
 
         const dialog = page.find('[role="dialog"]');
         await dialog.trigger('keydown', { key: 'ArrowRight' });
-        expect(page.find('[role="dialog"] img').attributes('src')).toBe('/storage/g/2-lg.webp');
+        expect(page.find(FULL_PHOTO).attributes('src')).toBe('/storage/g/2-lg.webp');
 
         await dialog.trigger('keydown', { key: 'ArrowLeft' });
         await dialog.trigger('keydown', { key: 'ArrowLeft' });
-        expect(page.find('[role="dialog"] img').attributes('src')).toBe('/storage/g/3-lg.webp');
+        expect(page.find(FULL_PHOTO).attributes('src')).toBe('/storage/g/3-lg.webp');
+    });
+
+    it('changes the photo with a sideways swipe and ignores small or vertical moves', async () => {
+        const page = mountGallery();
+        await page.findAll('.fs-gallery-wall__thumb')[0]!.trigger('click');
+        const figure = page.find('.fs-viewer__figure');
+
+        const swipe = async (from: [number, number], to: [number, number]): Promise<void> => {
+            await figure.trigger('touchstart', { changedTouches: [{ clientX: from[0], clientY: from[1] }] });
+            await figure.trigger('touchend', { changedTouches: [{ clientX: to[0], clientY: to[1] }] });
+        };
+
+        await swipe([300, 200], [120, 210]);
+        expect(page.find(FULL_PHOTO).attributes('src')).toBe('/storage/g/2-lg.webp');
+
+        await swipe([300, 200], [280, 200]);
+        await swipe([300, 100], [240, 400]);
+        expect(page.find(FULL_PHOTO).attributes('src')).toBe('/storage/g/2-lg.webp');
+
+        await swipe([100, 200], [300, 200]);
+        expect(page.find(FULL_PHOTO).attributes('src')).toBe('/storage/g/1-lg.webp');
     });
 
     it('keeps keyboard focus inside the dialog', async () => {

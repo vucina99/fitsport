@@ -17,7 +17,7 @@ test.describe('admin', () => {
         await expect(page.locator('.alert-danger')).toHaveText('Mejl adresa ili lozinka nisu ispravni.');
     });
 
-    test('admin signs in, sees the dashboard and edits an FAQ entry', async ({ page, isMobile }) => {
+    test('admin signs in, sees only the inbox, news and users, and opens a news post', async ({ page, isMobile }) => {
         await page.goto('/admin/login');
         await page.fill('#email', process.env.E2E_ADMIN_EMAIL ?? 'e2e-admin@fitsport.test');
         await page.fill('#password', process.env.E2E_ADMIN_PASSWORD ?? 'e2e-local-only-password-2026');
@@ -27,11 +27,17 @@ test.describe('admin', () => {
         await expect(page.locator('.adm-top h1')).toHaveText('Kontrolna tabla');
         await expect(page.locator('.adm-stat').first()).toBeVisible();
 
-        await page.goto('/admin/faqs');
-        await page.locator('.adm-table a').first().click();
-        await expect(page.locator('#question-sr')).toBeVisible();
-        await page.locator('button[type="submit"]').click();
-        await expect(page.locator('.adm-flash')).toBeVisible();
+        // Site content changes through code; the admin only holds the daily work (owner, 03.12.2026).
+        const menu = page.locator('.adm-side__nav .adm-side__link');
+        await expect(menu).toHaveCount(5);
+        for (const label of ['Kontrolna tabla', 'Poruke', 'Žalbe i sugestije', 'Novosti', 'Korisnici']) {
+            await expect(menu.filter({ hasText: label })).toHaveCount(1);
+        }
+        const gone = await page.request.get('/admin/faqs');
+        expect(gone.status()).toBe(404);
+
+        await page.goto('/admin/news/create');
+        await expect(page.locator('#cover')).toHaveAttribute('type', 'file');
 
         if (isMobile) {
             // On phones the CMS menu is an off-canvas panel.

@@ -4,7 +4,6 @@ namespace Tests\Feature\Public;
 
 use App\Mail\ContactMessageReceivedMail;
 use App\Models\ContactMessage;
-use App\Models\Location;
 use App\Support\LocalizedRoutes;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -49,12 +48,13 @@ class ContactFormTest extends PublicTestCase
     public function test_valid_submission_is_stored_with_hashed_ip_and_queues_notification(string $locale): void
     {
         config(['fitsport.notifications.contact_email' => 'recepcija@example.test']);
-        $location = Location::factory()->verified()->create();
+        // Centar: clubs are referenced by their id in resources/content/clubs.php.
+        $clubId = 3;
         $page = LocalizedRoutes::url('contact', $locale);
 
         $response = $this->from($page)
             ->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
-            ->post(LocalizedRoutes::url('contact', $locale), $this->valid(['location_id' => $location->id]));
+            ->post(LocalizedRoutes::url('contact', $locale), $this->valid(['location_id' => $clubId]));
 
         $response->assertRedirect($page);
         $response->assertSessionHasNoErrors();
@@ -63,7 +63,8 @@ class ContactFormTest extends PublicTestCase
         $this->assertDatabaseCount('contact_messages', 1);
         $message = ContactMessage::query()->firstOrFail();
         $this->assertSame('marko@example.test', $message->email);
-        $this->assertSame($location->id, $message->location_id);
+        $this->assertSame($clubId, $message->location_id);
+        $this->assertSame('Centar', $message->club()?->name('sr'));
         $this->assertSame($locale, $message->locale);
         $this->assertNotNull($message->consent_at);
         $this->assertSame('new', $message->status->value);

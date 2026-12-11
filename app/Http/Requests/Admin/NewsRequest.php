@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\MediaCollection;
 use App\Enums\NewsStatus;
-use App\Models\Media;
 use App\Models\NewsPost;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +12,8 @@ use Illuminate\Validation\Validator;
 /**
  * News post input. published_at arrives as Europe/Belgrade wall-clock time
  * ("Y-m-d\TH:i" from <input type="datetime-local">) and is stored in UTC.
+ * The cover photo is uploaded with the post (MediaUploadService checks the
+ * image signature again and re-encodes it, cropped to 16:9).
  */
 class NewsRequest extends FormRequest
 {
@@ -54,7 +54,12 @@ class NewsRequest extends FormRequest
             'seo_description' => ['nullable', 'array'],
             'seo_description.sr' => ['nullable', 'string', 'max:170'],
             'seo_description.en' => ['nullable', 'string', 'max:170'],
-            'cover_media_id' => ['nullable', 'integer', Rule::exists(Media::class, 'id')],
+            'cover' => [
+                'nullable', 'file', 'mimes:'.implode(',', (array) config('fitsport.uploads.mimes', ['jpg', 'jpeg', 'png', 'webp'])),
+                'max:'.(int) config('fitsport.uploads.max_kb', 8192),
+                'dimensions:min_width=16,min_height=16,max_width=12000,max_height=12000',
+            ],
+            'remove_cover' => ['boolean'],
             'published_at' => ['nullable', 'date_format:'.self::DATE_FORMAT, 'required_if:status,scheduled'],
             'status' => ['required', Rule::enum(NewsStatus::class)],
             'is_demo' => ['boolean'],
@@ -82,14 +87,6 @@ class NewsRequest extends FormRequest
                         $errors->add('published_at', 'Za zakazanu objavu izaberite datum i vreme u budućnosti.');
                     }
                 }
-
-                $cover = $this->input('cover_media_id');
-                if ($cover !== null && ! $errors->has('cover_media_id')) {
-                    $collection = Media::query()->whereKey($cover)->first()?->collection;
-                    if ($collection !== null && ! in_array($collection, [MediaCollection::News, MediaCollection::General], true)) {
-                        $errors->add('cover_media_id', 'Naslovna slika vesti mora biti iz kolekcije Novosti ili Opšte.');
-                    }
-                }
             },
         ];
     }
@@ -112,7 +109,7 @@ class NewsRequest extends FormRequest
             'seo_title.en' => 'SEO naslov (EN)',
             'seo_description.sr' => 'SEO opis (SR)',
             'seo_description.en' => 'SEO opis (EN)',
-            'cover_media_id' => 'naslovna slika',
+            'cover' => 'naslovna slika',
             'published_at' => 'datum objave',
         ];
     }
@@ -126,6 +123,9 @@ class NewsRequest extends FormRequest
             'slug.sr.regex' => 'Slug sme da sadrži samo mala slova bez dijakritika, brojeve i crtice (npr. nova-grupa-joge).',
             'slug.en.regex' => 'Slug sme da sadrži samo mala slova, brojeve i crtice (npr. new-yoga-group).',
             'published_at.required_if' => 'Za zakazanu objavu izaberite datum i vreme.',
+            'cover.mimes' => 'Dozvoljeni formati su JPG, PNG i WebP.',
+            'cover.max' => 'Slika je veća od dozvoljenih '.intdiv((int) config('fitsport.uploads.max_kb', 8192), 1024).' MB.',
+            'cover.dimensions' => 'Dimenzije slike nisu dozvoljene.',
         ];
     }
 
@@ -157,7 +157,6 @@ class NewsRequest extends FormRequest
             'body' => $translated('body'),
             'seo_title' => $translated('seo_title'),
             'seo_description' => $translated('seo_description'),
-            'cover_media_id' => $this->validated('cover_media_id'),
             'published_at' => $this->publishedAtUtc(),
             'is_demo' => $this->boolean('is_demo'),
         ];

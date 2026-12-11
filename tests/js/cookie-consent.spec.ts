@@ -248,23 +248,13 @@ describe('CookieConsent', () => {
         footer.unmount();
     });
 
-    it('opens from the menu after the menu has closed', async () => {
-        vi.useFakeTimers();
-        const opened = vi.fn();
-        window.addEventListener(OPEN_SETTINGS_EVENT, opened);
-
+    it('lives in the footer only; the menu carries no legal or cookie links', () => {
         const drawer = mountPage(SiteDrawer, { props: { open: true } });
-        const button = drawer.get('.fs-drawer__legal button');
-        expect(button.text()).toBe('consent.open_settings');
-        expect(button.attributes('tabindex')).toBe('0');
-        await button.trigger('click');
-
-        expect(drawer.emitted('close')).toHaveLength(1);
-        expect(opened).not.toHaveBeenCalled();
-        vi.runAllTimers();
-        expect(opened).toHaveBeenCalledTimes(1);
-
-        window.removeEventListener(OPEN_SETTINGS_EVENT, opened);
+        expect(drawer.text()).not.toContain('consent.open_settings');
+        expect(drawer.text()).not.toContain('nav.privacy');
+        expect(drawer.text()).not.toContain('nav.cookies');
+        expect(drawer.find('a[href="/politika-privatnosti"]').exists()).toBe(false);
+        expect(drawer.find('a[href="/kolacici"]').exists()).toBe(false);
         drawer.unmount();
     });
 

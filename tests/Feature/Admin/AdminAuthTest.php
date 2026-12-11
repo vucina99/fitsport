@@ -100,7 +100,7 @@ class AdminAuthTest extends TestCase
     public function test_non_admin_role_cannot_reach_the_dashboard_or_log_in(): void
     {
         $user = $this->admin();
-        // UserRole currently has only "admin"; simulate a future/legacy non-admin role stored in the DB.
+        // Simulate a legacy role that UserRole does not know, stored in the DB.
         DB::table('users')->where('id', $user->id)->update(['role' => 'member']);
 
         $login = $this->from('/admin/login')->post('/admin/login', ['email' => 'admin@example.test', 'password' => self::PASSWORD]);
@@ -127,7 +127,7 @@ class AdminAuthTest extends TestCase
         $dashboard = $this->get('/admin');
         $dashboard->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-            ->assertInertia(fn ($page) => $page->component('admin/Dashboard')->has('stats')->has('locations'));
+            ->assertInertia(fn ($page) => $page->component('admin/Dashboard')->has('stats')->has('recentComplaints'));
     }
 
     public function test_logged_in_admin_visiting_login_is_sent_to_the_dashboard(): void
@@ -151,7 +151,8 @@ class AdminAuthTest extends TestCase
     public function test_guest_hitting_admin_is_redirected_to_login(): void
     {
         $this->get('/admin')->assertRedirect('/admin/login');
-        $this->get('/admin/faqs')->assertRedirect('/admin/login');
+        $this->get('/admin/news')->assertRedirect('/admin/login');
+        $this->get('/admin/messages')->assertRedirect('/admin/login');
         $this->post('/admin/logout')->assertRedirect('/admin/login');
     }
 

@@ -495,25 +495,6 @@
     color: var(--accent);
 }
 
-.fs-drawer__legal {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-4);
-    font-size: var(--fs-sm);
-}
-
-.fs-drawer__legal a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--on-night-3);
-    text-decoration: none;
-}
-
-.fs-drawer__legal a:hover {
-    color: var(--on-night);
-}
-
 /* ---------- Footer ---------- */
 .fs-footer {
     background: var(--night-1);
@@ -561,14 +542,17 @@
     margin: 0;
 }
 
+/* Email, hours and social links, one under the other. */
 .fs-footer__reach {
     display: grid;
-    gap: var(--s-6);
-    margin-top: var(--s-8);
+    gap: var(--s-3);
+    margin: var(--s-8) 0 0;
+    padding: 0;
+    list-style: none;
 }
 
-.fs-footer__reach h2 {
-    margin-bottom: var(--s-3);
+.fs-footer__reach > li:last-child:not(:first-child) {
+    margin-top: var(--s-2);
 }
 
 .fs-footer__mail {
@@ -638,10 +622,15 @@
 .fs-footer__bottom ul {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0 var(--s-6);
 }
 
+/* Links as tall as the "Cookie settings" button next to them: one baseline and a full tap size. */
 .fs-footer__bottom a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--on-night-3);
 }
 

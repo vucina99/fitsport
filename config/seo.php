@@ -7,11 +7,27 @@ return [
     */
     'allow_indexing' => (bool) env('SEO_ALLOW_INDEXING', env('APP_ENV') === 'production'),
 
+    /*
+    | English pages from resources/content are indexed (with hreflang and in the
+    | sitemap) only while this is on. The owner approved the English copy for
+    | search on 12.12.2026; set FITSPORT_ENGLISH_APPROVED=false to take English
+    | out of the index again. News posts have their own per-post English approval
+    | in the admin.
+    */
+    'english_approved' => (bool) env('FITSPORT_ENGLISH_APPROVED', true),
+
     'site_name' => env('SEO_SITE_NAME', 'Fit Sport Pančevo'),
+
+    /*
+    | Other names of the brand for the WebSite and Organization markup, so a search for
+    | "fitsport" or "fit sport" is recognised as the brand. The domain is added last.
+    */
+    'alternate_names' => ['Fit Sport', 'FitSport'],
 
     'title_separator' => ' | ',
 
-    'default_og_image' => '/img/og/fitsport-og.png',
+    // Big Fashion floor with the logo, cropped from the club photos (11.12.2026).
+    'default_og_image' => '/img/og/fitsport-pancevo-og.jpg',
 
     'hreflang' => [
         'sr' => 'sr-RS',

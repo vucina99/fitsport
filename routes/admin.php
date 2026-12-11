@@ -2,13 +2,16 @@
 
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\FaqController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Admin CMS (Serbian UI, never indexed, no public registration)
+| Admin (Serbian UI, never indexed, no public registration)
 |--------------------------------------------------------------------------
+| Only the work that happens day to day: contact messages, complaints and
+| suggestions, news and user accounts. Everything else on the site (clubs,
+| prices, timetable, FAQ, gallery, pages) lives in resources/content and
+| changes through code.
 */
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -20,11 +23,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
-        Route::resource('faqs', FaqController::class)->except('show');
 
-        // Feature groups, each owned by one CMS module.
-        require __DIR__.'/admin/content.php';
-        require __DIR__.'/admin/offer.php';
         require __DIR__.'/admin/inbox.php';
         require __DIR__.'/admin/users.php';
     });

@@ -63,7 +63,7 @@ import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { PagePayload } from '@/types/content';
 
-/** Equipment page. Each h2 in the CMS body is styled as a numbered training zone. */
+/** Equipment page. Each h2 in the page body is styled as a numbered training zone. */
 export default defineComponent({
     name: 'EquipmentPage',
     components: { Link, ArrowIcon, ArtFrame, AsideCta, EmptyState, PageHead },

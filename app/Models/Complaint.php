@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Content\Club;
+use App\Content\Clubs;
 use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
 use App\Enums\ComplaintType;
@@ -41,10 +43,10 @@ class Complaint extends Model
         ];
     }
 
-    /** @return BelongsTo<Location, $this> */
-    public function location(): BelongsTo
+    /** The club the visitor picked (location_id is the club id in resources/content/clubs.php). */
+    public function club(): ?Club
     {
-        return $this->belongsTo(Location::class);
+        return app(Clubs::class)->findById($this->location_id);
     }
 
     /** @return BelongsTo<User, $this> */

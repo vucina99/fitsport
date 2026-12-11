@@ -15,7 +15,8 @@ return new class extends Migration
             $table->string('phone', 50)->nullable();
             $table->string('subject', 200)->nullable();
             $table->text('message');
-            $table->foreignId('location_id')->nullable()->constrained()->nullOnDelete();
+            // The club the visitor picked: its id in resources/content/clubs.php.
+            $table->unsignedBigInteger('location_id')->nullable()->index();
             $table->string('locale', 5)->default('sr');
             $table->timestamp('consent_at');
             $table->string('ip_hash', 64)->nullable(); // HMAC-SHA256 with the app key; the raw IP is never stored

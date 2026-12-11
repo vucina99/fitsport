@@ -2,19 +2,18 @@
 
 namespace Tests\Feature\Public;
 
-use App\Enums\TranslationStatus;
-use App\Models\Media;
+use App\Content\ContentFiles;
 use App\Models\NewsPost;
-use App\Models\Page;
-use App\Models\Partner;
 use App\Support\LocalizedRoutes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
  * Shared setup and raw-HTML head helpers for public HTTP tests.
+ *
+ * Pages render the real site content from resources/content unless a test
+ * replaces one of its files with useContent().
  *
  * The SEO head is rendered by the Blade root view from the `seo` prop, so these
  * helpers assert on the plain HTML string a crawler receives.
@@ -29,6 +28,7 @@ abstract class PublicTestCase extends TestCase
         'about' => 'public/About',
         'locations' => 'public/Locations',
         'pricing' => 'public/Pricing',
+        'one-pass' => 'public/OnePass',
         'trainings' => 'public/Trainings',
         'schedule' => 'public/Schedule',
         'equipment' => 'public/Equipment',
@@ -52,46 +52,60 @@ abstract class PublicTestCase extends TestCase
             'inertia.ssr.enabled' => false,
             'seo.allow_indexing' => false,
             'fitsport.show_demo_content' => false,
-            'fitsport.demo_preview_requires_auth' => true,
+            'seo.english_approved' => false,
             'fitsport.notifications.contact_email' => null,
             'fitsport.notifications.complaint_email' => null,
         ]);
     }
 
-    /**
-     * One published page record per static page key, each with a unique SEO title.
-     *
-     * @param  array<string, array<string, mixed>>  $overrides  attributes per page key
-     * @return Collection<string, Page>
-     */
-    protected function createPages(bool $approved = true, array $overrides = []): Collection
+    /** Replace one resources/content file for this test. */
+    protected function useContent(string $file, array $content): void
     {
-        $pages = collect();
+        app(ContentFiles::class)->set($file, $content);
+    }
+
+    /**
+     * Page copy with a unique, predictable SEO title per static page key.
+     * $approved switches the English pages into the index (seo.english_approved).
+     *
+     * @param  array<string, array<string, mixed>>  $overrides  fields per page key (indexable, legal_draft, ...)
+     * @return array<string, array<string, mixed>>
+     */
+    protected function createPages(bool $approved = true, array $overrides = []): array
+    {
+        config(['seo.english_approved' => $approved]);
+        $pages = [];
 
         foreach (LocalizedRoutes::STATIC_PAGE_KEYS as $key) {
-            $pages[$key] = Page::factory()->published()->create([
-                'key' => $key,
+            $pages[$key] = [
                 'title' => ['sr' => "Naslov {$key}", 'en' => "Title {$key}"],
                 'lead' => ['sr' => "Uvod za {$key}", 'en' => "Lead for {$key}"],
+                'body' => null,
                 'seo_title' => ['sr' => "SR stranica {$key}", 'en' => "EN page {$key}"],
                 'seo_description' => ['sr' => "SR opis {$key}", 'en' => "EN description {$key}"],
-                'translation_status' => $approved ? TranslationStatus::Approved : TranslationStatus::NeedsReview,
                 ...($overrides[$key] ?? []),
-            ]);
+            ];
         }
+
+        $this->useContent('pages', $pages);
 
         return $pages;
     }
 
     /**
-     * One real (non-demo) published item for each listing page, so news, partners and
-     * gallery count as having content (empty listings are noindex by design).
+     * Something real on every listing page, so news and partners count as having
+     * content (empty listings are noindex by design). The gallery always has the
+     * club photos.
      */
     protected function createListingContent(): void
     {
         NewsPost::factory()->published()->approved()->create();
-        Partner::factory()->published()->approved()->create();
-        Media::factory()->create();
+        $this->useContent('partners', [[
+            'name' => 'Partner',
+            'url' => 'https://partner.example',
+            'description' => ['sr' => 'Opis partnera.', 'en' => 'About the partner.'],
+            'benefit' => null,
+        ]]);
     }
 
     protected function title(TestResponse $response): ?string

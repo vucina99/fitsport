@@ -9,6 +9,7 @@ const PAGES: { name: string; path: string }[] = [
     { name: 'home', path: '/' },
     { name: 'location-big-fashion', path: '/lokacije/big-fashion-pancevo' },
     { name: 'pricing', path: '/cenovnik' },
+    { name: 'one-pass', path: '/one-pass' },
     { name: 'contact', path: '/kontakt' },
     { name: 'faq', path: '/faq' },
     { name: 'home-en', path: '/en' },

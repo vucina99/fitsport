@@ -95,12 +95,6 @@ class User extends Authenticatable
         return $this->canAccessAdmin() && (bool) $this->currentRole()?->canManageUsers();
     }
 
-    /** Site settings, redirects and the activity log. */
-    public function canManageSettings(): bool
-    {
-        return $this->canAccessAdmin() && (bool) $this->currentRole()?->canManageSettings();
-    }
-
     /**
      * @param  Builder<User>  $query
      */

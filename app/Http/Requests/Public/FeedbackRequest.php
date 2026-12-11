@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Content\Clubs;
 use App\Enums\ComplaintType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,7 @@ class FeedbackRequest extends FormRequest
             'name' => ['nullable', 'string', 'max:120'],
             'email' => ['required', 'string', 'email:rfc', 'max:190'],
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\/\s.-]{6,40}$/'],
-            'location_id' => ['nullable', 'integer', Rule::exists('locations', 'id')],
+            'location_id' => ['nullable', 'integer', Rule::in(app(Clubs::class)->ids())],
             'subject' => ['required', 'string', 'min:3', 'max:160'],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
             'consent' => ['accepted'],

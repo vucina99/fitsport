@@ -92,7 +92,9 @@ class NewsController extends PublicController
             'datePublished' => $post->published_at?->toIso8601String(),
             'dateModified' => $post->updated_at?->toIso8601String(),
             'image' => $post->cover ? [$post->cover->variantUrl('lg')] : null,
-            'publisher' => ['@type' => 'Organization', 'name' => 'Fit Sport', 'logo' => asset('img/logoes/02_logo_dvobojni.png')],
+            // The gym writes the posts: the author is the organization, linked to the home page.
+            'author' => ['@type' => 'Organization', 'name' => config('seo.site_name'), 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', '@id' => $this->seo->organizationId(), 'name' => config('seo.site_name'), 'logo' => asset('img/logoes/02_logo_dvobojni.png')],
         ]));
 
         Inertia::share('alternates', [

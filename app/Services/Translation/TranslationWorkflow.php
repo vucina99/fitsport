@@ -8,7 +8,6 @@ use App\Jobs\TranslateContentJob;
 use App\Models\Concerns\HasTranslationReview;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -126,8 +125,7 @@ class TranslationWorkflow
     }
 
     /**
-     * Serbian source texts for the given fields, flattened (lists use dot keys
-     * such as "highlights.0.title"). Empty strings are skipped.
+     * Serbian source texts for the given fields. Empty strings are skipped.
      *
      * @param  list<string>  $fields
      * @return array<string, string>
@@ -143,13 +141,7 @@ class TranslationWorkflow
 
             $value = $model->getTranslation($field, $this->sourceLocale, false);
 
-            if (is_array($value)) {
-                foreach (Arr::dot($value) as $path => $leaf) {
-                    if (is_string($leaf) && trim($leaf) !== '') {
-                        $texts[$field.'.'.$path] = $leaf;
-                    }
-                }
-            } elseif (is_string($value) && trim($value) !== '') {
+            if (is_string($value) && trim($value) !== '') {
                 $texts[$field] = $value;
             }
         }
@@ -159,40 +151,17 @@ class TranslationWorkflow
 
     /**
      * Write provider output as English drafts and set machine_draft.
-     * Structured (list) fields keep the Serbian structure with translated leaves.
      *
-     * @param  array<string, string>  $translated  output of sourceTexts() keys
+     * @param  array<string, string>  $translated  field => English text, keys from sourceTexts()
      */
     public function applyMachineDraft(Model $model, array $translated): void
     {
         $this->assertSupported($model);
 
-        // Scalar fields use the path '' ("title"), list fields a dot path ("highlights.0.title").
-        $byField = [];
-        foreach ($translated as $key => $text) {
-            [$field, $path] = array_pad(explode('.', (string) $key, 2), 2, '');
-            $byField[$field][$path] = $text;
-        }
-
-        foreach ($byField as $field => $values) {
-            if (! $model->isTranslatableAttribute($field)) {
-                continue;
+        foreach ($translated as $field => $text) {
+            if ($model->isTranslatableAttribute((string) $field)) {
+                $model->setTranslation((string) $field, $this->targetLocale, (string) $text);
             }
-
-            if (array_key_exists('', $values)) {
-                $model->setTranslation($field, $this->targetLocale, (string) $values['']);
-
-                continue;
-            }
-
-            $sourceValue = $model->getTranslation($field, $this->sourceLocale, false);
-            $structure = is_array($sourceValue) ? Arr::dot($sourceValue) : [];
-
-            foreach ($values as $path => $text) {
-                $structure[$path] = $text;
-            }
-
-            $model->setTranslation($field, $this->targetLocale, Arr::undot($structure));
         }
 
         $model->forceFill([

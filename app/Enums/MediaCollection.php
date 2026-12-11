@@ -3,35 +3,12 @@
 namespace App\Enums;
 
 /**
- * Logical grouping of media files.
+ * What an uploaded image is for. Club photos are files in public/img
+ * (resources/content/gallery.php), so the only uploads are news covers.
  */
 enum MediaCollection: string
 {
-    case Gallery = 'gallery';
-    case Hero = 'hero';
+    /** A news cover, centre-cropped to 16:9 on upload. */
     case News = 'news';
-    case Partner = 'partner';
-    case Trainer = 'trainer';
     case General = 'general';
-
-    /** Serbian label for the admin UI. */
-    public function label(): string
-    {
-        return match ($this) {
-            self::Gallery => 'Galerija',
-            self::Hero => 'Naslovna',
-            self::News => 'Novosti',
-            self::Partner => 'Partner',
-            self::Trainer => 'Trener',
-            self::General => 'Opšte',
-        };
-    }
-
-    /**
-     * @return list<string>
-     */
-    public static function values(): array
-    {
-        return array_column(self::cases(), 'value');
-    }
 }

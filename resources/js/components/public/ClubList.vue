@@ -4,11 +4,17 @@
             <div class="fs-club__head">
                 <Link :href="club.href" class="fs-club__name" :tabindex="tabindex">Fit Sport {{ club.name }}</Link>
                 <span v-if="club.demo" class="fs-demo-badge">{{ $t('demo') }}</span>
+                <span v-if="club.openingSoon" class="fs-soon-badge">{{ $t('locations.opening_soon') }}</span>
             </div>
-            <p v-if="club.address" class="fs-club__line">{{ club.address }}</p>
+            <p v-if="club.address" class="fs-club__line">
+                <MapLink :href="club.mapsHref" :address="club.address" :tabindex="tabindex" />
+            </p>
             <p v-if="club.hoursSummary && !sharedHours" class="fs-club__line tabular">{{ club.hoursSummary }}</p>
             <p v-if="!club.address && !club.phone" class="fs-club__line fs-club__soon">
                 {{ $t('locations.details_soon') }}
+            </p>
+            <p v-else-if="!club.phone && club.openingSoon" class="fs-club__line fs-club__soon">
+                {{ $t('locations.phone_soon_line') }}
             </p>
             <a v-if="club.phone && club.phoneHref" :href="club.phoneHref" class="fs-club__phone" :tabindex="tabindex">
                 <svg
@@ -33,12 +39,13 @@
 <script lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
+import MapLink from './MapLink.vue';
 import type { SiteLocation } from '@/types/models';
 
-/** Every club with its own address and phone; hours only when the clubs differ. */
+/** Every club with its own address (a Google Maps link) and phone; hours only when the clubs differ. */
 export default defineComponent({
     name: 'ClubList',
-    components: { Link },
+    components: { Link, MapLink },
     props: {
         variant: { type: String as PropType<'dark' | 'light'>, default: 'dark' },
         tabindex: { type: Number as PropType<number | undefined>, default: undefined },

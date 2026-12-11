@@ -10,9 +10,15 @@
                     {{ actionLabel || $t('home.cta_button') }}
                     <ArrowIcon />
                 </Link>
-                <Link v-if="showClubs" :href="secondaryHref || $url('locations')" class="fs-btn fs-ctaband__ghost">{{
-                    secondaryLabel || $t('locations.all_clubs')
-                }}</Link>
+                <a v-if="showClubs && isDialLink" :href="secondaryHref" class="fs-btn fs-ctaband__ghost">{{
+                    secondaryLabel
+                }}</a>
+                <Link
+                    v-else-if="showClubs"
+                    :href="secondaryHref || $url('locations')"
+                    class="fs-btn fs-ctaband__ghost"
+                    >{{ secondaryLabel || $t('locations.all_clubs') }}</Link
+                >
             </div>
         </div>
     </section>
@@ -37,6 +43,12 @@ export default defineComponent({
         /** Second button; defaults to the list of clubs. */
         secondaryLabel: { type: String, default: '' },
         secondaryHref: { type: String, default: '' },
+    },
+    computed: {
+        /** tel: and mailto: are plain links, not Inertia page visits. */
+        isDialLink(): boolean {
+            return /^(tel|mailto):/.test(this.secondaryHref);
+        },
     },
 });
 </script>

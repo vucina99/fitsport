@@ -71,8 +71,9 @@ test.describe('menu overlay', () => {
         const scroller = page.locator('.fs-drawer__scroll');
         const scrollable = await scroller.evaluate((el) => el.scrollHeight > el.clientHeight);
         expect(scrollable).toBe(true);
-        await page.locator('.fs-drawer__legal a').last().scrollIntoViewIfNeeded();
-        await expect(page.locator('.fs-drawer__legal a').last()).toBeVisible();
+        const lastLink = page.locator('.fs-drawer__card a').last();
+        await lastLink.scrollIntoViewIfNeeded();
+        await expect(lastLink).toBeVisible();
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         expect(overflow).toBe(false);
         const box = await page.locator('.fs-navlink').first().boundingBox();

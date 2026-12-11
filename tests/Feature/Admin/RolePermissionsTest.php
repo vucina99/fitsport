@@ -6,13 +6,13 @@ use App\Enums\ComplaintStatus;
 use App\Enums\UserRole;
 use App\Models\Complaint;
 use App\Models\ContactMessage;
-use App\Models\Faq;
-use App\Models\Location;
-use App\Models\Redirect;
+use App\Models\NewsPost;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -31,7 +31,7 @@ class RolePermissionsTest extends TestCase
     }
 
     /**
-     * Routes that only administrators may use.
+     * Routes that only administrators may use (user accounts).
      *
      * @return array<string, array{0: string, 1: string}>
      */
@@ -41,38 +41,50 @@ class RolePermissionsTest extends TestCase
             'users index' => ['get', '/admin/users'],
             'users create' => ['get', '/admin/users/create'],
             'users store' => ['post', '/admin/users'],
-            'settings edit' => ['get', '/admin/settings'],
-            'settings update' => ['put', '/admin/settings'],
-            'redirects index' => ['get', '/admin/redirects'],
-            'redirects store' => ['post', '/admin/redirects'],
-            'activity log' => ['get', '/admin/activity'],
         ];
     }
 
     /**
-     * Content routes that reception may not use.
+     * Content routes (news) that reception may not use.
      *
      * @return array<string, array{0: string, 1: string}>
      */
     public static function contentRoutes(): array
     {
         return [
-            'faqs index' => ['get', '/admin/faqs'],
-            'faqs create' => ['get', '/admin/faqs/create'],
-            'faqs store' => ['post', '/admin/faqs'],
-            'locations index' => ['get', '/admin/locations'],
-            'locations create' => ['get', '/admin/locations/create'],
-            'pages index' => ['get', '/admin/pages'],
             'news index' => ['get', '/admin/news'],
-            'partners index' => ['get', '/admin/partners'],
-            'media index' => ['get', '/admin/media'],
+            'news create' => ['get', '/admin/news/create'],
+            'news store' => ['post', '/admin/news'],
+        ];
+    }
+
+    /**
+     * Admin screens that were removed when site content moved to resources/content.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function removedRoutes(): array
+    {
+        return [
+            'locations' => ['get', '/admin/locations'],
+            'locations create' => ['get', '/admin/locations/create'],
+            'faqs' => ['get', '/admin/faqs'],
+            'faqs store' => ['post', '/admin/faqs'],
+            'media' => ['get', '/admin/media'],
             'media picker' => ['get', '/admin/media/picker'],
-            'prices index' => ['get', '/admin/prices'],
+            'prices' => ['get', '/admin/prices'],
             'price categories' => ['get', '/admin/price-categories'],
-            'training types' => ['get', '/admin/training-types'],
-            'trainers' => ['get', '/admin/trainers'],
             'sessions' => ['get', '/admin/sessions'],
-            'translations queue' => ['get', '/admin/translations'],
+            'settings' => ['get', '/admin/settings'],
+            'settings update' => ['put', '/admin/settings'],
+            'redirects' => ['get', '/admin/redirects'],
+            'redirects store' => ['post', '/admin/redirects'],
+            'activity log' => ['get', '/admin/activity'],
+            'translations' => ['get', '/admin/translations'],
+            'pages' => ['get', '/admin/pages'],
+            'partners' => ['get', '/admin/partners'],
+            'trainers' => ['get', '/admin/trainers'],
+            'training types' => ['get', '/admin/training-types'],
         ];
     }
 
@@ -96,11 +108,11 @@ class RolePermissionsTest extends TestCase
         $reception = User::factory()->reception()->make();
         $inactiveEditor = User::factory()->editor()->inactive()->make();
 
-        $this->assertTrue($admin->canManageContent() && $admin->canManageUsers() && $admin->canUseInbox() && $admin->canManageSettings());
+        $this->assertTrue($admin->canManageContent() && $admin->canManageUsers() && $admin->canUseInbox());
         $this->assertTrue($editor->canManageContent() && $editor->canUseInbox());
-        $this->assertFalse($editor->canManageUsers() || $editor->canManageSettings());
+        $this->assertFalse($editor->canManageUsers());
         $this->assertTrue($reception->canUseInbox());
-        $this->assertFalse($reception->canManageContent() || $reception->canManageUsers() || $reception->canManageSettings());
+        $this->assertFalse($reception->canManageContent() || $reception->canManageUsers());
 
         $this->assertFalse($inactiveEditor->canAccessAdmin());
         $this->assertFalse($inactiveEditor->canManageContent());
@@ -108,6 +120,9 @@ class RolePermissionsTest extends TestCase
 
         $this->assertTrue($editor->hasRole('editor', UserRole::Admin));
         $this->assertFalse($editor->hasRole(UserRole::Admin, 'unknown'));
+
+        // Settings are no longer managed in the admin, so there is no gate for them.
+        $this->assertFalse(Gate::has('manage-settings'));
     }
 
     public function test_unknown_stored_role_denies_everything_without_crashing(): void
@@ -125,12 +140,23 @@ class RolePermissionsTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_guests_are_redirected_from_the_new_modules(): void
+    public function test_guests_are_redirected_to_login_from_every_module(): void
     {
+        $post = NewsPost::factory()->create();
+
+        $this->get('/admin')->assertRedirect('/admin/login');
         $this->get('/admin/users')->assertRedirect('/admin/login');
+        $this->post('/admin/users', ['name' => 'X'])->assertRedirect('/admin/login');
         $this->get('/admin/account')->assertRedirect('/admin/login');
         $this->put('/admin/account', ['name' => 'X'])->assertRedirect('/admin/login');
-        $this->get('/admin/settings')->assertRedirect('/admin/login');
+        $this->get('/admin/news')->assertRedirect('/admin/login');
+        $this->get('/admin/news/create')->assertRedirect('/admin/login');
+        $this->get("/admin/news/{$post->id}/edit")->assertRedirect('/admin/login');
+        $this->delete("/admin/news/{$post->id}")->assertRedirect('/admin/login');
+        $this->get('/admin/messages')->assertRedirect('/admin/login');
+        $this->get('/admin/complaints')->assertRedirect('/admin/login');
+
+        $this->assertModelExists($post);
     }
 
     #[DataProvider('adminOnlyRoutes')]
@@ -145,63 +171,98 @@ class RolePermissionsTest extends TestCase
         $this->actingAs(User::factory()->reception()->create())->{$method}($uri)->assertForbidden();
     }
 
+    public function test_editor_and_reception_cannot_change_existing_accounts(): void
+    {
+        $target = User::factory()->editor()->create(['name' => 'Stari Naziv']);
+
+        foreach ([User::factory()->editor()->create(), User::factory()->reception()->create()] as $user) {
+            $this->actingAs($user)->get("/admin/users/{$target->id}/edit")->assertForbidden();
+            $this->actingAs($user)->put("/admin/users/{$target->id}", ['name' => 'Izmena', 'email' => $target->email, 'role' => 'admin'])->assertForbidden();
+            $this->actingAs($user)->post("/admin/users/{$target->id}/deactivate")->assertForbidden();
+            $this->actingAs($user)->delete("/admin/users/{$target->id}")->assertForbidden();
+        }
+
+        $target->refresh();
+        $this->assertSame('Stari Naziv', $target->name);
+        $this->assertSame(UserRole::Editor, $target->role);
+        $this->assertTrue($target->is_active);
+    }
+
     #[DataProvider('contentRoutes')]
     public function test_reception_cannot_use_content_routes(string $method, string $uri): void
     {
         $this->actingAs(User::factory()->reception()->create())->{$method}($uri)->assertForbidden();
+        $this->assertDatabaseCount('news_posts', 0);
     }
 
-    public function test_editor_can_open_every_content_screen_and_the_inbox(): void
+    public function test_reception_cannot_edit_or_delete_existing_news(): void
+    {
+        $reception = User::factory()->reception()->create();
+        $post = NewsPost::factory()->create(['title' => ['sr' => 'Original', 'en' => 'Original']]);
+
+        $this->actingAs($reception)->get("/admin/news/{$post->id}/edit")->assertForbidden();
+        $this->actingAs($reception)->put("/admin/news/{$post->id}", ['title' => ['sr' => 'Izmena']])->assertForbidden();
+        $this->actingAs($reception)->delete("/admin/news/{$post->id}")->assertForbidden();
+
+        $this->assertModelExists($post);
+        $this->assertSame('Original', $post->refresh()->getTranslation('title', 'sr'));
+    }
+
+    public function test_editor_can_open_news_and_the_inbox(): void
     {
         $editor = User::factory()->editor()->create();
+        $post = NewsPost::factory()->create();
 
         $reads = array_filter(self::contentRoutes(), fn (array $route) => $route[0] === 'get');
         foreach ($reads as [, $uri]) {
             $this->actingAs($editor)->get($uri)->assertOk();
         }
 
+        $this->actingAs($editor)->get("/admin/news/{$post->id}/edit")->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('admin/news/Form'));
         $this->actingAs($editor)->get('/admin/messages')->assertOk();
         $this->actingAs($editor)->get('/admin/complaints')->assertOk();
+        $this->actingAs($editor)->get('/admin/account')->assertOk();
     }
 
-    public function test_editor_can_create_content(): void
+    public function test_editor_can_create_news(): void
     {
-        $this->actingAs(User::factory()->editor()->create())
-            ->post('/admin/faqs', [
-                'question' => ['sr' => 'Da li postoji parking?', 'en' => ''],
-                'answer' => ['sr' => 'Da, ispred centra.', 'en' => ''],
+        $editor = User::factory()->editor()->create();
+
+        $this->actingAs($editor)
+            ->post('/admin/news', [
+                'title' => ['sr' => 'Nova grupa joge', 'en' => ''],
+                'slug' => ['sr' => 'nova-grupa-joge', 'en' => ''],
                 'status' => 'draft',
                 'english_confirmed' => false,
             ])
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseCount('faqs', 1);
+        $post = NewsPost::query()->sole();
+        $this->assertSame($editor->id, $post->author_id);
+        $this->assertSame('Nova grupa joge', $post->getTranslation('title', 'sr'));
     }
 
-    public function test_reception_cannot_edit_or_delete_existing_content(): void
+    #[DataProvider('removedRoutes')]
+    public function test_removed_admin_screens_answer_404_for_a_signed_in_admin(string $method, string $uri): void
     {
-        $reception = User::factory()->reception()->create();
-        $faq = Faq::factory()->create();
-        $location = Location::factory()->create();
-
-        $this->actingAs($reception)->get("/admin/faqs/{$faq->id}/edit")->assertForbidden();
-        $this->actingAs($reception)->put("/admin/faqs/{$faq->id}", ['question' => ['sr' => 'Izmena']])->assertForbidden();
-        $this->actingAs($reception)->delete("/admin/faqs/{$faq->id}")->assertForbidden();
-        $this->actingAs($reception)->get("/admin/locations/{$location->slug}/edit")->assertForbidden();
-
-        $this->assertModelExists($faq);
-        $this->assertNotSame('Izmena', $faq->refresh()->getTranslation('question', 'sr'));
+        $this->actingAs(User::factory()->admin()->create())->{$method}($uri)->assertNotFound();
     }
 
-    public function test_editor_cannot_change_or_delete_redirects(): void
+    public function test_removed_admin_route_names_are_gone(): void
     {
-        $redirect = Redirect::factory()->create();
-        $editor = User::factory()->editor()->create();
+        foreach (['locations', 'faqs', 'media', 'prices', 'price-categories', 'sessions', 'redirects', 'pages', 'partners', 'trainers', 'training-types'] as $module) {
+            $this->assertFalse(Route::has("admin.{$module}.index"), "admin.{$module}.index should no longer exist");
+        }
+        foreach (['admin.settings.edit', 'admin.activity.index', 'admin.translations.index', 'admin.media.picker'] as $name) {
+            $this->assertFalse(Route::has($name), "{$name} should no longer exist");
+        }
 
-        $this->actingAs($editor)->put("/admin/redirects/{$redirect->id}", ['from_path' => '/x', 'to_path' => '/y', 'status_code' => 301])->assertForbidden();
-        $this->actingAs($editor)->delete("/admin/redirects/{$redirect->id}")->assertForbidden();
-        $this->assertModelExists($redirect);
+        // What stays.
+        foreach (['admin.dashboard', 'admin.news.index', 'admin.messages.index', 'admin.complaints.index', 'admin.users.index', 'admin.account.edit'] as $name) {
+            $this->assertTrue(Route::has($name), "{$name} should exist");
+        }
     }
 
     public function test_reception_works_messages_and_complaints(): void
@@ -280,35 +341,57 @@ class RolePermissionsTest extends TestCase
         }
     }
 
+    /**
+     * Two new messages, one new and one in-review complaint, one resolved
+     * complaint, two draft posts and one published post.
+     */
+    private function seedDashboardData(): void
+    {
+        ContactMessage::factory()->count(2)->create();
+        Complaint::factory()->create();
+        Complaint::factory()->create(['status' => ComplaintStatus::InReview]);
+        Complaint::factory()->resolved()->create();
+        NewsPost::factory()->count(2)->create();
+        NewsPost::factory()->published()->create();
+    }
+
     public function test_dashboard_for_reception_only_contains_inbox_widgets(): void
     {
-        Location::factory()->create();
-        Complaint::factory()->create();
+        $this->seedDashboardData();
 
         $this->actingAs(User::factory()->reception()->create())->get('/admin')->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('admin/Dashboard')
-                ->has('stats.newMessages')
-                ->has('stats.newComplaints')
-                ->has('stats.openComplaints')
+                ->where('stats', ['newMessages' => 2, 'newComplaints' => 1, 'openComplaints' => 2])
                 ->missing('stats.draftNews')
-                ->missing('stats.unconfirmedPrices')
-                ->missing('stats.sessionsThisWeek')
-                ->has('locations', 0)
-                ->has('pendingTranslations', 0)
-                ->has('upcoming', 0)
-                ->has('recentComplaints', 1));
+                ->has('recentComplaints', 3)
+                ->missing('locations')
+                ->missing('pendingTranslations')
+                ->missing('upcoming'));
     }
 
-    public function test_dashboard_for_editor_contains_content_and_inbox_widgets(): void
+    public function test_dashboard_for_editor_contains_news_and_inbox_widgets(): void
     {
-        Location::factory()->create();
+        $this->seedDashboardData();
 
         $this->actingAs(User::factory()->editor()->create())->get('/admin')->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('admin/Dashboard')
-                ->has('stats.newMessages')
-                ->has('stats.draftNews')
-                ->has('locations', 1)
-                ->has('pendingTranslations', 6));
+                ->where('stats', ['newMessages' => 2, 'newComplaints' => 1, 'openComplaints' => 2, 'draftNews' => 2])
+                ->has('recentComplaints', 3)
+                ->missing('locations')
+                ->missing('pendingTranslations'));
+    }
+
+    public function test_dashboard_for_admin_has_every_widget(): void
+    {
+        $this->seedDashboardData();
+
+        $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('admin/Dashboard')
+                ->where('stats', ['newMessages' => 2, 'newComplaints' => 1, 'openComplaints' => 2, 'draftNews' => 2])
+                ->has('recentComplaints', 3, fn (Assert $row) => $row
+                    ->hasAll(['id', 'reference', 'type', 'subject', 'status', 'created'])
+                    ->missing('message')
+                    ->missing('email')));
     }
 
     /**
@@ -317,9 +400,9 @@ class RolePermissionsTest extends TestCase
     public static function sharedPermissions(): array
     {
         return [
-            'admin' => ['admin', ['manageContent' => true, 'manageUsers' => true, 'useInbox' => true, 'manageSettings' => true]],
-            'editor' => ['editor', ['manageContent' => true, 'manageUsers' => false, 'useInbox' => true, 'manageSettings' => false]],
-            'reception' => ['reception', ['manageContent' => false, 'manageUsers' => false, 'useInbox' => true, 'manageSettings' => false]],
+            'admin' => ['admin', ['manageContent' => true, 'manageUsers' => true, 'useInbox' => true]],
+            'editor' => ['editor', ['manageContent' => true, 'manageUsers' => false, 'useInbox' => true]],
+            'reception' => ['reception', ['manageContent' => false, 'manageUsers' => false, 'useInbox' => true]],
         ];
     }
 

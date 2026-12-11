@@ -30,4 +30,16 @@ describe('CtaBand', () => {
         expect(links[0]?.text()).toContain('Piši nam');
         expect(links[0]?.attributes('href')).toBe('/contact');
     });
+
+    it('turns a phone number into a plain call link, not a page visit', () => {
+        const wrapper = mountPage(CtaBand, {
+            props: { secondaryLabel: 'Pozovi +381 13 332 303', secondaryHref: 'tel:+38113332303' },
+        });
+        const call = wrapper.find('a.fs-ctaband__ghost');
+
+        expect(call.attributes('href')).toBe('tel:+38113332303');
+        expect(call.text()).toBe('Pozovi +381 13 332 303');
+        // Only the primary action is an Inertia Link; the call is a plain anchor.
+        expect(wrapper.findAllComponents({ name: 'Link' })).toHaveLength(1);
+    });
 });

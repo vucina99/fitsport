@@ -13,34 +13,22 @@
                     <div class="fs-faqpage__main">
                         <div v-if="page.body" class="fs-prose fs-faqpage__intro" v-html="page.body"></div>
 
-                        <nav v-if="showGroups" class="fs-faqpage__topics" :aria-label="$t('faq.topics')">
-                            <ul>
-                                <li v-for="group in groups" :key="group.id">
-                                    <a :href="`#${group.id}`">
-                                        {{ group.label }}
-                                        <span class="fs-faqpage__topic-count">{{ group.items.length }}</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
-
                         <template v-if="faqs.length">
                             <h2 v-if="!showGroups" class="visually-hidden">{{ $t('faq.list_title') }}</h2>
                             <section
-                                v-for="(group, groupIndex) in groups"
+                                v-for="group in groups"
                                 :id="group.id"
                                 :key="group.id"
                                 class="fs-faqgroup"
                                 :aria-labelledby="showGroups ? `${group.id}-title` : undefined"
                             >
                                 <h2 v-if="showGroups" :id="`${group.id}-title`" class="fs-faqgroup__title">
-                                    <span class="fs-faqgroup__num" aria-hidden="true">{{ pad(groupIndex + 1) }}</span>
                                     {{ group.label }}
                                 </h2>
                                 <div class="fs-faq">
                                     <details v-for="faq in group.items" :key="faq.id" class="fs-faqitem">
-                                        <summary>{{ faq.question }}</summary>
-                                        <p class="fs-faq__answer fs-faqitem__answer">{{ faq.answer }}</p>
+                                        <summary>{{ $nb(faq.question) }}</summary>
+                                        <p class="fs-faq__answer fs-faqitem__answer">{{ $nb(faq.answer) }}</p>
                                     </details>
                                 </div>
                             </section>
@@ -66,7 +54,7 @@
 import { defineComponent, type PropType } from 'vue';
 import AsideCta from '@/components/content/AsideCta.vue';
 import EmptyState from '@/components/content/EmptyState.vue';
-import { pad, slugify } from '@/components/content/content-utils';
+import { slugify } from '@/components/content/content-utils';
 import PageHead from '@/components/public/PageHead.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { FaqItem, PagePayload } from '@/types/content';
@@ -106,8 +94,7 @@ export default defineComponent({
         },
     },
     methods: {
-        pad,
-        /** Known category keys are translated; free text categories from the CMS are shown as written. */
+        /** Known category keys are translated; any other category in faq.php is shown as written. */
         categoryLabel(key: string): string {
             const lookup = `faq.categories.${slugify(key) || 'general'}`;
             const dict = (this.$page.props.t ?? {}) as Record<string, string>;

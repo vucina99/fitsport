@@ -30,7 +30,7 @@ class SiteClubsTest extends PublicTestCase
 
         $clubs = collect($this->props($response)['site']['locations'])->keyBy('slug');
 
-        $this->assertSame(['big-fashion-pancevo', 'nova-misa-pancevo', 'centar-pancevo'], $clubs->keys()->all());
+        $this->assertSame(['big-fashion-pancevo', 'centar-pancevo', 'nova-misa-pancevo'], $clubs->keys()->all());
 
         $big = $clubs['big-fashion-pancevo'];
         $this->assertSame('+381 13 332 303', $big['phone']);
@@ -46,14 +46,43 @@ class SiteClubsTest extends PublicTestCase
         $this->assertTrue($centar['verified']);
         $this->assertFalse($centar['demo']);
 
-        // An unverified club is listed without guessed contact data.
+        // An unverified club is listed without guessed contact data. Nova Misa's address
+        // was given by the owner (01.12.2026); its phone is still unknown.
         foreach (['nova-misa-pancevo'] as $slug) {
             $this->assertFalse($clubs[$slug]['demo'], $slug);
             $this->assertFalse($clubs[$slug]['verified'], $slug);
             $this->assertNull($clubs[$slug]['phone'], $slug);
             $this->assertNull($clubs[$slug]['phoneHref'], $slug);
-            $this->assertNull($clubs[$slug]['address'], $slug);
         }
+        $this->assertSame('Novoseljanski put 37A, 26000 Pančevo', $clubs['nova-misa-pancevo']['address']);
+    }
+
+    public function test_every_address_links_to_google_maps(): void
+    {
+        $response = $this->get(LocalizedRoutes::url('contact', 'sr'));
+        $clubs = collect($this->props($response)['site']['locations'])->keyBy('slug');
+
+        // A Maps URL search opens the Maps app on a phone and a new tab elsewhere.
+        $search = 'https://www.google.com/maps/search/?api=1&query=';
+        $this->assertSame($search.rawurlencode('Fit Sport, Miloša Obrenovića 12, 26000 Pančevo'), $clubs['big-fashion-pancevo']['mapsHref']);
+        // Misa is not verified, but the owner gave its address, so the link searches for it.
+        $this->assertSame($search.rawurlencode('Novoseljanski put 37A, 26000 Pančevo'), $clubs['nova-misa-pancevo']['mapsHref']);
+        // Centar has a sourced place link (octagonpancevo.rs), so the address uses it.
+        $this->assertStringStartsWith('https://www.google.com/maps/place/', $clubs['centar-pancevo']['mapsHref']);
+
+        // The club pages get the same link for the address in the hero and the contact cards.
+        $location = $this->props($this->get('/lokacije/nova-misa-pancevo'))['location'];
+        $this->assertSame($clubs['nova-misa-pancevo']['mapsHref'], $location['mapsHref']);
+        $this->assertNull($location['mapUrl']);
+    }
+
+    public function test_shared_props_carry_the_gofitness_store_links(): void
+    {
+        $app = $this->props($this->get(LocalizedRoutes::url('home', 'sr')))['site']['app'];
+
+        $this->assertSame('GoFitness', $app['name']);
+        $this->assertStringStartsWith('https://apps.apple.com/', $app['ios']);
+        $this->assertStringStartsWith('https://play.google.com/store/apps/details?id=', $app['android']);
     }
 
     public function test_english_props_use_english_urls(): void

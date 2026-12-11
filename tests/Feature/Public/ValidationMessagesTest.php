@@ -34,7 +34,7 @@ class ValidationMessagesTest extends PublicTestCase
         $this->createPages();
 
         $this->from('/zalbe-i-sugestije')->post('/zalbe-i-sugestije', ['type' => 'bogus', 'website' => ''])
-            ->assertSessionHasErrors(['type' => 'Izabrana vrednost za vrsta poruke nije ispravna.']);
+            ->assertSessionHasErrors(['type' => 'Izabrana vrednost u polju vrsta poruke nije ispravna.']);
     }
 
     public function test_pagination_and_auth_strings_exist_in_both_languages(): void

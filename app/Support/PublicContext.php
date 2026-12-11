@@ -2,51 +2,45 @@
 
 namespace App\Support;
 
-use App\Models\Location;
-use App\Models\Setting;
-use App\Services\ContentCache;
+use App\Content\Club;
+use App\Content\Clubs;
+use App\Content\SiteSettings;
 
 /**
- * Site-wide public data shared with every page: contact block, visible locations.
- * Cached through ContentCache, so any CMS change invalidates it.
+ * Site-wide public data shared with every page: contact block and the clubs.
  */
 class PublicContext
 {
-    public function __construct(private readonly ContentCache $cache) {}
+    public function __construct(
+        private readonly Clubs $clubs,
+        private readonly SiteSettings $settings,
+    ) {}
 
     /**
-     * Locations the current visitor may see, with their own contact details
-     * (each club has its own phone and address).
+     * Every club with its own contact details (each club has its own phone and address).
      *
-     * @return list<array{id: int, slug: string, name: string, demo: bool, verified: bool, address: ?string, phone: ?string, phoneHref: ?string, email: ?string, hoursSummary: ?string, href: string}>
+     * @return list<array{id: int, slug: string, name: string, demo: bool, verified: bool, openingSoon: bool, address: ?string, mapsHref: ?string, phone: ?string, phoneHref: ?string, email: ?string, hoursSummary: ?string, href: string}>
      */
     public function locations(string $locale): array
     {
-        $demo = (bool) config('fitsport.show_demo_content');
-
-        return $this->cache->remember("public.locations.v2.{$locale}.".($demo ? 'demo' : 'live'), fn () => Location::query()
-            ->visibleToPublic()
-            ->ordered()
-            ->with('openingHours')
-            ->get()
-            ->map(fn (Location $location) => [
-                'id' => $location->id,
-                'slug' => $location->slug,
-                'name' => $location->getTranslation('name', $locale),
-                'demo' => $location->is_demo,
-                'verified' => $location->is_verified,
-                'address' => $this->address($location),
-                'phone' => $location->phone,
-                'phoneHref' => $this->phoneHref($location->phone),
-                'email' => $location->email,
-                'hoursSummary' => $this->hoursSummary($location, $locale),
-                'href' => LocalizedRoutes::url('locations.show', $locale, ['location' => $location->slug], false),
-            ])
-            ->values()
-            ->all());
+        return array_map(fn (Club $club) => [
+            'id' => $club->id,
+            'slug' => $club->slug,
+            'name' => $club->name($locale),
+            'demo' => false,
+            'verified' => $club->verified,
+            'openingSoon' => $club->openingSoon,
+            'address' => $club->address(),
+            'mapsHref' => $club->mapsHref(),
+            'phone' => $club->phone,
+            'phoneHref' => $this->phoneHref($club->phone),
+            'email' => $club->email,
+            'hoursSummary' => $this->hoursSummary($club, $locale),
+            'href' => LocalizedRoutes::url('locations.show', $locale, ['location' => $club->slug], false),
+        ], $this->clubs->all());
     }
 
-    /** A dialable tel: link, or null when the stored value is not a phone number. */
+    /** A dialable tel: link, or null when the value is not a phone number. */
     public function phoneHref(?string $phone): ?string
     {
         $digits = preg_replace('/[^\d+]/', '', (string) $phone) ?? '';
@@ -54,26 +48,10 @@ class PublicContext
         return strlen(ltrim($digits, '+')) >= 6 ? 'tel:'.$digits : null;
     }
 
-    /** Memoised for the request: the first real, published location (reference for the contact block). */
-    private ?Location $primary = null;
-
-    private bool $primaryLoaded = false;
-
-    public function primaryLocation(): ?Location
+    /** The first verified club: reference for the contact block and the One Pass prices. */
+    public function primaryLocation(): ?Club
     {
-        if (! $this->primaryLoaded) {
-            // Models are never cached across requests (cache.serializable_classes is off), so only the id is.
-            $id = $this->cache->remember('public.primary-location-id', fn () => Location::query()
-                ->where('status', 'published')
-                ->where('is_demo', false)
-                ->ordered()
-                ->value('id'));
-
-            $this->primary = $id ? Location::query()->with('openingHours')->find($id) : null;
-            $this->primaryLoaded = true;
-        }
-
-        return $this->primary;
+        return $this->clubs->primary();
     }
 
     /**
@@ -81,32 +59,31 @@ class PublicContext
      */
     public function site(string $locale): array
     {
-        $location = $this->primaryLocation();
-        $phone = Setting::get('contact.phone') ?? $location?->phone;
+        $club = $this->primaryLocation();
+        $phone = $this->settings->phone() ?? $club?->phone;
         $locations = $this->locations($locale);
 
-        // All three networks are always shown (owner, 22.11.2026); a profile not entered in
-        // the settings yet has href null and renders as a placeholder icon.
-        $socials = collect([
-            'instagram' => 'Instagram',
-            'facebook' => 'Facebook',
-            'tiktok' => 'TikTok',
-        ])->map(fn (string $label, string $key) => [
+        // All three networks are always shown (owner, 22.11.2026); a profile that is not
+        // set yet has href null and renders as a placeholder icon.
+        $labels = ['instagram' => 'Instagram', 'facebook' => 'Facebook', 'tiktok' => 'TikTok'];
+        $profiles = $this->settings->socials();
+        $socials = array_map(fn (string $key) => [
             'key' => $key,
-            'label' => $label,
-            'href' => filled($href = Setting::get("social.{$key}")) ? $href : null,
-        ])->values()->all();
+            'label' => $labels[$key],
+            'href' => $profiles[$key] ?? null,
+        ], array_keys($labels));
 
         return [
-            'name' => Setting::get('site.name') ?? 'Fit Sport',
+            'name' => $this->settings->name(),
             'phone' => $phone,
             'phoneHref' => $this->phoneHref($phone),
-            'email' => Setting::get('contact.email') ?? $location?->email,
-            'address' => $location ? $this->address($location) : null,
-            'hoursSummary' => $location ? $this->hoursSummary($location, $locale) : null,
+            'email' => $this->settings->email() ?? $club?->email,
+            'address' => $club?->address(),
+            'hoursSummary' => $club ? $this->hoursSummary($club, $locale) : null,
             'socials' => $socials,
             'locations' => $locations,
             'sharedHours' => $this->sharedHours($locations),
+            'app' => $this->settings->app(),
             'tracking' => $this->tracking(),
         ];
     }
@@ -119,16 +96,9 @@ class PublicContext
      */
     public function tracking(): array
     {
-        $id = function (string $key): ?string {
-            $value = Setting::get($key);
-            $value = is_scalar($value) ? trim((string) $value) : '';
-
-            return $value === '' ? null : $value;
-        };
-
         return [
-            'gaId' => $id('analytics.id'),
-            'pixelId' => $id('meta.pixel_id'),
+            'gaId' => $this->settings->analyticsId(),
+            'pixelId' => $this->settings->pixelId(),
         ];
     }
 
@@ -145,35 +115,21 @@ class PublicContext
         return count($locations) > 0 && count($summaries) === 1 ? $summaries[0] : null;
     }
 
-    public function address(Location $location): ?string
+    /** "Svaki dan 06:00-23:00" when all seven days match, otherwise null (the club page shows the table). */
+    public function hoursSummary(Club $club, string $locale): ?string
     {
-        // Without a street address a bare postal code and city is not an address.
-        if (blank($location->address_line)) {
+        $hours = $club->hours;
+        if (count($hours) !== 7 || in_array(null, $hours, true)) {
             return null;
         }
 
-        $parts = array_filter([$location->address_line, trim(($location->postal_code ?? '').' '.($location->city ?? ''))]);
-
-        return $parts ? implode(', ', $parts) : null;
-    }
-
-    /** "Svaki dan 06:00-23:00" when all days match, otherwise null (the full table is shown on location pages). */
-    public function hoursSummary(Location $location, string $locale): ?string
-    {
-        $hours = $location->openingHours;
-        if ($hours->count() !== 7) {
-            return null;
+        $first = reset($hours);
+        foreach ($hours as $window) {
+            if ($window !== $first) {
+                return null;
+            }
         }
 
-        $first = $hours->first();
-        $same = $hours->every(fn ($row) => ! $row->is_closed
-            && $row->opens_at === $first->opens_at
-            && $row->closes_at === $first->closes_at);
-
-        if (! $same) {
-            return null;
-        }
-
-        return trans('ui.locations.every_day', [], $locale).' '.substr((string) $first->opens_at, 0, 5).'-'.substr((string) $first->closes_at, 0, 5);
+        return trans('ui.locations.every_day', [], $locale).' '.$first[0].'-'.$first[1];
     }
 }

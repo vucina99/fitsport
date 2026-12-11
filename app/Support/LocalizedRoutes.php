@@ -23,6 +23,7 @@ final class LocalizedRoutes
         'locations' => ['sr' => 'lokacije', 'en' => 'locations'],
         'locations.show' => ['sr' => 'lokacije/{location}', 'en' => 'locations/{location}'],
         'pricing' => ['sr' => 'cenovnik', 'en' => 'pricing'],
+        'one-pass' => ['sr' => 'one-pass', 'en' => 'one-pass'],
         'trainings' => ['sr' => 'treninzi', 'en' => 'trainings'],
         'schedule' => ['sr' => 'raspored', 'en' => 'schedule'],
         'equipment' => ['sr' => 'oprema', 'en' => 'equipment'],
@@ -38,9 +39,9 @@ final class LocalizedRoutes
         'cookies' => ['sr' => 'kolacici', 'en' => 'cookies'],
     ];
 
-    /** Pages that have their own database "pages" record (SEO + copy). */
+    /** Pages with their own copy and SEO in resources/content/pages.php. */
     public const STATIC_PAGE_KEYS = [
-        'home', 'about', 'locations', 'pricing', 'trainings', 'schedule', 'equipment', 'gallery',
+        'home', 'about', 'locations', 'pricing', 'one-pass', 'trainings', 'schedule', 'equipment', 'gallery',
         'corporate', 'partners', 'faq', 'news', 'contact', 'feedback', 'privacy', 'cookies',
     ];
 

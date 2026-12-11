@@ -4,10 +4,8 @@ namespace Tests\Feature\Public;
 
 use App\Models\Complaint;
 use App\Models\ContactMessage;
-use App\Models\Location;
 use App\Models\NewsPost;
 use App\Support\LocalizedRoutes;
-use Database\Seeders\DatabaseSeeder;
 
 class SitemapRobotsTest extends PublicTestCase
 {
@@ -26,17 +24,13 @@ class SitemapRobotsTest extends PublicTestCase
         config(['seo.allow_indexing' => true, 'fitsport.show_demo_content' => true]);
 
         $this->createPages(overrides: [
-            'privacy' => ['requires_legal_approval' => true, 'legal_approved_at' => null],
-            'cookies' => ['requires_legal_approval' => true, 'legal_approved_at' => null],
-            'gallery' => ['translation_status' => 'needs_review'],
-            'partners' => ['status' => 'draft'],
-            'equipment' => ['is_indexable' => false],
+            'privacy' => ['legal_draft' => true],
+            'cookies' => ['legal_draft' => true],
+            'equipment' => ['indexable' => false],
         ]);
         $this->createListingContent();
-
-        $real = Location::factory()->verified()->approved()->create(['slug' => 'big-fashion-pancevo']);
-        $demo = Location::factory()->demo()->create(['slug' => 'nova-misa-pancevo']);
-        $unverified = Location::factory()->published()->create(['slug' => 'neproverena', 'is_verified' => false]);
+        // No partner confirmed yet: an empty listing stays out.
+        $this->useContent('partners', []);
 
         $post = NewsPost::factory()->published()->approved()->create(['slug' => ['sr' => 'prava-vest', 'en' => 'real-news']]);
         NewsPost::factory()->published()->approved()->demo()->create(['slug' => ['sr' => 'demo-vest', 'en' => 'demo-news']]);
@@ -58,20 +52,19 @@ class SitemapRobotsTest extends PublicTestCase
         $this->assertContains(LocalizedRoutes::url('pricing', 'sr'), $locs);
         $this->assertContains(LocalizedRoutes::url('pricing', 'en'), $locs);
 
-        // translation not approved: SR only
         $this->assertContains(LocalizedRoutes::url('gallery', 'sr'), $locs);
-        $this->assertNotContains(LocalizedRoutes::url('gallery', 'en'), $locs);
+        $this->assertContains(LocalizedRoutes::url('gallery', 'en'), $locs);
 
-        // legal drafts, draft and non-indexable pages: absent
+        // legal drafts, empty listings and non-indexable pages: absent
         foreach (['privacy', 'cookies', 'partners', 'equipment'] as $key) {
             $this->assertNotContains(LocalizedRoutes::url($key, 'sr'), $locs, "{$key} must not be in the sitemap");
             $this->assertNotContains(LocalizedRoutes::url($key, 'en'), $locs, "{$key} must not be in the sitemap");
         }
 
-        // locations: verified real only
-        $this->assertContains(LocalizedRoutes::url('locations.show', 'sr', ['location' => $real->slug]), $locs);
-        $this->assertStringNotContainsString($demo->slug, $xml);
-        $this->assertStringNotContainsString($unverified->slug, $xml);
+        // clubs: verified only
+        $this->assertContains(LocalizedRoutes::url('locations.show', 'sr', ['location' => 'big-fashion-pancevo']), $locs);
+        $this->assertContains(LocalizedRoutes::url('locations.show', 'en', ['location' => 'centar-pancevo']), $locs);
+        $this->assertStringNotContainsString('nova-misa-pancevo', $xml);
 
         // news: published real only
         $this->assertContains(LocalizedRoutes::url('news.show', 'sr', ['slug' => 'prava-vest']), $locs);
@@ -84,19 +77,33 @@ class SitemapRobotsTest extends PublicTestCase
         $this->assertStringContainsString('<xhtml:link rel="alternate" hreflang="sr-RS" href="'.e(LocalizedRoutes::url('pricing', 'sr')).'"/>', $xml);
         $this->assertStringContainsString('<xhtml:link rel="alternate" hreflang="en" href="'.e(LocalizedRoutes::url('pricing', 'en')).'"/>', $xml);
         $this->assertStringContainsString('<xhtml:link rel="alternate" hreflang="x-default" href="'.e(LocalizedRoutes::url('pricing', 'sr')).'"/>', $xml);
-        // SR-only entry carries no hreflang pointing to the unapproved English URL
-        $this->assertStringNotContainsString('href="'.e(LocalizedRoutes::url('gallery', 'en')).'"', $xml);
-
         // no admin or private URLs
         $this->assertStringNotContainsString('/admin', $xml);
         $this->assertSame(count($locs), count(array_unique($locs)), 'no duplicate <loc> entries');
         $this->assertNotNull($post);
     }
 
+    public function test_english_urls_wait_for_the_english_review(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        $this->createPages(approved: false);
+        NewsPost::factory()->published()->approved()->create(['slug' => ['sr' => 'vest', 'en' => 'news-post']]);
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $locs = $this->locs($xml);
+
+        $this->assertContains(LocalizedRoutes::url('gallery', 'sr'), $locs);
+        $this->assertNotContains(LocalizedRoutes::url('gallery', 'en'), $locs);
+        $this->assertNotContains(LocalizedRoutes::url('locations.show', 'en', ['location' => 'big-fashion-pancevo']), $locs);
+        // An SR-only entry carries no hreflang pointing to the English URL.
+        $this->assertStringNotContainsString('href="'.e(LocalizedRoutes::url('gallery', 'en')).'"', $xml);
+        // A news post has its own English approval.
+        $this->assertContains(LocalizedRoutes::url('news.show', 'en', ['slug' => 'news-post']), $locs);
+    }
+
     public function test_sitemap_is_an_empty_urlset_when_indexing_is_off(): void
     {
         $this->createPages();
-        Location::factory()->verified()->approved()->create();
 
         $response = $this->get('/sitemap.xml');
 
@@ -121,9 +128,8 @@ class SitemapRobotsTest extends PublicTestCase
         }
     }
 
-    public function test_seeded_sitemap_excludes_unverified_locations_and_lists_approved_legal_pages(): void
+    public function test_real_sitemap_lists_only_the_pages_the_owner_wants_indexed(): void
     {
-        $this->seed(DatabaseSeeder::class);
         config(['seo.allow_indexing' => true]);
 
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
@@ -134,10 +140,18 @@ class SitemapRobotsTest extends PublicTestCase
         $this->assertStringNotContainsString(LocalizedRoutes::url('locations.show', 'en', ['location' => 'centar-pancevo']), $xml);
         $this->assertStringNotContainsString('nova-misa', $xml);
         $this->assertStringNotContainsString('zagrebacka', $xml);
-        // Legal texts are approved for publication, so they are listed; the dropped terms page is not.
-        $this->assertStringContainsString(LocalizedRoutes::url('privacy', 'sr').'</loc>', $xml);
         $this->assertStringNotContainsString('uslovi-koriscenja', $xml);
-        $this->assertStringContainsString(LocalizedRoutes::url('cookies', 'sr').'</loc>', $xml);
+
+        // Owner, 11-12.12.2026: home, prices, One Pass, contact and two clubs (plus news posts) only.
+        preg_match_all('#<loc>([^<]+)</loc>#', $xml, $matches);
+        $this->assertSame([
+            LocalizedRoutes::url('home', 'sr'),
+            LocalizedRoutes::url('pricing', 'sr'),
+            LocalizedRoutes::url('one-pass', 'sr'),
+            LocalizedRoutes::url('contact', 'sr'),
+            LocalizedRoutes::url('locations.show', 'sr', ['location' => 'big-fashion-pancevo']),
+            LocalizedRoutes::url('locations.show', 'sr', ['location' => 'centar-pancevo']),
+        ], $matches[1]);
     }
 
     public function test_robots_txt_disallows_everything_when_indexing_is_off(): void

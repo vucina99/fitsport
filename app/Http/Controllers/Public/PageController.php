@@ -2,23 +2,27 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Models\Location;
+use App\Content\Club;
+use App\Content\Clubs;
+use App\Services\Pricing\OnePassOffer;
 use Inertia\Response;
 
 /**
- * Editorial pages whose content is a CMS page record (title, lead, rich body).
+ * Editorial pages whose content is page copy (title, lead, rich body).
  */
 class PageController extends PublicController
 {
-    public function about(): Response
+    public function about(Clubs $clubs, OnePassOffer $onePass): Response
     {
         $locale = $this->locale();
         $page = $this->pageRecord('about');
-        $locations = Location::query()->visibleToPublic()->ordered()->with('openingHours')->get();
+        $offer = $onePass->for($clubs->primary(), $locale);
 
-        return $this->render('public/About', $this->pageSeo('about', $page, hasDemoContent: $locations->contains('is_demo', true)), [
+        return $this->render('public/About', $this->pageSeo('about', $page), [
             'page' => $this->presenter->page($page, $locale),
-            'locations' => $locations->map(fn (Location $l) => $this->presenter->locationCard($l, $locale))->all(),
+            'locations' => array_map(fn (Club $club) => $this->presenter->locationCard($club, $locale), $clubs->all()),
+            // The monthly saving with One Pass, from the price list; 0 when there is none.
+            'onePassSaving' => $offer['best']['savingPercent'] ?? 0,
         ]);
     }
 

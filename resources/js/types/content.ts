@@ -3,6 +3,8 @@
 export interface MediaItem {
     id: number;
     src: string;
+    /** The smallest copy (480 px): grid tiles and the placeholder while the full photo loads. */
+    thumb: string;
     large: string;
     srcset: string;
     alt: string;
@@ -28,9 +30,13 @@ export interface LocationCard {
     tagline: string | null;
     intro: string | null;
     address: string | null;
+    /** Google Maps link for the address (opens the Maps app on a phone); null without an address. */
+    mapsHref: string | null;
     hoursSummary: string | null;
     accent: 'orange' | 'teal' | 'ink';
     demo: boolean;
+    /** The gym is not open yet. */
+    openingSoon: boolean;
     href: string;
     hero: MediaItem | null;
 }
@@ -54,6 +60,8 @@ export interface LocationDetail extends LocationCard {
     email: string | null;
     mapUrl: string | null;
     verified: boolean;
+    /** False for a gym without group classes: no timetable section. */
+    hasSchedule: boolean;
     hours: HourRow[];
 }
 
@@ -64,17 +72,88 @@ export interface PricePlanItem {
     conditions: string | null;
     price: number;
     priceFormatted: string;
-    unit: 'month' | 'day' | 'session' | 'package' | 'period';
+    unit: 'month' | 'day' | 'session' | 'package' | 'period' | 'year';
+    /** Monthly instalments the member commits to (One Pass); null for plans without a commitment. */
+    commitmentMonths: number | null;
+    /** price x commitmentMonths, formatted for the locale; null without a commitment. */
+    commitmentTotalFormatted: string | null;
     featured: boolean;
     demo: boolean;
     needsConfirmation: boolean;
     validFrom: string | null;
+    /** For a group class One Pass covers: its monthly price on each One Pass term, longest first. */
+    onePassRates?: OnePassRate[];
+}
+
+export interface OnePassRate {
+    months: number;
+    price: number;
+    priceFormatted: string;
+}
+
+export interface OnePassPlan extends PricePlanItem {
+    months: number;
+    total: number;
+    totalFormatted: string;
+    monthlySaving: number;
+    monthlySavingFormatted: string | null;
+    savingPercent: number;
+    saving: number;
+    savingFormatted: string | null;
+}
+
+/** The student One Pass: an instalment plan plus how much less a month it is than the regular one. */
+export interface OnePassStudentPlan extends OnePassPlan {
+    regularMonths: number;
+    belowRegular: number;
+    belowRegularFormatted: string | null;
+}
+
+export interface OnePassAnnualPlan extends PricePlanItem {
+    perMonthFormatted: string;
+    saving: number;
+    savingFormatted: string | null;
+}
+
+export interface OnePassYearRow {
+    key: 'monthly' | 'one-pass' | 'annual';
+    label: string;
+    amount: number;
+    formatted: string;
+    savingFormatted: string | null;
+}
+
+/** The One Pass offer of the main club, built from its price list (App\Services\Pricing\OnePassOffer). */
+export interface OnePassOffer {
+    location: string;
+    plans: OnePassPlan[];
+    best: OnePassPlan;
+    student: OnePassStudentPlan | null;
+    monthly: PricePlanItem | null;
+    annual: OnePassAnnualPlan | null;
+    day: PricePlanItem | null;
+    group: PricePlanItem[];
+    yearly: OnePassYearRow[];
+    demo: boolean;
+}
+
+export interface OnePassClass {
+    type: string;
+    slug: string | null;
+    trainer: string | null;
+    demo: boolean;
+    included: boolean;
+    slots: { time: string; days: number[] }[];
 }
 
 export interface PriceGroup {
     key: string;
     title: string;
     description: string | null;
+    /** What the group means at this gym, e.g. that its classes run elsewhere. */
+    note?: string | null;
+    /** How the note shows: a plain info note, or a FitPass card that says it is (or is not) accepted. */
+    noteKind?: 'info' | 'fitpass' | 'fitpass-no' | null;
     plans: PricePlanItem[];
 }
 
@@ -87,6 +166,8 @@ export interface Program {
     intensity: number | null;
     duration: number | null;
     demo: boolean;
+    /** Coaches of the upcoming classes; only sent by the trainings page. */
+    trainers?: string[];
 }
 
 export interface SessionItem {
@@ -129,13 +210,24 @@ export interface FaqItem {
     category: string | null;
 }
 
+export interface PartnerLogo {
+    src: string;
+    width: number;
+    height: number;
+}
+
 export interface PartnerItem {
     id: number;
     name: string;
+    /** 'featured': a large row with text; 'equipment': a tile in the brand grid. */
+    group: 'featured' | 'equipment';
+    category: string | null;
     description: string | null;
     benefit: string | null;
     url: string | null;
-    logo: MediaItem | null;
+    logo: PartnerLogo | null;
+    /** Background of the logo panel in a featured row. */
+    surface: 'dark' | 'light';
     demo: boolean;
 }
 

@@ -2,80 +2,99 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Models\Location;
+use App\Content\Club;
+use App\Content\Clubs;
+use App\Content\PriceList;
+use App\Content\PricePlan;
+use App\Content\Programmes;
+use App\Content\SiteSettings;
+use App\Content\Timetable;
+use App\Enums\PriceUnit;
 use App\Models\NewsPost;
-use App\Models\PricePlan;
-use App\Models\Setting;
-use App\Models\TrainingType;
-use App\Services\Schedule\ClassScheduleService;
-use App\Support\PublicContext;
+use App\Services\Pricing\OnePassOffer;
 use Inertia\Response;
 
 class HomeController extends PublicController
 {
-    public function __invoke(PublicContext $context, ClassScheduleService $schedule): Response
+    public function __invoke(Clubs $clubs, Programmes $programmes, PriceList $prices, Timetable $timetable, OnePassOffer $onePass, SiteSettings $settings): Response
     {
         $locale = $this->locale();
         $page = $this->pageRecord('home');
+        $primary = $clubs->primary();
 
-        $locations = Location::query()->visibleToPublic()->ordered()->with(['openingHours', 'heroMedia'])->get();
-        $primary = $context->primaryLocation();
-
-        $programs = TrainingType::query()->visibleToPublic()->ordered()->limit(6)->get();
-
-        $prices = $primary
-            ? PricePlan::query()->visibleToPublic()->currentlyValid()->where('location_id', $primary->id)
-                ->with('category')->ordered()->limit(4)->get()
-            : collect();
-
-        $upcoming = $schedule->upcoming(5);
+        $upcoming = $timetable->upcoming(5);
         $news = NewsPost::query()->visibleToPublic()->latestFirst()->with('cover')->limit(3)->get();
 
-        $hasDemo = $locations->contains('is_demo', true)
-            || $programs->contains('is_demo', true)
-            || $upcoming->contains('is_demo', true)
-            || $news->contains('is_demo', true);
-
-        $seo = $this->pageSeo('home', $page, hasDemoContent: $hasDemo);
-        if ($organization = $this->organizationSchema()) {
+        $seo = $this->pageSeo('home', $page, hasDemoContent: $news->contains('is_demo', true));
+        $seo->addJsonLd($this->seo->website());
+        if ($organization = $this->organizationSchema($settings)) {
             $seo->addJsonLd($organization);
         }
 
         return $this->render('public/Home', $seo, [
             'page' => $this->presenter->page($page, $locale),
-            'locations' => $locations->map(fn (Location $l) => $this->presenter->locationCard($l, $locale))->all(),
-            'programs' => $programs->map(fn ($t) => $this->presenter->trainingType($t, $locale))->all(),
-            'prices' => $prices->map(fn ($p) => $this->presenter->pricePlan($p, $locale))->all(),
-            'pricesLocation' => $primary?->getTranslation('name', $locale),
-            'upcoming' => $upcoming->map(fn ($s) => $this->presenter->session($s, $locale))->all(),
+            'locations' => array_map(fn (Club $club) => $this->presenter->locationCard($club, $locale), $clubs->all()),
+            'programs' => array_map(fn ($programme) => $this->presenter->trainingType($programme, $locale), array_slice($programmes->all(), 0, 6)),
+            'prices' => array_map(fn ($plan) => $this->presenter->pricePlan($plan, $locale), $primary ? $this->cardPrices($prices->forClub($primary)) : []),
+            'onePass' => $onePass->for($primary, $locale),
+            'upcoming' => array_map(fn ($slot) => $this->presenter->session($slot, $locale), $upcoming),
             'news' => $news->map(fn ($n) => $this->presenter->newsCard($n, $locale))->all(),
         ]);
     }
 
     /**
-     * Organization markup built only from settings marked as verified in the CMS.
+     * The home price card (owner, 08.12.2026): One Pass on 12 and 6 months, the student plan,
+     * the year paid at once and then the single month. No day pass and no group classes here.
+     *
+     * @param  list<PricePlan>  $plans
+     * @return list<PricePlan>
+     */
+    private function cardPrices(array $plans): array
+    {
+        $rank = fn (PricePlan $plan): int => match (true) {
+            $plan->categorySlug() === OnePassOffer::CATEGORY && $plan->commitmentMonths !== null => 0,
+            $plan->categorySlug() === OnePassOffer::STUDENT_CATEGORY => 1,
+            $plan->unit === PriceUnit::Year => 2,
+            default => 3,
+        };
+
+        return collect($plans)
+            ->filter(fn (PricePlan $plan) => $plan->categorySlug() !== 'grupni' && $plan->unit !== PriceUnit::Day)
+            ->sortBy([
+                fn (PricePlan $a, PricePlan $b) => $rank($a) <=> $rank($b),
+                fn (PricePlan $a, PricePlan $b) => $b->commitmentMonths <=> $a->commitmentMonths,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Organization markup built only from values confirmed in resources/content/site.php.
      *
      * @return array<string, mixed>|null
      */
-    private function organizationSchema(): ?array
+    private function organizationSchema(SiteSettings $settings): ?array
     {
-        $verified = Setting::verified();
+        $socials = $settings->socials();
 
         $schema = array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
-            'name' => Setting::get('site.name', 'Fit Sport'),
-            'url' => url('/'),
+            '@id' => $this->seo->organizationId(),
+            // Same name and alternate names as the WebSite markup (Google site names guide).
+            'name' => config('seo.site_name'),
+            'alternateName' => $this->seo->alternateNames(),
+            'url' => $this->seo->homeUrl(),
             'logo' => asset('img/logoes/02_logo_dvobojni.png'),
-            'email' => $verified['contact.email'] ?? null,
-            'telephone' => $verified['contact.phone'] ?? null,
-            'sameAs' => array_values(array_filter([
-                $verified['social.instagram'] ?? null,
-                $verified['social.facebook'] ?? null,
-                $verified['social.tiktok'] ?? null,
-            ])) ?: null,
+            'email' => $settings->isVerified('email') ? $settings->email() : null,
+            'telephone' => $settings->isVerified('phone') ? $settings->phone() : null,
+            'sameAs' => array_values(array_filter(
+                $socials,
+                fn (?string $href, string $network) => $href !== null && $settings->isVerified($network),
+                ARRAY_FILTER_USE_BOTH,
+            )) ?: null,
         ]);
 
-        return count($schema) > 4 ? $schema : null;
+        return count($schema) > 6 ? $schema : null;
     }
 }

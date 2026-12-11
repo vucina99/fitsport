@@ -26,6 +26,17 @@
         transform var(--dur-1) var(--ease);
 }
 
+/* A long label wraps on a narrow phone instead of pushing the button past the screen. */
+@media (max-width: 479.98px) {
+    .fs-btn {
+        max-width: 100%;
+        padding-block: 12px;
+        white-space: normal;
+        text-align: center;
+        text-wrap: balance;
+    }
+}
+
 .fs-btn:hover {
     background: #ff8a33;
     border-color: #ff8a33;
@@ -105,6 +116,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    text-wrap: balance;
     min-height: var(--tap);
     font-weight: 600;
     font-variation-settings: 'wdth' var(--wdth-ui);
@@ -149,6 +161,17 @@
     height: 18px;
     border-radius: 2px;
     background: var(--accent);
+}
+
+/* A location tagline can run to two lines: the bar stays at the first line, with air before the name. */
+.fs-lochero .fs-kicker {
+    align-items: flex-start;
+    margin-bottom: var(--s-6);
+}
+
+.fs-lochero .fs-kicker::before {
+    flex: none;
+    margin-top: 2px;
 }
 
 .fs-hero .fs-kicker,
@@ -235,6 +258,24 @@
     white-space: nowrap;
 }
 
+/* A gym that is not open yet: brand orange, near-black text for contrast. */
+.fs-soon-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--r-sm);
+    background: var(--accent);
+    color: #0b1418;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variation-settings: 'wdth' 100;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 .fs-demo-banner {
     padding: var(--s-3) 0;
     background: #fbf1cf;
@@ -260,6 +301,12 @@
     background: var(--paper-2);
     color: var(--ink-2);
     font-size: var(--fs-sm);
+}
+
+/* With the brand's orange bar on the left, like the price group headings. */
+.fs-note--accent {
+    border-left: 4px solid var(--accent);
+    border-radius: 0 var(--r) var(--r) 0;
 }
 
 .fs-tag {
@@ -332,8 +379,18 @@
 }
 
 @media (max-width: 575.98px) {
+    /* One line: a long post title is cut with an ellipsis instead of starting a second line with "/". */
+    .fs-crumbs ol {
+        flex-wrap: nowrap;
+    }
+
+    .fs-crumbs li {
+        flex: none;
+    }
+
     .fs-crumbs li:last-child {
-        max-width: 60vw;
+        flex: 1 1 auto;
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -351,6 +408,7 @@
 .fs-row {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-2) var(--s-8);
     padding: var(--s-6) 0;
     border-bottom: 1px solid var(--line);
@@ -403,6 +461,27 @@
     flex-wrap: wrap;
     gap: var(--s-3);
     align-items: center;
+}
+
+/* Phones: a club row keeps its arrow on the right, next to the name and address, not on a line of its own. */
+@media (max-width: 767.98px) {
+    .fs-row--club {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .fs-row--club > .fs-row__meta {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+}
+
+/* The arrow at the end of a club row: a fixed small size, or an SVG without one fills the row on phones. */
+.fs-finder__arrow {
+    flex: none;
+    width: 18px;
+    height: 12px;
+    color: var(--accent-ink);
 }
 
 .fs-row:hover .fs-row__title {
@@ -463,6 +542,127 @@
     font-size: var(--fs-sm);
 }
 
+/* A gym note under a group heading: a light card with a dashed edge, so it does not read as a second heading. */
+.fs-pricegroup__note {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    margin-top: var(--s-4);
+    padding: var(--s-4) var(--s-5);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-card);
+    background: var(--paper);
+}
+
+.fs-pricegroup__note p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-base);
+}
+
+.fs-pricegroup__note-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--orange-ink);
+}
+
+.fs-pricegroup__note-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* FitPass accepted at this gym: a card that reads at a glance, not another info line. */
+.fs-fitpass-card {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, var(--line));
+    border-radius: var(--r-card);
+    background: linear-gradient(
+        120deg,
+        color-mix(in srgb, var(--color-primary) 10%, var(--paper)) 0%,
+        var(--paper) 70%
+    );
+}
+
+.fs-fitpass-card__logo {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.fs-fitpass-card__text {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fs-base);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.fs-fitpass-card__check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.fs-fitpass-card__check svg {
+    width: 11px;
+    height: 11px;
+}
+
+/* Not accepted at this gym: the same card, grey, with a cross. */
+.fs-fitpass-card--no {
+    border-color: var(--line);
+    background: var(--paper-3);
+}
+
+.fs-fitpass-card--no .fs-fitpass-card__text {
+    color: var(--ink-2);
+}
+
+.fs-fitpass-card--no .fs-fitpass-card__check {
+    background: var(--ink-3);
+    color: var(--paper);
+}
+
+/* Narrow phones: a smaller logo and mark so the sentence keeps its width. */
+@media (max-width: 399.98px) {
+    .fs-fitpass-card__logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+
+    .fs-fitpass-card__text {
+        font-size: var(--fs-sm);
+    }
+
+    .fs-fitpass-card__check {
+        width: 22px;
+        height: 22px;
+    }
+
+    .fs-fitpass-card__check svg {
+        width: 10px;
+        height: 10px;
+    }
+}
+
 .fs-price-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -515,10 +715,76 @@
     color: var(--accent-ink);
 }
 
+/* A group class One Pass covers: its One Pass rates next to the monthly price. */
+.fs-price-row__onepass {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-3);
+}
+
+.fs-price-row__onepass-label {
+    flex-basis: 100%;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--orange-ink);
+}
+
+.fs-price-row__rate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--ink-2);
+    font-size: var(--fs-xs);
+}
+
+.fs-price-row__rate strong {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink);
+}
+
 .fs-price-row__note {
     grid-column: 1 / -1;
     font-size: var(--fs-xs) !important;
     color: var(--ink-3) !important;
+}
+
+/* On phones the price sits next to the plan name and the description takes the full width
+   below both, instead of squeezing into a narrow column beside the price. */
+@media (max-width: 575.98px) {
+    .fs-price-row > div:first-child {
+        display: contents;
+    }
+
+    .fs-price-row__flag {
+        grid-column: 1 / -1;
+        justify-self: start;
+        order: -1;
+    }
+
+    .fs-price-row h4 {
+        align-self: center;
+    }
+
+    .fs-price-row__amount {
+        order: 1;
+    }
+
+    .fs-price-row > div:first-child > p,
+    .fs-price-row__onepass {
+        grid-column: 1 / -1;
+        max-width: none;
+        order: 2;
+    }
+
+    .fs-price-row__note {
+        order: 3;
+    }
 }
 
 /* ---------- Segmented control ---------- */
@@ -864,6 +1130,13 @@ select.fs-field__control + .fs-field__label {
     min-width: 200px;
 }
 
+/* Phones: the form's main button spans the card like every other primary button. */
+@media (max-width: 575.98px) {
+    .fs-submit {
+        width: 100%;
+    }
+}
+
 .fs-submit__spinner {
     width: 18px;
     height: 18px;
@@ -1005,7 +1278,7 @@ select.fs-field__control + .fs-field__label {
 
 .fs-prose h3 {
     margin-top: 1.8em;
-    font-size: var(--fs-h4);
+    font-size: var(--fs-md);
     color: var(--ink);
 }
 
@@ -1591,6 +1864,11 @@ select.fs-field__control + .fs-field__label {
     height: 1em;
 }
 
+/* The footer list reset (gap: 0) must not pull the clubs together: Misa has no phone line to space it. */
+.fs-footer ul.fs-clubs {
+    gap: var(--s-4);
+}
+
 .fs-footer ul.fs-socials,
 .fs-socials {
     display: flex;
@@ -1649,12 +1927,6 @@ select.fs-field__control + .fs-field__label {
     color: var(--on-night);
 }
 
-.fs-footer__note {
-    margin: 2px 0 0;
-    font-size: var(--fs-sm);
-    color: var(--on-night-3);
-}
-
 .fs-hoursline {
     display: inline-flex;
     align-items: center;
@@ -1668,8 +1940,31 @@ select.fs-field__control + .fs-field__label {
 }
 
 .fs-hoursline .fs-fa {
+    flex: none;
     font-size: 16px;
     color: var(--accent-ink);
+}
+
+/* On a narrow phone the line wraps, so the pill becomes a rounded box with the clock on the first line. */
+@media (max-width: 479.98px) {
+    .fs-hoursline {
+        display: flex;
+        align-items: flex-start;
+        border-radius: var(--r);
+    }
+
+    .fs-hoursline .fs-fa {
+        margin-top: 2px;
+    }
+
+    /* The note goes to its own line instead of leaving the dot dangling at the end of the first. */
+    .fs-hoursline__sep {
+        display: none;
+    }
+
+    .fs-hoursline__note {
+        display: block;
+    }
 }
 
 .fs-hoursline strong {
@@ -1802,4 +2097,289 @@ select.fs-field__control + .fs-field__label {
     /* Quiet, slightly soft mark: reads as a background, not as a logo badge */
     opacity: 0.22;
     filter: blur(2px);
+}
+
+/* An icon inside a button (the phone on the "GoFitness app" button). */
+.fs-btn__icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+}
+
+/* ---------- Address that opens Google Maps ---------- */
+/* Sits above stretched card and row links, so the address keeps its own target. */
+.fs-maplink,
+.fs-drawer__card a.fs-maplink,
+.fs-lochero__card a.fs-maplink {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--dur-1) var(--ease);
+}
+
+.fs-maplink:hover,
+.fs-drawer__card a.fs-maplink:hover,
+.fs-lochero__card a.fs-maplink:hover {
+    color: inherit;
+    text-decoration-color: var(--accent);
+}
+
+.fs-maplink__pin {
+    flex: none;
+    width: 0.75em;
+    height: 0.75em;
+    margin-top: 0.3em;
+    color: var(--accent);
+}
+
+/* ---------- GoFitness app dialog ---------- */
+.fs-appdialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.fs-appdialog__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 21, 34, 0.55);
+}
+
+.fs-appdialog__panel {
+    position: relative;
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--s-6) var(--s-4) var(--s-8);
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    background: var(--paper);
+    color: var(--ink-2);
+    box-shadow: var(--shadow-float);
+}
+
+.fs-appdialog__panel:focus {
+    outline: none;
+}
+
+.fs-appdialog__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-3);
+}
+
+.fs-appdialog__head h2 {
+    margin: 0;
+    padding-top: 8px;
+    font-size: var(--fs-h3);
+    color: var(--color-dark);
+}
+
+.fs-appdialog__close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.fs-appdialog__close svg {
+    width: 14px;
+    height: 14px;
+}
+
+.fs-appdialog__close:hover {
+    border-color: var(--ink-2);
+}
+
+.fs-appdialog__text {
+    margin: 0 0 var(--s-6);
+}
+
+.fs-appdialog__choose {
+    margin: 0 0 var(--s-3);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    color: var(--ink);
+}
+
+.fs-appdialog__free {
+    margin: var(--s-4) 0 0;
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+}
+
+@media (min-width: 576px) {
+    .fs-appdialog {
+        align-items: center;
+        padding: var(--s-6);
+    }
+
+    .fs-appdialog__panel {
+        max-width: 520px;
+        padding: var(--s-8);
+        border-radius: var(--r-panel);
+    }
+}
+
+.fs-appdialog-enter-active,
+.fs-appdialog-leave-active {
+    transition: opacity var(--dur-2) var(--ease);
+}
+
+.fs-appdialog-enter-active .fs-appdialog__panel,
+.fs-appdialog-leave-active .fs-appdialog__panel {
+    transition: transform var(--dur-2) var(--ease);
+}
+
+.fs-appdialog-enter-from,
+.fs-appdialog-leave-to {
+    opacity: 0;
+}
+
+.fs-appdialog-enter-from .fs-appdialog__panel,
+.fs-appdialog-leave-to .fs-appdialog__panel {
+    transform: translateY(16px);
+}
+
+/* Store buttons in the shape of the official badges: black, the store logo, two lines of text. */
+.fs-stores {
+    display: grid;
+    /* Two badges side by side where both fit on one line, stacked full width on phones. */
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-store {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 56px;
+    padding: 8px 18px;
+    border: 1px solid #000;
+    border-radius: var(--r);
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+    transition:
+        background-color var(--dur-1) var(--ease),
+        box-shadow var(--dur-1) var(--ease);
+}
+
+.fs-store:hover {
+    background: #1d1d1f;
+    color: #fff;
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.fs-store__logo {
+    flex: none;
+    width: 26px;
+    height: 26px;
+}
+
+.fs-store__text {
+    display: grid;
+    line-height: 1.15;
+    text-align: left;
+}
+
+.fs-store__text small {
+    font-size: 0.6875rem;
+    font-weight: 500;
+}
+
+.fs-store__text strong {
+    white-space: nowrap;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Menu: the GoFitness app ---------- */
+.fs-drawer__app {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-4);
+    width: 100%;
+    padding: var(--s-5) var(--s-6);
+    border: 1px solid var(--night-line);
+    border-radius: var(--r-card);
+    background: rgba(238, 243, 245, 0.03);
+    color: var(--on-night);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur-1) var(--ease);
+}
+
+.fs-drawer__app:hover {
+    border-color: rgba(238, 243, 245, 0.32);
+}
+
+.fs-drawer__app-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(244, 121, 32, 0.14);
+    color: var(--accent);
+}
+
+.fs-drawer__app-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.fs-drawer__app-text {
+    display: grid;
+    gap: 2px;
+}
+
+.fs-drawer__app-text strong {
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+}
+
+.fs-drawer__app-text span {
+    font-size: var(--fs-sm);
+    color: var(--on-night-2);
+}
+
+.fs-drawer__app-stores {
+    display: inline-flex;
+    gap: var(--s-2);
+    color: var(--on-night-2);
+}
+
+.fs-drawer__app-store {
+    width: 18px;
+    height: 18px;
 }

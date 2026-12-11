@@ -1,19 +1,15 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('schedule calendar', () => {
-    test('moves between weeks and filters by location', async ({ page }) => {
+    test('shows the same classes every week and filters by location', async ({ page }) => {
         await page.goto('/raspored');
-        const label = page.locator('.fs-schedule__week strong');
-        const first = await label.textContent();
-
-        await page.locator('a[aria-label="Sledeća nedelja"]').click();
-        await expect(page).toHaveURL(/week=\d{4}-W\d{2}/);
-        await expect(label).not.toHaveText(first ?? '');
+        await expect(page.locator('.fs-schedule__week strong')).toHaveText('Isti termini svake sedmice');
+        // The timetable is fixed, so there is no week to page through.
+        await expect(page.locator('a[aria-label="Sledeća nedelja"]')).toHaveCount(0);
 
         await page.selectOption('#f-location', 'big-fashion-pancevo');
         await expect(page).toHaveURL(/location=big-fashion-pancevo/);
-        // The browsed week is kept when a filter changes.
-        await expect(page).toHaveURL(/week=\d{4}-W\d{2}/);
+        await expect(page).not.toHaveURL(/week=/);
 
         // Seven day columns are always rendered, each with sessions or an empty state.
         await expect(page.locator('.fs-day')).toHaveCount(7);
@@ -32,32 +28,36 @@ test.describe('pricing', () => {
         await expect(page.locator('.fs-price-row__amount').first()).toContainText('RSD');
         await expect(page.getByText('5.000').first()).toBeVisible();
 
-        const demoLink = page.locator('.fs-segmented a', { hasText: 'Nova Misa' });
-        if (await demoLink.count()) {
-            await demoLink.click();
+        // Misa is not verified yet, but the owner confirmed its prices (04.12.2026): real prices,
+        // no sample-price note, and the filtered view stays noindex.
+        const misa = page.locator('.fs-segmented a', { hasText: 'Misa' });
+        if (await misa.count()) {
+            await misa.click();
             await expect(page).toHaveURL(/location=nova-misa-pancevo/);
-            await expect(page.locator('.fs-note').first()).toBeVisible();
+            await expect(page.locator('.fs-pricegroup h3', { hasText: 'Za studente' })).toBeVisible();
+            await expect(page.locator('.fs-note')).toHaveCount(0);
             await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
         }
     });
 });
 
 test.describe('Centar, formerly Octagon', () => {
-    test('is a verified club with its sourced address, phone, timetable and gym markup', async ({ page }) => {
+    test('is a verified club with its sourced address, phone, One Pass prices and gym markup', async ({ page }) => {
         const response = await page.goto('/lokacije/centar-pancevo');
         expect(response?.status()).toBe(200);
         await expect(page.locator('h1')).toContainText('Centar');
         await expect(page.locator('.fs-demo-banner')).toHaveCount(0);
         await expect(page.getByText('Zmaj Jove Jovanovića 2').first()).toBeVisible();
         await expect(page.locator('main a[href="tel:+381645808173"]').first()).toBeVisible();
-        await expect(page.locator('.fs-session__name', { hasText: 'Kick Box' }).first()).toBeVisible();
-        // Gym markup ships only on indexable pages. With the design showcase seeded, the demo sister
-        // club listed on the page keeps it noindex (and without markup); otherwise it is indexable.
+        // Owner, 30.11.2026: the Octagon programmes are hidden for now; the network price list is shown.
+        await expect(page.locator('.fs-session__name', { hasText: 'Kick Box' })).toHaveCount(0);
+        await expect(page.locator('.fs-pricegroup').first().getByRole('img', { name: 'One Pass' })).toBeVisible();
+        // Gym markup ships only on indexable pages. Outside production indexing is switched off
+        // (SEO_ALLOW_INDEXING), so there the page is noindex and carries no markup.
         const robots = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
-        const showcase = (await page.locator('.fs-demo-badge, .fs-badge-demo').count()) > 0;
-        expect(robots.includes('noindex')).toBe(showcase);
+        const indexable = !robots.includes('noindex');
         await expect(page.locator('script[type="application/ld+json"]', { hasText: 'ExerciseGym' })).toHaveCount(
-            showcase ? 0 : 1,
+            indexable ? 1 : 0,
         );
     });
 
@@ -71,11 +71,9 @@ test.describe('club not yet verified', () => {
     test('is public, honest about missing details and never indexable', async ({ page }) => {
         const response = await page.goto('/lokacije/nova-misa-pancevo');
         expect(response?.status()).toBe(200);
-        await expect(page.locator('h1')).toContainText('Nova Misa');
-        // With the design showcase seeded (DemoShowcaseSeeder) the club is a labelled demo;
-        // otherwise it is a real unverified club with no demo banner. Either way: noindex, no schema.
-        const showcase = (await page.locator('.fs-badge-demo, .fs-demo-badge').count()) > 0;
-        await expect(page.locator('.fs-demo-banner')).toHaveCount(showcase ? 1 : 0);
+        await expect(page.locator('h1')).toContainText('Misa');
+        // A real club that is not verified yet: no demo banner, but noindex and no schema.
+        await expect(page.locator('.fs-demo-banner')).toHaveCount(0);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
         await expect(page.locator('script[type="application/ld+json"]', { hasText: 'ExerciseGym' })).toHaveCount(0);
     });
@@ -85,7 +83,7 @@ test.describe('every club on home and contact', () => {
     for (const path of ['/', '/kontakt']) {
         test(`${path} lists all three clubs`, async ({ page }) => {
             await page.goto(path);
-            for (const name of ['Big Fashion', 'Nova Misa', 'Centar']) {
+            for (const name of ['Big Fashion', 'Misa', 'Centar']) {
                 await expect(
                     page
                         .locator('main')

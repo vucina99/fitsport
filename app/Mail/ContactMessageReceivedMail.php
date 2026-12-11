@@ -44,7 +44,7 @@ class ContactMessageReceivedMail extends Mailable implements ShouldQueue
                 'senderPhone' => $this->contactMessage->phone,
                 'subjectLine' => $this->contactMessage->subject,
                 'body' => $this->contactMessage->message,
-                'locationName' => $this->contactMessage->location?->getTranslation('name', 'sr'),
+                'locationName' => $this->contactMessage->club()?->name('sr'),
                 'adminUrl' => Route::has('admin.messages.show') ? route('admin.messages.show', $this->contactMessage) : url('/admin'),
             ],
         );

@@ -9,7 +9,7 @@
             aria-hidden="true"
         />
         <div class="container-xxl">
-            <nav v-if="crumbs.length" class="fs-crumbs" aria-label="Breadcrumb">
+            <nav v-if="crumbs.length" class="fs-crumbs" :aria-label="$t('breadcrumb')">
                 <ol>
                     <li>
                         <Link :href="$url('home')">{{ $t('nav.home') }}</Link>
@@ -22,10 +22,10 @@
             </nav>
             <p v-if="showKicker" class="fs-kicker">{{ kicker }}</p>
             <component :is="headingTag" class="fs-pagehead__title h1">
-                {{ title }}
+                {{ $nb(title) }}
                 <span v-if="demo" class="fs-demo-badge">{{ $t('demo') }}</span>
             </component>
-            <p v-if="lead" class="lead">{{ lead }}</p>
+            <p v-if="lead" class="lead">{{ $nb(lead) }}</p>
             <slot />
         </div>
     </section>

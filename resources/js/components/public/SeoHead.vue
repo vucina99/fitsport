@@ -17,6 +17,7 @@
         <meta head-key="og-description" property="og:description" :content="seo.description" />
         <meta v-if="seo.canonical" head-key="og-url" property="og:url" :content="seo.canonical" />
         <meta v-if="seo.ogImage" head-key="og-image" property="og:image" :content="seo.ogImage" />
+        <meta v-if="seo.ogImage" head-key="twitter-card" name="twitter:card" content="summary_large_image" />
         <meta head-key="og-site-name" property="og:site_name" :content="seo.siteName" />
         <meta head-key="og-locale" property="og:locale" :content="ogLocale" />
         <meta

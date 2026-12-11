@@ -2,9 +2,6 @@
 
 namespace Tests\Feature\Public;
 
-use App\Models\Location;
-use App\Models\Media;
-use App\Models\Redirect;
 use App\Support\FontPreloads;
 use App\Support\LocalizedRoutes;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -86,7 +83,7 @@ class SeoGuidelinesTest extends PublicTestCase
         $en = $this->get(LocalizedRoutes::url('pricing', 'en'))->getContent();
         $this->assertStringContainsString('<meta property="og:locale:alternate" content="sr_RS"', $en);
 
-        $variant = $this->get(LocalizedRoutes::url('schedule', 'sr').'?week=2026-W01')->getContent();
+        $variant = $this->get(LocalizedRoutes::url('schedule', 'sr').'?program=hiit')->getContent();
         $this->assertStringNotContainsString('og:locale:alternate', $variant, 'No alternate locale without hreflang');
     }
 
@@ -96,14 +93,12 @@ class SeoGuidelinesTest extends PublicTestCase
     {
         config(['seo.allow_indexing' => true]);
         $this->createPages();
-        Location::factory()->verified()->approved()->create(['slug' => 'big-fashion-pancevo', 'sort_order' => 1]);
-        Location::factory()->verified()->approved()->create(['slug' => 'druga-lokacija', 'sort_order' => 2]);
         $base = LocalizedRoutes::url('pricing', 'sr');
 
-        $other = $this->get($base.'?location=druga-lokacija')->assertOk();
-        $this->assertSame('druga-lokacija', $this->props($other)['selected']);
+        $other = $this->get($base.'?location=centar-pancevo')->assertOk();
+        $this->assertSame('centar-pancevo', $this->props($other)['selected']);
         $this->assertSame('noindex, nofollow', $this->robots($other));
-        $this->assertSame($base.'?location=druga-lokacija', $this->canonical($other));
+        $this->assertSame($base.'?location=centar-pancevo', $this->canonical($other));
         $this->assertSame([], $this->hreflangs($other));
 
         foreach (['', '?location=big-fashion-pancevo', '?location=nepostojeca', '?utm_source=x'] as $query) {
@@ -118,8 +113,6 @@ class SeoGuidelinesTest extends PublicTestCase
     {
         config(['seo.allow_indexing' => true]);
         $this->createPages();
-        $location = Location::factory()->verified()->approved()->create(['slug' => 'big-fashion-pancevo']);
-        Media::factory()->create(['location_id' => $location->id]);
         $base = LocalizedRoutes::url('gallery', 'sr');
 
         $filtered = $this->get($base.'?location=big-fashion-pancevo')->assertOk();
@@ -130,21 +123,54 @@ class SeoGuidelinesTest extends PublicTestCase
         $this->assertSame('index, follow, max-image-preview:large', $this->robots($clean));
         $this->assertSame($base, $this->canonical($clean));
 
-        $this->get($base.'?page=2')->assertNotFound();
+        // 73 club photos, 36 a page.
+        $second = $this->get($base.'?page=2')->assertOk();
+        $this->assertSame('noindex, nofollow', $this->robots($second));
+        $this->assertSame($base.'?page=2', $this->canonical($second));
+        $this->assertSame(3, $this->props($second)['pagination']['last']);
+        $this->get($base.'?page=4')->assertNotFound();
+        $this->get($base.'?location=big-fashion-pancevo&page=2')->assertNotFound();
     }
 
     public function test_gallery_filter_lists_every_club(): void
     {
         $this->createPages();
-        $withPhotos = Location::factory()->verified()->approved()->create(['slug' => 'nova-misa-pancevo', 'sort_order' => 2]);
-        Location::factory()->verified()->approved()->create(['slug' => 'big-fashion-pancevo', 'sort_order' => 1]);
-        Media::factory()->create(['location_id' => $withPhotos->id]);
 
         $props = $this->props($this->get(LocalizedRoutes::url('gallery', 'sr'))->assertOk());
 
         // Every club keeps its tab, even one without photos yet (owner, 23.11.2026).
-        $this->assertSame(['big-fashion-pancevo', 'nova-misa-pancevo'], array_column($props['locations'], 'slug'));
-        $this->assertCount(1, $props['items']);
+        $this->assertSame(['big-fashion-pancevo', 'centar-pancevo', 'nova-misa-pancevo'], array_column($props['locations'], 'slug'));
+        $this->assertCount(36, $props['items']);
+        $this->assertSame([], $this->props($this->get(LocalizedRoutes::url('gallery', 'sr').'?location=nova-misa-pancevo'))['items']);
+        $this->assertCount(34, $this->props($this->get(LocalizedRoutes::url('gallery', 'sr').'?location=big-fashion-pancevo'))['items']);
+    }
+
+    public function test_gallery_shows_one_club_after_another_never_mixed(): void
+    {
+        $this->createPages();
+        $base = LocalizedRoutes::url('gallery', 'sr');
+
+        $photos = [];
+        foreach ([1, 2, 3] as $page) {
+            foreach ($this->props($this->get($base.'?page='.$page)->assertOk())['items'] as $item) {
+                $photos[] = $item;
+            }
+        }
+
+        // Every Big Fashion photo, then every Centar photo: the folder changes exactly once.
+        $folders = array_map(fn (array $item) => explode('/', (string) parse_url($item['large'], PHP_URL_PATH))[2], $photos);
+        $this->assertCount(73, $folders);
+        $this->assertSame(['big', 'oct'], array_values(array_unique($folders)));
+        $this->assertSame(array_fill(0, 34, 'big'), array_slice($folders, 0, 34));
+        // In the order of resources/content/gallery.php.
+        $this->assertStringEndsWith('/img/oct/centar-dug-pogled-na-salu-sa-spravama-za-snagu-i-zelenim-stubovima.webp', $photos[34]['large']);
+
+        // The grid gets the small copy; the lightbox gets the full photo.
+        $this->assertStringEndsWith('/img/big/sm/big-fashion-sala-sa-spravama-za-snagu-i-dugim-linijama-svetla.webp', $photos[0]['thumb']);
+        $this->assertStringEndsWith('/img/big/md/big-fashion-sala-sa-spravama-za-snagu-i-dugim-linijama-svetla.webp', $photos[0]['src']);
+        $this->assertStringEndsWith('/img/big/big-fashion-sala-sa-spravama-za-snagu-i-dugim-linijama-svetla.webp', $photos[0]['large']);
+        $this->assertSame([1200, 1200], [$photos[0]['width'], $photos[0]['height']]);
+        $this->assertStringContainsString(' 480w', $photos[0]['srcset']);
     }
 
     // Redirects: one hop, also for old URLs typed with a trailing slash.
@@ -152,7 +178,6 @@ class SeoGuidelinesTest extends PublicTestCase
     public function test_old_url_with_trailing_slash_reaches_its_target_in_one_hop_through_the_full_stack(): void
     {
         $this->createPages();
-        Redirect::factory()->create(['from_path' => '/uslovi-koriscenja', 'to_path' => '/politika-privatnosti', 'status_code' => 301]);
 
         $response = $this->rawGet('/uslovi-koriscenja/');
 

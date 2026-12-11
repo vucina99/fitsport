@@ -33,6 +33,7 @@
         @endif
         @if (! empty($seo['ogImage']))
             <meta property="og:image" content="{{ $seo['ogImage'] }}" data-inertia="og-image">
+            <meta name="twitter:card" content="summary_large_image" data-inertia="twitter-card">
         @endif
         <meta property="og:site_name" content="{{ $seo['siteName'] ?? config('seo.site_name') }}" data-inertia="og-site-name">
         <meta property="og:locale" content="{{ ($props['locale'] ?? 'sr') === 'en' ? 'en_US' : 'sr_RS' }}" data-inertia="og-locale">

@@ -19,13 +19,29 @@
                             {{ ' ' }}
                         </span>
                     </h1>
-                    <p v-if="page.lead" class="fs-hero__lead">{{ page.lead }}</p>
+                    <p v-if="page.lead" class="fs-hero__lead">{{ $nb(page.lead) }}</p>
                     <div class="fs-hero__actions">
-                        <Link :href="$url('contact')" class="fs-btn">
-                            {{ $t('drawer.cta') }}
+                        <Link :href="$url('one-pass')" class="fs-btn">
+                            {{ $t('home.cta_onepass') }}
                             <ArrowIcon />
                         </Link>
-                        <Link :href="$url('pricing')" class="fs-btn fs-btn--ghost">{{ $t('home.cta_pricing') }}</Link>
+                        <button type="button" class="fs-btn fs-btn--ghost" aria-haspopup="dialog" @click="openApp">
+                            <svg
+                                class="fs-btn__icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                                focusable="false"
+                            >
+                                <path d="M7 2h10v20H7z" />
+                                <path d="M11 18h2" />
+                            </svg>
+                            {{ $t('home.cta_app') }}
+                        </button>
                     </div>
                 </div>
             </div>
@@ -39,6 +55,9 @@
                         <p class="fs-pickcard__brand">
                             Fit Sport
                             <span v-if="club.demo" class="fs-demo-badge ms-1">{{ $t('demo') }}</span>
+                            <span v-if="club.openingSoon" class="fs-soon-badge ms-1">{{
+                                $t('locations.opening_soon')
+                            }}</span>
                         </p>
                         <h3 class="fs-pickcard__name">
                             <Link :href="club.href">{{ club.name }}</Link>
@@ -47,7 +66,10 @@
                         <dl class="fs-pickcard__facts">
                             <div>
                                 <dt>{{ $t('locations.address') }}</dt>
-                                <dd>{{ club.address || $t('locations.details_soon') }}</dd>
+                                <dd>
+                                    <MapLink v-if="club.address" :href="club.mapsHref" :address="club.address" />
+                                    <template v-else>{{ $t('locations.details_soon') }}</template>
+                                </dd>
                             </div>
                             <div v-if="club.hoursSummary && !site.sharedHours">
                                 <dt>{{ $t('locations.hours') }}</dt>
@@ -94,7 +116,6 @@
                             {{ $t('home.about_title_1') }}
                             <em>{{ $t('home.about_title_2') }}</em>
                         </h2>
-                        <p class="fs-about__lead">{{ $t('home.about_lead') }}</p>
                         <div v-if="page.body" class="fs-prose fs-about__body" v-html="page.body"></div>
                         <Link :href="$url('about')" class="fs-link-arrow mt-2">
                             {{ $t('home.about_more') }}
@@ -103,7 +124,7 @@
                     </div>
                     <ul class="fs-about__stats">
                         <li class="fs-about__stat fs-about__stat--lead">
-                            <strong>17</strong>
+                            <strong>14+</strong>
                             <span>{{ $t('home.about_stat_years') }}</span>
                         </li>
                         <li class="fs-about__stat">
@@ -123,6 +144,8 @@
             </div>
         </section>
 
+        <OnePassBand v-if="onePass" :offer="onePass" />
+
         <section v-if="programs.length" class="fs-section fs-section--paper">
             <div class="container-xxl">
                 <header class="fs-section__head fs-section__head--split">
@@ -141,14 +164,13 @@
 
         <section class="fs-section fs-section--deep">
             <div class="container-xxl">
-                <div class="row g-5 align-items-start">
+                <div class="row gx-4 gx-lg-5 gy-5 align-items-start">
                     <div class="col-lg-5">
                         <p class="fs-kicker">{{ $t('home.pricing_kicker') }}</p>
                         <h2 class="mb-5">{{ $t('home.pricing_title') }}</h2>
                         <div v-if="featuredPrice" class="fs-pricecard">
                             <p class="mb-0 small text-soft">
-                                {{ featuredPrice.name
-                                }}<template v-if="pricesLocation"> · {{ pricesLocation }}</template>
+                                {{ $nb(featuredPrice.name) }}
                             </p>
                             <div class="fs-pricecard__amount">
                                 <span class="fs-numeral">{{ featuredPrice.priceFormatted }}</span>
@@ -156,7 +178,7 @@
                             </div>
                             <ul v-if="otherPrices.length">
                                 <li v-for="plan in otherPrices" :key="plan.id">
-                                    <span>{{ plan.name }}</span>
+                                    <span>{{ $nb(plan.name) }}</span>
                                     <strong>{{ plan.priceFormatted }} {{ $t('rsd') }}</strong>
                                 </li>
                             </ul>
@@ -222,22 +244,33 @@ import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import CtaBand from '@/components/public/CtaBand.vue';
+import MapLink from '@/components/public/MapLink.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
+import OnePassBand from '@/components/public/OnePassBand.vue';
 import ProgramGrid from '@/components/public/ProgramGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import type { LocationCard, NewsItem, PagePayload, PricePlanItem, Program, SessionItem } from '@/types/content';
+import { openAppDownload } from '@/lib/app-download';
+import type {
+    LocationCard,
+    NewsItem,
+    OnePassOffer,
+    PagePayload,
+    PricePlanItem,
+    Program,
+    SessionItem,
+} from '@/types/content';
 import type { SiteInfo, SiteLocation } from '@/types/models';
 
 export default defineComponent({
     name: 'HomePage',
-    components: { Link, ArrowIcon, CtaBand, NewsCard, ProgramGrid },
+    components: { Link, ArrowIcon, CtaBand, MapLink, NewsCard, OnePassBand, ProgramGrid },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },
         locations: { type: Array as PropType<LocationCard[]>, default: () => [] },
         programs: { type: Array as PropType<Program[]>, default: () => [] },
         prices: { type: Array as PropType<PricePlanItem[]>, default: () => [] },
-        pricesLocation: { type: String as PropType<string | null>, default: null },
+        onePass: { type: Object as PropType<OnePassOffer | null>, default: null },
         upcoming: { type: Array as PropType<SessionItem[]>, default: () => [] },
         news: { type: Array as PropType<NewsItem[]>, default: () => [] },
     },
@@ -261,10 +294,13 @@ export default defineComponent({
             return this.prices.find((plan) => plan.featured) ?? this.prices[0];
         },
         otherPrices(): PricePlanItem[] {
-            return this.prices.filter((plan) => plan !== this.featuredPrice).slice(0, 3);
+            return this.prices.filter((plan) => plan !== this.featuredPrice).slice(0, 4);
         },
     },
     methods: {
+        openApp(): void {
+            openAppDownload();
+        },
         dayLabel(session: SessionItem): string {
             return `${this.$t(`days_short.${session.weekday}`)} ${Number(session.date.slice(8, 10))}.${Number(session.date.slice(5, 7))}.`;
         },

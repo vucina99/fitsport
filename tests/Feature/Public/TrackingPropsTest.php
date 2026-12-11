@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Public;
 
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\LocalizedRoutes;
 
@@ -18,6 +17,11 @@ class TrackingPropsTest extends PublicTestCase
         $this->createPages();
     }
 
+    private function configureIds(): void
+    {
+        $this->useContent('site', ['analytics_id' => 'G-ABC1234', 'pixel_id' => '1234567890123456'] + require resource_path('content/site.php'));
+    }
+
     public function test_ids_are_null_when_not_configured(): void
     {
         $response = $this->get(LocalizedRoutes::url('home', 'sr'))->assertOk();
@@ -27,8 +31,7 @@ class TrackingPropsTest extends PublicTestCase
 
     public function test_configured_ids_reach_both_locales_without_any_tracking_script_in_the_html(): void
     {
-        Setting::set('analytics.id', 'G-ABC1234');
-        Setting::set('meta.pixel_id', '1234567890123456');
+        $this->configureIds();
 
         foreach (['sr', 'en'] as $locale) {
             $response = $this->get(LocalizedRoutes::url('pricing', $locale))->assertOk();
@@ -47,10 +50,9 @@ class TrackingPropsTest extends PublicTestCase
 
     public function test_admin_pages_do_not_receive_tracking_ids(): void
     {
-        Setting::set('analytics.id', 'G-ABC1234');
-        Setting::set('meta.pixel_id', '1234567890123456');
+        $this->configureIds();
 
-        $response = $this->actingAs(User::factory()->admin()->create())->get('/admin/settings')->assertOk();
+        $response = $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk();
 
         // The admin layout has no consent banner and no loader; it does not even get the public site props.
         $this->assertArrayNotHasKey('site', $this->props($response));

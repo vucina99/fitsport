@@ -53,8 +53,6 @@ class HandleInertiaRequests extends Middleware
                 'locale' => 'sr',
                 'htmlLang' => 'sr-Latn-RS',
                 'ziggy' => fn () => (new Ziggy(group: 'admin'))->toArray(),
-                'translationProviderConfigured' => config('fitsport.translation.provider') !== 'null'
-                    && filled(config('fitsport.translation.anthropic.api_key')),
                 'adminBadges' => fn () => $request->user()?->canUseInbox() ? [
                     'messages' => ContactMessage::query()->where('status', 'new')->count(),
                     'complaints' => Complaint::query()->where('status', 'new')->count(),
@@ -77,7 +75,7 @@ class HandleInertiaRequests extends Middleware
         $user = $request->hasSession() ? $request->user() : null;
 
         if ($user === null) {
-            return ['user' => null, 'permissions' => ['manageContent' => false, 'manageUsers' => false, 'useInbox' => false, 'manageSettings' => false]];
+            return ['user' => null, 'permissions' => ['manageContent' => false, 'manageUsers' => false, 'useInbox' => false]];
         }
 
         return [
@@ -92,7 +90,6 @@ class HandleInertiaRequests extends Middleware
                 'manageContent' => $user->canManageContent(),
                 'manageUsers' => $user->canManageUsers(),
                 'useInbox' => $user->canUseInbox(),
-                'manageSettings' => $user->canManageSettings(),
             ],
         ];
     }

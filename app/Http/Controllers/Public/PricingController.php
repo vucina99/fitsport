@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Models\PricePlan;
+use App\Content\Clubs;
+use App\Content\PriceList;
 use App\Support\PublicContext;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class PricingController extends PublicController
 {
-    public function __invoke(Request $request, PublicContext $context): Response
+    public function __invoke(Request $request, PublicContext $context, Clubs $clubs, PriceList $prices): Response
     {
         $locale = $this->locale();
         $page = $this->pageRecord('pricing');
@@ -18,14 +19,11 @@ class PricingController extends PublicController
         $default = $locations[0] ?? null;
         $selected = collect($locations)->firstWhere('slug', $request->query('location')) ?? $default;
 
-        $plans = $selected
-            ? PricePlan::query()->visibleToPublic()->currentlyValid()
-                ->where('location_id', $selected['id'])->with('category')->ordered()->get()
-            : collect();
+        $club = $selected ? $clubs->find($selected['slug']) : null;
+        $plans = $club ? $prices->forClub($club) : [];
 
-        // Demo location views stay out of the index.
-        $hasDemo = ($selected['demo'] ?? false) || $plans->contains('is_demo', true);
-        $seo = $this->pageSeo('pricing', $page, hasDemoContent: $hasDemo);
+        // Views with demo prices (a club that is not verified yet) stay out of the index.
+        $seo = $this->pageSeo('pricing', $page, hasDemoContent: collect($plans)->contains(fn ($plan) => $plan->demo));
 
         // Another club's price list is its own noindex view (those prices also live on the club page).
         // The default club or an unknown value shows the clean page, so it keeps the clean canonical.
@@ -37,8 +35,8 @@ class PricingController extends PublicController
             'page' => $this->presenter->page($page, $locale),
             'locations' => $locations,
             'selected' => $selected['slug'] ?? null,
-            'groups' => $this->presenter->priceGroups($plans, $locale),
-            'hasUnconfirmed' => $plans->contains('needs_confirmation', true),
+            'groups' => $this->presenter->priceGroups($plans, $locale, $club ? $prices->groupNotes($club) : []),
+            'hasUnconfirmed' => false,
         ]);
     }
 }

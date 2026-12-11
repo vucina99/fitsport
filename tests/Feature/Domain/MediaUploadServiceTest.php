@@ -3,7 +3,6 @@
 namespace Tests\Feature\Domain;
 
 use App\Enums\MediaCollection;
-use App\Models\Location;
 use App\Models\Media;
 use App\Models\User;
 use App\Services\Media\MediaUploadService;
@@ -46,13 +45,13 @@ class MediaUploadServiceTest extends TestCase
     {
         $this->travelTo(now()->setDate(2026, 11, 21));
         $user = User::factory()->create();
-        $location = Location::factory()->create();
         $file = UploadedFile::fake()->image('sala.jpg', 2000, 1200);
 
         $media = $this->service->upload($file, [
             'alt' => ['sr' => 'Zona za snagu', 'en' => 'Strength area'],
-            'collection' => 'gallery',
-            'location_id' => $location->id,
+            'collection' => 'general',
+            // Not a Media attribute any more (no location_id column); must be ignored.
+            'location_id' => 1,
             'credit' => 'Fit Sport',
             'is_demo' => true,
         ], $user);
@@ -74,9 +73,9 @@ class MediaUploadServiceTest extends TestCase
         $this->assertSame('image/jpeg', $media->mime);
         $this->assertSame(2000, $media->width);
         $this->assertSame(1200, $media->height);
-        $this->assertSame(MediaCollection::Gallery, $media->collection);
+        $this->assertSame(MediaCollection::General, $media->collection);
         $this->assertSame($user->id, $media->uploaded_by);
-        $this->assertSame($location->id, $media->location_id);
+        $this->assertArrayNotHasKey('location_id', $media->fresh()->getAttributes());
         $this->assertTrue($media->is_demo);
         $this->assertSame('Strength area', $media->getTranslation('alt', 'en'));
     }
@@ -103,8 +102,8 @@ class MediaUploadServiceTest extends TestCase
         $this->assertEqualsWithDelta(16 / 9, $w / $h, 0.01);
 
         // Other collections keep their own proportions.
-        $gallery = $this->service->upload(UploadedFile::fake()->image('room.jpg', 1200, 2000), ['collection' => MediaCollection::Gallery]);
-        $this->assertSame([1200, 2000], [$gallery->width, $gallery->height]);
+        $general = $this->service->upload(UploadedFile::fake()->image('room.jpg', 1200, 2000), ['collection' => MediaCollection::General]);
+        $this->assertSame([1200, 2000], [$general->width, $general->height]);
     }
 
     public function test_exif_metadata_is_stripped(): void

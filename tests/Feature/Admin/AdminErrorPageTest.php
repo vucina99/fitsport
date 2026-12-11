@@ -20,6 +20,6 @@ class AdminErrorPageTest extends TestCase
                 ->component('public/Error')
                 ->where('status', 404)
                 // `t` is a flat dictionary with dotted keys.
-                ->where('t', fn ($t) => ($t['errors.404_title'] ?? null) === 'Ova stranica ne postoji'));
+                ->where('t', fn ($t) => ($t['errors.404_title'] ?? null) === 'Ova stranica je preskočila trening'));
     }
 }

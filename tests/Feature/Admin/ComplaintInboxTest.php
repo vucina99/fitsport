@@ -8,7 +8,6 @@ use App\Enums\ComplaintType;
 use App\Models\ActivityLog;
 use App\Models\Complaint;
 use App\Models\ComplaintNote;
-use App\Models\Location;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -78,8 +77,8 @@ class ComplaintInboxTest extends TestCase
 
     public function test_index_filters_and_counts_per_status(): void
     {
-        $location = Location::factory()->create();
-        Complaint::factory()->create(['type' => ComplaintType::Suggestion, 'priority' => ComplaintPriority::High, 'location_id' => $location->id]);
+        // Club ids come from resources/content/clubs.php (1 = Big Fashion).
+        Complaint::factory()->create(['type' => ComplaintType::Suggestion, 'priority' => ComplaintPriority::High, 'location_id' => 1]);
         Complaint::factory()->create(['status' => ComplaintStatus::InReview]);
         Complaint::factory()->resolved()->create();
         Complaint::factory()->resolved()->create();
@@ -89,12 +88,20 @@ class ComplaintInboxTest extends TestCase
         $this->actingAs($admin)->get('/admin/complaints')
             ->assertInertia(fn (Assert $page) => $page
                 ->where('counts', ['new' => 1, 'in_review' => 1, 'resolved' => 2, 'closed' => 0])
-                ->has('complaints.data', 4));
+                ->has('complaints.data', 4)
+                ->where('locations', [
+                    ['id' => 1, 'name' => 'Big Fashion'],
+                    ['id' => 3, 'name' => 'Centar'],
+                    ['id' => 2, 'name' => 'Misa'],
+                ]));
 
         $this->actingAs($admin)->get('/admin/complaints?status=resolved')->assertInertia(fn (Assert $page) => $page->has('complaints.data', 2));
         $this->actingAs($admin)->get('/admin/complaints?type=suggestion')->assertInertia(fn (Assert $page) => $page->has('complaints.data', 1));
         $this->actingAs($admin)->get('/admin/complaints?priority=high')->assertInertia(fn (Assert $page) => $page->has('complaints.data', 1));
-        $this->actingAs($admin)->get("/admin/complaints?location={$location->id}")->assertInertia(fn (Assert $page) => $page->has('complaints.data', 1));
+        $this->actingAs($admin)->get('/admin/complaints?location=1')->assertInertia(fn (Assert $page) => $page
+            ->has('complaints.data', 1)
+            ->where('complaints.data.0.location', 'Big Fashion'));
+        $this->actingAs($admin)->get('/admin/complaints?location=3')->assertInertia(fn (Assert $page) => $page->has('complaints.data', 0));
     }
 
     public function test_show_has_full_details_timeline_and_is_never_cached(): void

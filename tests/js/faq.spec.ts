@@ -33,9 +33,10 @@ describe('Faq page', () => {
         expect(groups[0]!.find('h2').text()).toContain('faq.categories.clanarina');
         expect(groups[1]!.find('h2').text()).toContain('Klub');
 
-        // Topic jump links point at the groups.
-        const topics = wrapper.findAll('.fs-faqpage__topics a').map((a) => a.attributes('href'));
-        expect(topics).toEqual(['#faq-clanarina', '#faq-klub']);
+        // No jump links and no numbers in front of the group titles.
+        expect(wrapper.find('.fs-faqpage__topics').exists()).toBe(false);
+        expect(wrapper.find('.fs-faqgroup__num').exists()).toBe(false);
+        expect(groups[0]!.find('h2').text()).toBe('faq.categories.clanarina');
     });
 
     it('renders every question as a native details element with plain text answers', () => {

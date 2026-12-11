@@ -1,0 +1,1368 @@
+/* One Pass: the membership the owner wants pushed across the site.
+   Visual cues come from the One Pass brand presentation: the slanted badge on a
+   dark ground. The orange gradient is used only for the badge and the best plan. */
+
+.fs-onepass-logo {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+}
+
+/* ---------- Home band ---------- */
+.fs-onepass-band {
+    position: relative;
+    padding-block: var(--section);
+    background: linear-gradient(160deg, var(--color-dark-start) 0%, var(--night-1) 55%, var(--color-dark-end) 100%);
+    color: var(--on-night);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.fs-onepass-band > .container-xxl {
+    position: relative;
+    z-index: 1;
+}
+
+.fs-onepass-band .fs-kicker {
+    color: var(--on-night-2);
+}
+
+.fs-onepass-band__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-12);
+    align-items: center;
+}
+
+@media (min-width: 992px) {
+    .fs-onepass-band__grid {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: var(--s-16);
+    }
+}
+
+.fs-onepass-band__logo {
+    width: min(440px, 92%);
+    margin-bottom: var(--s-8);
+}
+
+.fs-onepass-band__title {
+    margin: 0 0 var(--s-4);
+}
+
+.fs-onepass-band__text {
+    max-width: 38rem;
+    margin: 0 0 var(--s-8);
+    color: var(--on-night-2);
+}
+
+.fs-onepass-band__text p {
+    margin: 0 0 var(--s-3);
+}
+
+.fs-onepass-band__text p:first-child {
+    color: var(--on-night);
+    font-size: var(--fs-lead);
+}
+
+.fs-onepass-ticket {
+    margin: 0;
+    padding: var(--s-2) var(--s-6);
+    list-style: none;
+    border: 1px solid var(--night-line);
+    border-radius: var(--r-panel);
+    background: rgba(238, 243, 245, 0.04);
+}
+
+.fs-onepass-ticket__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-5) 0;
+}
+
+.fs-onepass-ticket__row + .fs-onepass-ticket__row {
+    border-top: 1px solid var(--night-line);
+}
+
+.fs-onepass-ticket__name {
+    display: grid;
+    gap: 2px;
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+}
+
+.fs-onepass-ticket__name small {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--accent);
+}
+
+.fs-onepass-ticket__price {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    color: var(--on-night-2);
+    font-size: var(--fs-sm);
+}
+
+.fs-onepass-ticket__price span {
+    white-space: nowrap;
+}
+
+.fs-onepass-ticket__price strong {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 400;
+    color: var(--on-night);
+}
+
+.fs-onepass-ticket__row.is-best .fs-onepass-ticket__price strong {
+    font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem);
+    color: var(--accent);
+}
+
+.fs-onepass-ticket__link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.fs-onepass-ticket__link:hover {
+    color: var(--accent);
+}
+
+.fs-onepass-ticket__row.is-regular {
+    color: var(--on-night-3);
+}
+
+.fs-onepass-ticket__row.is-regular .fs-onepass-ticket__price strong {
+    color: var(--on-night-2);
+}
+
+/* ---------- One Pass page hero ---------- */
+.fs-onepass-hero {
+    position: relative;
+    padding-top: calc(var(--header-h) + var(--s-10));
+    padding-bottom: clamp(64px, 48px + 4vw, 112px);
+    background: linear-gradient(160deg, var(--color-dark) 0%, var(--night-1) 58%, var(--color-dark-end) 100%);
+    color: var(--on-night);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.fs-onepass-hero > .container-xxl {
+    position: relative;
+    z-index: 1;
+}
+
+.fs-onepass-hero .fs-crumbs a {
+    color: var(--on-night-2);
+}
+
+.fs-onepass-hero .fs-crumbs [aria-current] {
+    color: var(--on-night);
+}
+
+.fs-onepass-hero .fs-kicker {
+    color: var(--on-night-2);
+}
+
+.fs-onepass-hero__text {
+    max-width: 46rem;
+}
+
+.fs-onepass-hero__title {
+    width: min(600px, 100%);
+    margin: 0 0 var(--s-8);
+    line-height: 0;
+}
+
+.fs-onepass-hero__headline {
+    margin: 0 0 var(--s-4);
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.fs-onepass-hero__lead {
+    max-width: 38rem;
+    margin: 0;
+    font-size: var(--fs-lead);
+    color: var(--on-night-2);
+}
+
+.fs-onepass-hero .fs-note {
+    margin-top: var(--s-6);
+}
+
+.fs-onepass-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+}
+
+.fs-onepass-hero .fs-btn--ghost {
+    border-color: rgba(238, 243, 245, 0.26);
+    color: var(--on-night);
+}
+
+.fs-onepass-hero .fs-btn--ghost:hover {
+    background: rgba(238, 243, 245, 0.08);
+    border-color: rgba(238, 243, 245, 0.5);
+}
+
+@media (max-width: 575.98px) {
+    .fs-onepass-hero__actions .fs-btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* Desktop: the badge (the h1) sits on the right, like the FS mark in the home hero. */
+@media (min-width: 992px) {
+    .fs-onepass-hero__text {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        column-gap: var(--s-16);
+        max-width: none;
+    }
+
+    .fs-onepass-hero__text > * {
+        grid-column: 1;
+    }
+
+    .fs-onepass-hero__text > .fs-onepass-hero__title {
+        grid-column: 2;
+        grid-row: 1 / span 6;
+        align-self: center;
+        width: 100%;
+        margin: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fs-onepass-hero__text {
+        animation: fs-rise 600ms var(--ease) both;
+    }
+
+    .fs-onepass-hero__title {
+        animation: fs-fade 900ms var(--ease) 120ms both;
+    }
+}
+
+/* ---------- Section heads ---------- */
+.fs-onepass-head {
+    max-width: 44rem;
+    margin-bottom: var(--s-10);
+}
+
+.fs-onepass-head h2 {
+    margin: 0 0 var(--s-3);
+}
+
+.fs-onepass-head p:last-child {
+    margin: 0;
+}
+
+/* ---------- Plan cards ---------- */
+.fs-onepass-plans {
+    display: grid;
+    gap: var(--s-5);
+}
+
+@media (min-width: 768px) {
+    .fs-onepass-plans {
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+    }
+}
+
+.fs-opcard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-8);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--paper);
+}
+
+/* Phones: a little less padding so the card's button label stays on one line. */
+@media (max-width: 479.98px) {
+    .fs-opcard {
+        padding: var(--s-6) var(--s-5);
+    }
+
+    .fs-opcard .fs-btn {
+        padding-inline: 16px;
+    }
+}
+
+.fs-opcard--best {
+    border: 2px solid transparent;
+    background:
+        linear-gradient(var(--paper), var(--paper)) padding-box,
+        var(--gradient-orange) border-box;
+    box-shadow: var(--shadow-2);
+}
+
+.fs-opcard--regular {
+    background: var(--paper-2);
+}
+
+.fs-opcard__flag {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.fs-opcard--best .fs-opcard__flag {
+    width: fit-content;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--gradient-orange);
+    color: var(--on-accent);
+}
+
+.fs-opcard__name {
+    margin: 0;
+    font-size: var(--fs-h4);
+}
+
+.fs-opcard__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-3);
+    margin: var(--s-1) 0;
+}
+
+.fs-opcard__price span:not(.fs-numeral) {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+}
+
+.fs-opcard__facts {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-opcard__facts li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fs-opcard__facts li::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+.fs-opcard__saving {
+    margin: var(--s-2) 0 0;
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r);
+    background: rgba(244, 121, 32, 0.1);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+}
+
+.fs-opcard__saving strong {
+    display: block;
+    color: var(--accent-ink);
+    font-size: var(--fs-base);
+}
+
+.fs-opcard__note {
+    margin: auto 0 0;
+    padding-top: var(--s-2);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+}
+
+.fs-onepass-extras {
+    display: grid;
+    gap: var(--s-2);
+    margin: var(--s-8) 0 0;
+    padding: var(--s-5) var(--s-6);
+    list-style: none;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--r) var(--r) 0;
+    background: var(--paper-2);
+    color: var(--ink-2);
+}
+
+.fs-onepass-extras strong {
+    margin-right: 6px;
+    color: var(--ink);
+}
+
+/* ---------- Students ---------- */
+.fs-onepass-student__text {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 38rem;
+    margin-top: var(--s-5);
+    color: var(--ink-2);
+}
+
+.fs-onepass-student__text p {
+    margin: 0;
+}
+
+.fs-onepass-student__text p:last-child {
+    color: var(--ink);
+}
+
+/* ---------- How it works: steps 1 to 4 ----------
+   Numbered on purpose: the owner asked for the sign-up flow as steps (10.12.2026).
+   Phones: a vertical line joins the numbers. Desktop: one row, a line runs through
+   the numbers and turns orange towards the last step, the gate. */
+.fs-opflow {
+    position: relative;
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-opflow__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-content: start;
+    gap: var(--s-5);
+    padding-bottom: var(--s-8);
+}
+
+.fs-opflow__step:last-child {
+    padding-bottom: 0;
+}
+
+/* The line from this number down to the next one. */
+.fs-opflow__step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 60px;
+    bottom: 4px;
+    left: 27px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(var(--line-strong), rgba(244, 121, 32, 0.55));
+}
+
+.fs-opflow__num {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-dark);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1;
+    box-shadow: 0 0 0 6px var(--paper-2);
+}
+
+.fs-opflow__step:last-child .fs-opflow__num {
+    background: var(--gradient-orange);
+    color: var(--on-accent);
+}
+
+.fs-opflow__body {
+    padding-top: 10px;
+}
+
+.fs-opflow__body h3 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-h4);
+}
+
+.fs-opflow__body p {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--ink-2);
+}
+
+@media (min-width: 992px) {
+    .fs-opflow {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--s-8);
+    }
+
+    /* One line behind all four numbers, from the first to the last. */
+    .fs-opflow::before {
+        content: '';
+        position: absolute;
+        top: 27px;
+        left: 28px;
+        right: calc((100% - 3 * var(--s-8)) / 4 - 28px);
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, rgba(24, 54, 66, 0.22) 0%, rgba(24, 54, 66, 0.22) 55%, var(--accent) 100%);
+    }
+
+    .fs-opflow__step {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-6);
+        padding-bottom: 0;
+    }
+
+    .fs-opflow__step:not(:last-child)::before {
+        content: none;
+    }
+
+    .fs-opflow__num {
+        position: relative;
+        width: 56px;
+        height: 56px;
+    }
+
+    .fs-opflow__body {
+        padding-top: 0;
+    }
+}
+
+/* ---------- The GoFitness app panel ---------- */
+.fs-opapp {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-10);
+    margin-top: clamp(56px, 40px + 4vw, 96px);
+    padding: clamp(28px, 20px + 3vw, 64px);
+    border-radius: var(--r-panel);
+    background: linear-gradient(150deg, var(--color-dark-start) 0%, var(--night-1) 60%, var(--color-dark-end) 100%);
+    color: var(--on-night);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* A soft orange glow behind the phone, the only warm accent in the panel. */
+.fs-opapp::after {
+    content: '';
+    position: absolute;
+    right: -120px;
+    bottom: -160px;
+    z-index: -1;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(244, 121, 32, 0.28), rgba(244, 121, 32, 0));
+}
+
+@media (min-width: 992px) {
+    .fs-opapp {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: var(--s-12);
+        align-items: center;
+    }
+}
+
+.fs-opapp .fs-kicker {
+    color: var(--on-night-2);
+}
+
+.fs-opapp__title {
+    margin: 0 0 var(--s-4);
+    font-size: var(--fs-h2);
+    line-height: 1.15;
+    color: var(--on-night);
+    text-wrap: balance;
+}
+
+.fs-opapp__lead {
+    max-width: 36rem;
+    margin: 0 0 var(--s-6);
+    font-size: var(--fs-lead);
+    color: var(--on-night-2);
+}
+
+.fs-opapp__points {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-8);
+    padding: 0;
+    list-style: none;
+}
+
+.fs-opapp__points li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+    color: var(--on-night);
+}
+
+.fs-opapp__points svg {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    border-radius: 50%;
+    background: rgba(244, 121, 32, 0.16);
+    color: var(--accent);
+}
+
+.fs-opapp .fs-stores {
+    max-width: 30rem;
+}
+
+.fs-stores--night .fs-store {
+    border-color: rgba(238, 243, 245, 0.32);
+}
+
+/* The phone: drawn in CSS, so there is no screenshot of an app screen to keep up to date. */
+.fs-opapp__visual {
+    position: relative;
+    justify-self: center;
+    width: min(250px, 58vw);
+}
+
+.fs-opphone {
+    width: 100%;
+    aspect-ratio: 9 / 17.5;
+    padding: 10px;
+    border-radius: 40px;
+    background: #0b1418;
+    box-shadow:
+        0 0 0 1px rgba(238, 243, 245, 0.14),
+        0 30px 60px rgba(0, 10, 16, 0.45);
+}
+
+.fs-opphone__screen {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    height: 100%;
+    padding: 44px 22px 34px;
+    border-radius: 31px;
+    background: #fff;
+    color: var(--color-dark);
+}
+
+/* The camera notch. */
+.fs-opphone__screen::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    width: 76px;
+    height: 20px;
+    border-radius: 999px;
+    background: #0b1418;
+    transform: translateX(-50%);
+}
+
+/* The GoFitness wordmark at the top of the app screen. */
+.fs-opphone__app {
+    display: block;
+    width: 62%;
+    max-width: 120px;
+    height: auto;
+}
+
+.fs-opphone__qr {
+    align-self: center;
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--accent);
+    border-radius: 18px;
+}
+
+.fs-opphone__qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--color-dark);
+}
+
+.fs-opphone__hint {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--ink-3);
+}
+
+/* Beside the phone, at the height of the QR code: the gate's answer to the scan. */
+.fs-opapp__chip {
+    position: absolute;
+    top: 64%;
+    right: -28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px 10px 12px;
+    border-radius: 999px;
+    background: var(--gradient-orange);
+    color: var(--on-accent);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 12px 28px rgba(241, 90, 41, 0.35);
+}
+
+.fs-opapp__chip svg {
+    width: 18px;
+    height: 18px;
+}
+
+@media (min-width: 576px) {
+    .fs-opapp__chip {
+        right: -56px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fs-opapp__chip {
+        animation: fs-opchip 3.2s var(--ease) 600ms infinite;
+    }
+}
+
+@keyframes fs-opchip {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -6px;
+    }
+}
+
+/* ---------- Freezing the membership ---------- */
+.fs-opfreeze {
+    display: grid;
+    gap: var(--s-8);
+}
+
+.fs-opfreeze .fs-onepass-head {
+    margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+    .fs-opfreeze {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: var(--s-12);
+        align-items: end;
+    }
+}
+
+.fs-opfreeze__terms {
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+}
+
+@media (min-width: 576px) {
+    .fs-opfreeze__terms {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.fs-opfreeze__term {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--paper-2);
+    overflow: hidden;
+}
+
+/* The yearly agreement is the one to stand out: dark, like the One Pass badge ground. */
+.fs-opfreeze__term:first-child {
+    border-color: transparent;
+    background: linear-gradient(150deg, var(--color-dark-start), var(--night-1));
+    color: var(--on-night);
+}
+
+.fs-opfreeze__term dt {
+    padding-right: 40px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--ink-2);
+}
+
+.fs-opfreeze__term:first-child dt {
+    color: var(--on-night-2);
+}
+
+.fs-opfreeze__term dd {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+}
+
+.fs-opfreeze__term dd strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--color-dark);
+}
+
+.fs-opfreeze__term:first-child dd strong {
+    color: var(--accent);
+}
+
+.fs-opfreeze__term dd span {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+}
+
+.fs-opfreeze__term:first-child dd span {
+    color: var(--on-night-3);
+}
+
+.fs-opfreeze__flake {
+    position: absolute;
+    top: var(--s-5);
+    right: var(--s-5);
+    width: 28px;
+    height: 28px;
+    color: var(--ink-3);
+    opacity: 0.6;
+}
+
+.fs-opfreeze__term:first-child .fs-opfreeze__flake {
+    color: var(--on-night-2);
+}
+
+/* The agreement on a line: training, the pause, training again, and the days added at the end. */
+.fs-opfreeze__viz {
+    margin: clamp(48px, 36px + 3vw, 80px) 0 0;
+    padding: clamp(24px, 16px + 2vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+}
+
+.fs-opfreeze__viz-title {
+    margin: 0 0 var(--s-6);
+    font-size: var(--fs-h4);
+}
+
+.fs-opfreeze__ends {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.fs-opfreeze__track,
+.fs-opfreeze__was {
+    display: grid;
+    grid-template-columns: 40fr 13fr 34fr 13fr;
+    gap: 4px;
+}
+
+.fs-opfreeze__track {
+    height: 18px;
+}
+
+/* Where the agreement would have ended without the freeze. */
+.fs-opfreeze__was span {
+    grid-column: 3;
+    justify-self: end;
+    padding: 10px 8px 0 0;
+    border-right: 2px dashed var(--ink-3);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.fs-opfreeze__seg {
+    border-radius: 999px;
+}
+
+.fs-opfreeze__seg.is-train,
+.fs-opfreeze__legend .is-train::before {
+    background: var(--color-dark);
+}
+
+.fs-opfreeze__seg.is-pause,
+.fs-opfreeze__legend .is-pause::before {
+    background: repeating-linear-gradient(-45deg, rgba(24, 54, 66, 0.28) 0 3px, rgba(24, 54, 66, 0.06) 3px 7px);
+    box-shadow: inset 0 0 0 1px rgba(24, 54, 66, 0.2);
+}
+
+.fs-opfreeze__seg.is-extra,
+.fs-opfreeze__legend .is-extra::before {
+    background: var(--gradient-orange);
+}
+
+.fs-opfreeze__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+}
+
+.fs-opfreeze__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fs-opfreeze__legend li::before {
+    content: '';
+    width: 22px;
+    height: 10px;
+    border-radius: 999px;
+}
+
+.fs-opfreeze__viz figcaption {
+    max-width: 46rem;
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+}
+
+.fs-opfreeze__rules {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-4);
+}
+
+@media (min-width: 768px) {
+    .fs-opfreeze__rules {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.fs-opfreeze__rule {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: clamp(24px, 16px + 2vw, 40px);
+    border-radius: var(--r-panel);
+    background: var(--paper-2);
+}
+
+.fs-opfreeze__rule h3 {
+    margin: 0;
+    font-size: var(--fs-h4);
+}
+
+.fs-opfreeze__rule p {
+    margin: 0;
+    color: var(--ink-2);
+}
+
+.fs-opfreeze__rule .fs-link-arrow {
+    margin-top: var(--s-2);
+}
+
+/* Seven days in a row: the shortest freeze. */
+.fs-opfreeze__week {
+    display: flex;
+    gap: 6px;
+    margin-bottom: var(--s-3);
+}
+
+.fs-opfreeze__week span {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--accent);
+}
+
+/* ---------- Ending the agreement early ---------- */
+.fs-opcancel {
+    display: grid;
+    gap: var(--s-8);
+}
+
+.fs-opcancel .fs-onepass-head {
+    margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+    .fs-opcancel {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: var(--s-12);
+        align-items: center;
+    }
+}
+
+/* The section sits on paper, so the panels are white. */
+.fs-opcancel__viz {
+    margin: 0;
+    padding: clamp(24px, 16px + 2vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--paper);
+}
+
+.fs-opcancel__viz-title {
+    margin: 0 0 var(--s-6);
+    font-size: var(--fs-h4);
+}
+
+/* Each month used: the instalment paid, topped up to the standard membership. */
+.fs-opcancel__months {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 4px + 1.2vw, 20px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-opcancel__month {
+    display: grid;
+    gap: var(--s-2);
+    text-align: center;
+}
+
+.fs-opcancel__total {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-dark);
+}
+
+.fs-opcancel__bar {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    height: clamp(150px, 120px + 6vw, 200px);
+}
+
+.fs-opcancel__seg {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    border-radius: 10px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+}
+
+.fs-opcancel__seg.is-paid,
+.fs-opcancel__legend .is-paid::before {
+    background: var(--color-dark);
+    color: var(--on-night);
+}
+
+.fs-opcancel__seg.is-extra,
+.fs-opcancel__legend .is-extra::before {
+    background: var(--gradient-orange);
+    color: var(--color-dark);
+}
+
+.fs-opcancel__label {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+}
+
+.fs-opcancel__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+}
+
+.fs-opcancel__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fs-opcancel__legend li::before {
+    content: '';
+    width: 22px;
+    height: 10px;
+    border-radius: 999px;
+}
+
+.fs-opcancel__viz figcaption {
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+}
+
+.fs-opcancel + .fs-opfreeze__rules {
+    margin-top: var(--s-8);
+}
+
+.fs-opcancel__rule {
+    background: var(--paper);
+}
+
+/* ---------- Yearly comparison ---------- */
+.fs-onepass-compare {
+    display: grid;
+    gap: var(--s-10);
+    align-items: center;
+}
+
+@media (min-width: 992px) {
+    .fs-onepass-compare {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: var(--s-16);
+    }
+}
+
+/* The grid gap already separates the intro from the bars. */
+.fs-onepass-compare .fs-onepass-head {
+    margin-bottom: 0;
+}
+
+.fs-yearbars {
+    display: grid;
+    gap: var(--s-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-yearbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-4);
+    align-items: baseline;
+}
+
+.fs-yearbar__label {
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+}
+
+.fs-yearbar__amount {
+    text-align: right;
+    font-weight: 600;
+}
+
+.fs-yearbar__amount small {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--accent-ink);
+}
+
+.fs-yearbar__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--paper-3);
+    overflow: hidden;
+}
+
+.fs-yearbar__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ink-3);
+}
+
+.fs-yearbar--one-pass .fs-yearbar__fill {
+    background: var(--gradient-orange);
+}
+
+.fs-yearbar--annual .fs-yearbar__fill {
+    background: var(--color-dark);
+}
+
+/* ---------- Clubs and classes (dark) ---------- */
+.fs-onepass-clubs {
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-onepass-clubs li {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--night-line);
+}
+
+.fs-section--deep .fs-onepass-clubs__name {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+    text-decoration: none;
+}
+
+.fs-onepass-clubs__address {
+    font-size: var(--fs-sm);
+    color: var(--on-night-3);
+}
+
+.fs-onepass-classes {
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-onepass-classes > li {
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--night-line);
+}
+
+.fs-onepass-classes__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+}
+
+.fs-onepass-classes__head strong {
+    font-size: var(--fs-md);
+    font-variation-settings: 'wdth' var(--wdth-ui);
+}
+
+.fs-onepass-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+}
+
+.fs-onepass-tag.is-included {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.fs-onepass-tag.is-separate {
+    border: 1px solid rgba(238, 243, 245, 0.26);
+    color: var(--on-night-2);
+}
+
+.fs-onepass-classes__trainer {
+    margin: 4px 0 0;
+    font-size: var(--fs-sm);
+    color: var(--on-night-3);
+}
+
+.fs-onepass-classes__slots {
+    display: grid;
+    gap: 4px;
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+}
+
+.fs-onepass-classes__slots li {
+    display: flex;
+    gap: var(--s-3);
+}
+
+.fs-onepass-classes__slots time {
+    min-width: 3.25rem;
+    font-weight: 600;
+    color: var(--on-night);
+}
+
+.fs-onepass-classes__slots span {
+    color: var(--on-night-2);
+}
+
+/* Tae Bo and HIIT with One Pass: the monthly rates, said once above the classes. */
+.fs-onepass-deal {
+    margin: var(--s-4) 0 var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--r) var(--r) 0;
+    background: rgba(238, 243, 245, 0.06);
+    color: var(--on-night);
+    font-weight: 600;
+}
+
+/* ---------- Price list: the One Pass group ---------- */
+.fs-pricegroup__title--onepass {
+    align-items: center;
+}
+
+.fs-pricegroup__title--onepass h3 {
+    flex: 0 0 auto;
+    width: min(220px, 60vw);
+    line-height: 0;
+}
+
+.fs-pricegroup__title--onepass .fs-link-arrow {
+    min-height: 32px;
+    font-size: var(--fs-sm);
+    color: var(--color-dark);
+}
+
+.fs-pricegroup__title--onepass .fs-link-arrow svg {
+    color: var(--accent-ink);
+}
+
+.fs-price-row__note--commitment {
+    color: var(--ink-2);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Drawer promo ---------- */
+.fs-drawer__onepass {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    padding: var(--s-5) var(--s-6);
+    border: 1px solid rgba(244, 121, 32, 0.4);
+    border-radius: var(--r-card);
+    background: linear-gradient(135deg, rgba(247, 148, 29, 0.14), rgba(241, 90, 41, 0.05));
+    color: var(--on-night);
+    text-decoration: none;
+    transition: border-color var(--dur-1) var(--ease);
+}
+
+.fs-drawer__onepass .fs-onepass-logo {
+    grid-column: 1 / -1;
+    width: 190px;
+}
+
+.fs-drawer__onepass span {
+    font-weight: 600;
+    font-variation-settings: 'wdth' var(--wdth-ui);
+}
+
+.fs-drawer__onepass:hover {
+    border-color: var(--accent);
+    color: var(--on-night);
+}

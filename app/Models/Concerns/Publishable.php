@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Shared visibility rules for records with `status` and `is_demo` columns
  * (see ARCHITECTURE.md "Content visibility rules"). Models with different
- * semantics (Location, NewsPost, Page, PricePlan) override the scopes.
+ * semantics (NewsPost) override the scopes.
  */
 trait Publishable
 {

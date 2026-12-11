@@ -62,6 +62,7 @@ import {
     faPersonRunning,
     faPersonWalking,
     faShieldHalved,
+    faSpa,
     faStopwatch,
     faUserCheck,
 } from '@fortawesome/free-solid-svg-icons';
@@ -71,12 +72,14 @@ import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import FaIcon from '@/components/ui/FaIcon.vue';
 import type { Program } from '@/types/content';
 
-/** One icon per known program; anything new from the CMS falls back to the dumbbell. */
+/** One icon per known program; anything new in programmes.php falls back to the dumbbell. */
 const ICONS: Record<string, IconDefinition> = {
     teretana: faDumbbell,
     hiit: faBolt,
     'tae-bo': faHandFist,
     zumba: faMusic,
+    'hatha-yoga': faSpa,
+    'workout-yoga': faPersonWalking,
     'personalni-trening': faUserCheck,
     'funkcionalni-trening': faPersonRunning,
     mobilnost: faPersonWalking,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Content\Clubs;
 use App\Http\Requests\Public\ContactMessageRequest;
 use App\Services\Contact\ContactMessageService;
 use App\Support\PublicContext;
@@ -11,11 +12,11 @@ use Inertia\Response;
 
 class ContactController extends PublicController
 {
-    public function show(PublicContext $context): Response
+    public function show(PublicContext $context, Clubs $clubs): Response
     {
         $locale = $this->locale();
         $page = $this->pageRecord('contact');
-        $primary = $context->primaryLocation();
+        $primary = $clubs->primary();
 
         return $this->render('public/Contact', $this->pageSeo('contact', $page), [
             'page' => $this->presenter->page($page, $locale),

@@ -48,7 +48,7 @@ final class Navigation
         $groups = [
             ['key' => 'club', 'links' => [$link('home'), $link('about'), $link('equipment'), $link('gallery')]],
             ['key' => 'locations', 'links' => $locationLinks],
-            ['key' => 'training', 'links' => [$link('trainings'), $link('schedule'), $link('pricing')]],
+            ['key' => 'training', 'links' => [$link('one-pass'), $link('trainings'), $link('schedule'), $link('pricing')]],
             ['key' => 'business', 'links' => [$link('corporate'), $link('partners')]],
             ['key' => 'info', 'links' => [$link('news'), $link('faq'), $link('contact'), $link('feedback')]],
         ];
