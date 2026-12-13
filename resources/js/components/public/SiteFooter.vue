@@ -53,6 +53,10 @@
                         </button>
                     </li>
                 </ul>
+                <p class="fs-footer__credit">
+                    {{ $t('footer.credit') }}
+                    <a href="https://vugagency.com">VUG Digital Agency</a>
+                </p>
             </div>
         </div>
     </footer>

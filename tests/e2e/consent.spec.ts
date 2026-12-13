@@ -40,7 +40,9 @@ async function seriousAxe(page: Page): Promise<string[]> {
 }
 
 test.describe('cookie consent', () => {
-    test('banner is centred, fully visible and nothing tracks before or after a choice', async ({ page }) => {
+    test('banner is a bar on the bottom edge, fully visible, and nothing tracks before or after a choice', async ({
+        page,
+    }) => {
         const trackers = watchTrackers(page);
         await page.goto('/');
 
@@ -48,19 +50,19 @@ test.describe('cookie consent', () => {
         await expect(banner).toBeVisible();
         await expect(banner.locator('a[href="/kolacici"]')).toBeVisible();
 
-        // Owner's choice: a centred notice over a soft scrim. Google exempts consent notices
-        // required by law; the page is not scroll locked and the settings dialog stays closed.
+        // Owner's choice (13.12.2026): a quiet full-width bar on the bottom edge, no dimmed page
+        // behind it; the page is not scroll locked and the settings dialog stays closed.
         await expect(page.locator('html')).not.toHaveClass(/is-scroll-locked/);
         await expect(page.locator('.fs-consent-dialog')).toHaveCount(0);
-        await expect(page.locator('.fs-consent-scrim')).toBeVisible();
         const viewport = page.viewportSize() ?? { width: 0, height: 0 };
         const box = await banner.boundingBox();
         expect(box).not.toBeNull();
         if (box) {
-            expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
-            expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThanOrEqual(2);
-            expect(box.y).toBeGreaterThanOrEqual(0);
-            expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+            expect(box.x).toBeLessThanOrEqual(1);
+            expect(Math.abs(box.width - viewport.width)).toBeLessThanOrEqual(1);
+            expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1);
+            // A bar, not a wall: it leaves most of the screen to the page.
+            expect(box.height).toBeLessThanOrEqual(viewport.height * 0.5);
         }
 
         // Accept and reject look the same.

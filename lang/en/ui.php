@@ -118,6 +118,7 @@ return [
         'follow' => 'Follow us',
         'rights' => 'All rights reserved.',
         'legal' => 'Legal',
+        'credit' => 'Design and development:',
     ],
 
     'consent' => [

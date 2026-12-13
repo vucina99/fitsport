@@ -28,4 +28,16 @@ describe('SiteFooter', () => {
 
         expect(wrapper.findAll('.fs-footer__reach > li')).toHaveLength(1);
     });
+
+    it('credits the studio with a plain, followed link to its site', () => {
+        const wrapper = mountPage(SiteFooter);
+        const credit = wrapper.get('.fs-footer__credit');
+        const link = credit.get('a');
+
+        expect(credit.text()).toContain('footer.credit');
+        expect(link.attributes('href')).toBe('https://vugagency.com');
+        expect(link.text()).toBe('VUG Digital Agency');
+        // A real backlink: no nofollow, sponsored or ugc.
+        expect(link.attributes('rel')).toBeUndefined();
+    });
 });

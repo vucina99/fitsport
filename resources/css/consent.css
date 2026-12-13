@@ -1,6 +1,6 @@
 /* ---------- Cookie consent ----------
-   A centred notice (owner's choice). Google exempts interstitials that respond to a
-   legal obligation such as cookie consent. Accept and reject share one style. */
+   A quiet bar pinned to the bottom of the screen (owner, 13.12.2026): the page stays
+   usable behind it. Accept and reject share one style, so neither choice is pushed. */
 .fs-linkbtn {
     display: inline-flex;
     align-items: center;
@@ -24,31 +24,23 @@
 
 .fs-consent {
     position: fixed;
-    top: 50%;
-    left: 50%;
+    inset: auto 0 0;
     z-index: 1040;
-    width: min(480px, calc(100vw - 2 * var(--s-4)));
-    max-height: calc(100dvh - 2 * var(--s-4));
+    max-height: 70dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
-    transform: translate(-50%, -50%);
-    padding: var(--s-6) var(--s-6) var(--s-3);
-    border: 1px solid var(--night-line);
-    border-top: 4px solid var(--accent);
-    border-radius: var(--r-card);
+    padding: var(--s-4) 0 calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--night-line);
     background: var(--color-dark);
     color: var(--on-night-2);
-    box-shadow: 0 24px 80px rgba(0, 10, 16, 0.5);
-    font-size: var(--fs-sm);
+    box-shadow: 0 -12px 40px rgba(0, 10, 16, 0.22);
+    font-size: var(--fs-xs);
     line-height: 1.5;
 }
 
-/* Dims the page behind the centred notice; the page itself stays scrollable. */
-.fs-consent-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 1039;
-    background: rgba(7, 20, 26, 0.45);
+.fs-consent__inner {
+    display: grid;
+    gap: var(--s-3);
 }
 
 .fs-consent__title {
@@ -63,16 +55,57 @@
 }
 
 .fs-consent__text {
-    margin: 0 0 var(--s-3);
+    max-width: 72ch;
+    margin: 0;
 }
 
-/* Row one: the two choices, same size and colour. Row two: policy and settings, quieter. */
+/* Policy and settings: small, a quiet line under the text. */
+.fs-consent__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--s-2);
+    margin: var(--s-1) 0 0;
+    color: var(--on-night-3);
+}
+
+.fs-consent__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    /* Same tone as the text (readable contrast at this size); the thin underline keeps it quiet. */
+    color: var(--on-night-2);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.22);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition:
+        color var(--dur-1) var(--ease),
+        text-decoration-color var(--dur-1) var(--ease);
+}
+
+.fs-consent__link:hover {
+    color: var(--color-white);
+    text-decoration-color: var(--accent);
+}
+
+.fs-consent__sep {
+    color: var(--on-night-3);
+    opacity: 0.6;
+}
+
 .fs-consent__actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0 var(--s-2);
+    gap: var(--s-2);
 }
 
+/* Buttons shared with the settings dialog: orange by default. */
 .fs-consent__btn {
     display: inline-flex;
     align-items: center;
@@ -88,10 +121,12 @@
     font-weight: 600;
     font-variation-settings: 'wdth' var(--wdth-ui);
     line-height: 1.1;
+    white-space: nowrap;
     cursor: pointer;
     transition:
         background-color var(--dur-1) var(--ease),
-        border-color var(--dur-1) var(--ease);
+        border-color var(--dur-1) var(--ease),
+        color var(--dur-1) var(--ease);
 }
 
 .fs-consent__btn:hover {
@@ -99,60 +134,38 @@
     border-color: #ff8a33;
 }
 
-.fs-consent__more,
-.fs-consent__more:hover {
-    display: inline-flex;
-    align-items: center;
-    justify-self: center;
-    min-height: 44px;
-    padding: 0 var(--s-2);
-    border: 0;
-    background: none;
+/* In the bar both choices are quiet outlines that fill on hover. */
+.fs-consent .fs-consent__btn {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: transparent;
     color: var(--color-white);
-    font: inherit;
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.45);
-    text-underline-offset: 3px;
-    cursor: pointer;
 }
 
-.fs-consent__more:hover {
-    text-decoration-color: var(--color-primary);
+.fs-consent .fs-consent__btn:hover,
+.fs-consent .fs-consent__btn:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
-@media (min-width: 576px) {
-    .fs-consent__title {
-        margin-bottom: var(--s-1);
-        font-size: var(--fs-base);
+@media (min-width: 768px) {
+    .fs-consent {
+        padding-block: var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
     }
 
-    .fs-consent__text {
-        margin-bottom: var(--s-4);
+    .fs-consent__inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--s-8);
     }
 
     .fs-consent__actions {
-        gap: var(--s-1) var(--s-2);
+        display: flex;
     }
 
-    .fs-consent__more {
-        justify-self: start;
-        padding: 0;
+    .fs-consent__btn {
+        padding-inline: var(--s-5);
     }
-
-    .fs-consent__more[data-consent] {
-        justify-self: end;
-    }
-}
-
-.fs-consent-fade-enter-active,
-.fs-consent-fade-leave-active {
-    transition: opacity var(--dur-2) var(--ease);
-}
-
-.fs-consent-fade-enter-from,
-.fs-consent-fade-leave-to {
-    opacity: 0;
 }
 
 .fs-consent-enter-active,
@@ -165,7 +178,7 @@
 .fs-consent-enter-from,
 .fs-consent-leave-to {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 12px));
+    transform: translateY(16px);
 }
 
 /* Settings dialog: opened on request only, so a modal is fine here. */

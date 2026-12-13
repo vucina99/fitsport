@@ -2131,12 +2131,32 @@ select.fs-field__control + .fs-field__label {
     text-decoration-color: var(--accent);
 }
 
+/* Centred on the first line of the address (1lh), also when the address wraps. */
 .fs-maplink__pin {
     flex: none;
-    width: 0.75em;
-    height: 0.75em;
+    width: 0.85em;
+    height: 0.85em;
     margin-top: 0.3em;
+    margin-top: calc((1lh - 0.85em) / 2);
     color: var(--accent);
+}
+
+/* The footer centres its list links in a 40px row; the address keeps that height but lines
+   up from the top, so the pin stays on the first line. */
+.fs-footer ul a.fs-maplink {
+    align-items: flex-start;
+    min-height: 0;
+    padding-block: 8px;
+    padding-block: max(0px, calc((40px - 1lh) / 2));
+}
+
+/* In the club lists the pin takes the phone icon's column, so address and number line up. */
+.fs-clubs .fs-maplink {
+    gap: 8px;
+}
+
+.fs-clubs .fs-maplink__pin {
+    width: 16px;
 }
 
 /* ---------- GoFitness app dialog ---------- */

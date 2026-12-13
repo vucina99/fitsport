@@ -1,9 +1,6 @@
 <template>
     <div class="fs-consent-root">
         <template v-if="ready">
-            <Transition name="fs-consent-fade">
-                <div v-show="showBanner" class="fs-consent-scrim" aria-hidden="true"></div>
-            </Transition>
             <Transition name="fs-consent">
                 <section
                     v-show="showBanner"
@@ -12,27 +9,36 @@
                     aria-labelledby="fs-consent-title"
                     aria-describedby="fs-consent-text"
                 >
-                    <h2 id="fs-consent-title" class="fs-consent__title">{{ $t('consent.title') }}</h2>
-                    <p id="fs-consent-text" class="fs-consent__text">{{ $t('consent.text') }}</p>
-                    <div class="fs-consent__actions">
-                        <button type="button" class="fs-consent__btn" data-consent="accept" @click="acceptAll">
-                            {{ $t('consent.accept_all') }}
-                        </button>
-                        <button type="button" class="fs-consent__btn" data-consent="reject" @click="rejectAll">
-                            {{ $t('consent.reject') }}
-                        </button>
-                        <Link :href="$url('cookies')" class="fs-consent__more">{{ $t('consent.policy_link') }}</Link>
-                        <button
-                            type="button"
-                            class="fs-consent__more"
-                            data-consent="settings"
-                            aria-haspopup="dialog"
-                            aria-controls="fs-consent-dialog"
-                            :aria-expanded="settingsOpen ? 'true' : 'false'"
-                            @click="openSettings"
-                        >
-                            {{ $t('consent.settings') }}
-                        </button>
+                    <div class="fs-consent__inner container-xxl">
+                        <div class="fs-consent__copy">
+                            <h2 id="fs-consent-title" class="fs-consent__title">{{ $t('consent.title') }}</h2>
+                            <p id="fs-consent-text" class="fs-consent__text">{{ $t('consent.text') }}</p>
+                            <p class="fs-consent__links">
+                                <Link :href="$url('cookies')" class="fs-consent__link">{{
+                                    $t('consent.policy_link')
+                                }}</Link>
+                                <span class="fs-consent__sep" aria-hidden="true">·</span>
+                                <button
+                                    type="button"
+                                    class="fs-consent__link"
+                                    data-consent="settings"
+                                    aria-haspopup="dialog"
+                                    aria-controls="fs-consent-dialog"
+                                    :aria-expanded="settingsOpen ? 'true' : 'false'"
+                                    @click="openSettings"
+                                >
+                                    {{ $t('consent.settings') }}
+                                </button>
+                            </p>
+                        </div>
+                        <div class="fs-consent__actions">
+                            <button type="button" class="fs-consent__btn" data-consent="reject" @click="rejectAll">
+                                {{ $t('consent.reject') }}
+                            </button>
+                            <button type="button" class="fs-consent__btn" data-consent="accept" @click="acceptAll">
+                                {{ $t('consent.accept_all') }}
+                            </button>
+                        </div>
                     </div>
                 </section>
             </Transition>

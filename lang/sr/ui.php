@@ -118,6 +118,7 @@ return [
         'follow' => 'Prati nas',
         'rights' => 'Sva prava zadržana.',
         'legal' => 'Pravno',
+        'credit' => 'Dizajn i razvoj:',
     ],
 
     'consent' => [

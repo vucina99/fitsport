@@ -626,6 +626,15 @@
     gap: 0 var(--s-6);
 }
 
+/* Studio credit: as quiet as the legal links. */
+.fs-footer__credit {
+    margin: 0;
+}
+
+.fs-footer__credit a:hover {
+    color: var(--on-night);
+}
+
 /* Links as tall as the "Cookie settings" button next to them: one baseline and a full tap size. */
 .fs-footer__bottom a {
     display: inline-flex;
