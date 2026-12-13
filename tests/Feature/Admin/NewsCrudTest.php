@@ -67,6 +67,7 @@ class NewsCrudTest extends TestCase
             'published_at' => null,
             'status' => 'draft',
             'is_demo' => false,
+            'is_indexable' => false,
             'english_confirmed' => false,
         ], $overrides);
     }
@@ -220,6 +221,43 @@ class NewsCrudTest extends TestCase
         $this->assertTrue(ActivityLog::query()->where('action', 'content.created')->where('subject_id', $post->id)->exists());
 
         Carbon::setTestNow();
+    }
+
+    public function test_indexing_is_off_unless_the_editor_checks_it(): void
+    {
+        $admin = $this->admin();
+
+        // An older admin tab that does not send the field at all: the post stays out of Google.
+        $payload = $this->payload();
+        unset($payload['is_indexable']);
+        $this->actingAs($admin)->post('/admin/news', $payload)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertFalse(NewsPost::query()->sole()->is_indexable);
+    }
+
+    public function test_the_indexing_checkbox_is_saved_shown_and_can_be_turned_off(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post('/admin/news', $this->payload(['is_indexable' => true]))->assertRedirect();
+        $post = NewsPost::query()->sole();
+        $this->assertTrue($post->is_indexable);
+
+        $this->actingAs($admin)->get("/admin/news/{$post->id}/edit")
+            ->assertInertia(fn (Assert $page) => $page->where('post.is_indexable', true));
+        $this->actingAs($admin)->get('/admin/news')
+            ->assertInertia(fn (Assert $page) => $page->where('posts.data.0.is_indexable', true));
+
+        $this->actingAs($admin)->put("/admin/news/{$post->id}", $this->payload(['is_indexable' => false]))->assertRedirect();
+        $this->assertFalse($post->fresh()->is_indexable);
+    }
+
+    public function test_the_indexing_flag_must_be_a_boolean(): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/admin/news', $this->payload(['is_indexable' => 'mozda']))
+            ->assertSessionHasErrors('is_indexable');
+
+        $this->assertSame(0, NewsPost::query()->count());
     }
 
     public function test_scheduled_post_stores_utc_and_is_not_public_before_its_time(): void

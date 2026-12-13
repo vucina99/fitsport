@@ -63,6 +63,7 @@ class NewsRequest extends FormRequest
             'published_at' => ['nullable', 'date_format:'.self::DATE_FORMAT, 'required_if:status,scheduled'],
             'status' => ['required', Rule::enum(NewsStatus::class)],
             'is_demo' => ['boolean'],
+            'is_indexable' => ['boolean'],
             'english_confirmed' => ['boolean'],
         ];
     }
@@ -159,6 +160,7 @@ class NewsRequest extends FormRequest
             'seo_description' => $translated('seo_description'),
             'published_at' => $this->publishedAtUtc(),
             'is_demo' => $this->boolean('is_demo'),
+            'is_indexable' => $this->boolean('is_indexable'),
         ];
     }
 }

@@ -11,7 +11,7 @@ class NewsTest extends PublicTestCase
 {
     private function newsPost(array $attributes = []): NewsPost
     {
-        return NewsPost::factory()->published()->approved()->create([
+        return NewsPost::factory()->published()->approved()->indexable()->create([
             'slug' => ['sr' => 'nova-sprava', 'en' => 'new-machine'],
             'title' => ['sr' => 'Stigla nova sprava', 'en' => 'A new machine arrived'],
             'excerpt' => ['sr' => 'Kratko o spravi', 'en' => 'Short about the machine'],
@@ -99,6 +99,40 @@ class NewsTest extends PublicTestCase
 
         $this->show('sr', 'nova-sprava')->assertNotFound();
         $this->show('en', 'new-machine')->assertNotFound();
+    }
+
+    public function test_a_post_without_indexing_is_readable_but_noindex_and_follows_links(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        $this->newsPost(['is_indexable' => false]);
+
+        foreach (['sr' => 'nova-sprava', 'en' => 'new-machine'] as $locale => $slug) {
+            $response = $this->show($locale, $slug);
+
+            $response->assertOk();
+            $this->assertSame('noindex', $this->robots($response));
+            // Each language keeps its own canonical; hreflang and structured data only on indexed posts.
+            $this->assertSame(LocalizedRoutes::url('news.show', $locale, ['slug' => $slug]), $this->canonical($response));
+            $this->assertSame([], $this->hreflangs($response));
+            $this->assertSame([], $this->jsonLd($response));
+        }
+    }
+
+    public function test_an_indexed_post_has_a_canonical_and_reciprocal_hreflang_in_each_language(): void
+    {
+        config(['seo.allow_indexing' => true]);
+        $this->newsPost();
+        $expected = [
+            'sr-RS' => LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-sprava']),
+            'en' => LocalizedRoutes::url('news.show', 'en', ['slug' => 'new-machine']),
+            'x-default' => LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-sprava']),
+        ];
+
+        $en = $this->show('en', 'new-machine');
+
+        $this->assertSame('index, follow, max-image-preview:large', $this->robots($en));
+        $this->assertSame($expected['en'], $this->canonical($en));
+        $this->assertSame($expected, $this->hreflangs($en));
     }
 
     public function test_demo_post_is_noindex_when_demo_content_is_on(): void

@@ -21,7 +21,7 @@ use Spatie\Translatable\HasTranslations;
  */
 #[Fillable([
     'slug', 'title', 'excerpt', 'body', 'cover_media_id', 'status', 'published_at', 'author_id',
-    'is_demo', 'seo_title', 'seo_description', 'translation_status',
+    'is_demo', 'is_indexable', 'seo_title', 'seo_description', 'translation_status',
 ])]
 class NewsPost extends Model implements HasRichText
 {
@@ -37,6 +37,7 @@ class NewsPost extends Model implements HasRichText
             'status' => NewsStatus::class,
             'published_at' => 'datetime',
             'is_demo' => 'boolean',
+            'is_indexable' => 'boolean',
         ];
     }
 
@@ -87,6 +88,13 @@ class NewsPost extends Model implements HasRichText
         if (! static::demoContentEnabled()) {
             $query->where($query->qualifyColumn('is_demo'), false);
         }
+    }
+
+    /** Posts the editor marked for Google: the only ones in the sitemap. */
+    #[Scope]
+    protected function indexable(Builder $query): void
+    {
+        $query->where($query->qualifyColumn('is_indexable'), true);
     }
 
     #[Scope]

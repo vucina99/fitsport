@@ -78,7 +78,7 @@ class SeoFocusTest extends PublicTestCase
 
     public function test_news_posts_are_indexed_while_the_listing_is_not(): void
     {
-        $post = NewsPost::factory()->published()->approved()->create([
+        $post = NewsPost::factory()->published()->approved()->indexable()->create([
             'slug' => ['sr' => 'novi-termini', 'en' => 'new-times'],
             'title' => ['sr' => 'Novi termini za Tae Bo', 'en' => 'New Tae Bo times'],
         ]);

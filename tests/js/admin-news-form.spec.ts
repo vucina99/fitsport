@@ -24,6 +24,7 @@ const existing = {
     published_at: null,
     status: 'draft',
     is_demo: false,
+    is_indexable: false,
     is_live: false,
     translation_status: 'approved',
     preview_url: null,
@@ -105,5 +106,35 @@ describe('News form cover photo', () => {
         expect(data._method).toBeUndefined();
         expect(data.cover).toBeNull();
         expect(options.forceFormData).toBe(false);
+    });
+});
+
+describe('News form indexing checkbox', () => {
+    beforeEach(() => post.mockReset());
+
+    it('starts unchecked for a new post and sends the choice', async () => {
+        const wrapper = mountForm(null);
+        const box = wrapper.get<HTMLInputElement>('#is_indexable');
+
+        expect(box.element.checked).toBe(false);
+        expect(wrapper.get('label[for="is_indexable"]').text()).toContain('Indeksiranje');
+
+        await wrapper.get('form').trigger('submit');
+        expect((post.mock.calls[0] as [string, Record<string, unknown>])[1].is_indexable).toBe(false);
+
+        await box.setValue(true);
+        await wrapper.get('form').trigger('submit');
+        expect((post.mock.calls[1] as [string, Record<string, unknown>])[1].is_indexable).toBe(true);
+    });
+
+    it('shows the saved choice when editing and lets the editor turn it off', async () => {
+        const wrapper = mountForm({ ...existing, is_indexable: true });
+        const box = wrapper.get<HTMLInputElement>('#is_indexable');
+
+        expect(box.element.checked).toBe(true);
+        await box.setValue(false);
+        await wrapper.get('form').trigger('submit');
+
+        expect((post.mock.calls[0] as [string, Record<string, unknown>])[1].is_indexable).toBe(false);
     });
 });

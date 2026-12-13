@@ -169,6 +169,23 @@
                                 >DEMO sadržaj (primer, mora biti zamenjen)</label
                             >
                         </div>
+                        <div class="form-check">
+                            <input
+                                id="is_indexable"
+                                v-model="form.is_indexable"
+                                class="form-check-input"
+                                type="checkbox"
+                                aria-describedby="indexable-help"
+                            />
+                            <label class="form-check-label" for="is_indexable"
+                                >Indeksiranje (vest se prikazuje u Google pretrazi)</label
+                            >
+                            <div id="indexable-help" class="form-text">
+                                Uključite za vesti koje ljudi treba da pronađu preko Google-a. Kratka obaveštenja (npr.
+                                praznično radno vreme) ostavite isključena: vest je i dalje vidljiva na sajtu, ali nije
+                                u Google-u ni u sitemap-u.
+                            </div>
+                        </div>
                         <div>
                             <label class="form-label mb-1" for="cover">Naslovna slika</label>
                             <div class="d-flex align-items-start gap-3">
@@ -243,6 +260,7 @@ interface NewsPayload {
     published_at: string | null;
     status: string;
     is_demo: boolean;
+    is_indexable: boolean;
     is_live: boolean;
     translation_status: string;
     preview_url: string | null;
@@ -281,6 +299,7 @@ export default defineComponent({
                 published_at: this.post?.published_at ?? '',
                 status: this.post?.status ?? 'draft',
                 is_demo: this.post?.is_demo ?? false,
+                is_indexable: this.post?.is_indexable ?? false,
                 english_confirmed: false,
             },
         };

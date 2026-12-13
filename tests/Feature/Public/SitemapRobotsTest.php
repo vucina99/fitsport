@@ -32,10 +32,12 @@ class SitemapRobotsTest extends PublicTestCase
         // No partner confirmed yet: an empty listing stays out.
         $this->useContent('partners', []);
 
-        $post = NewsPost::factory()->published()->approved()->create(['slug' => ['sr' => 'prava-vest', 'en' => 'real-news']]);
-        NewsPost::factory()->published()->approved()->demo()->create(['slug' => ['sr' => 'demo-vest', 'en' => 'demo-news']]);
-        NewsPost::factory()->draft()->create(['slug' => ['sr' => 'nacrt-vest', 'en' => 'draft-news']]);
-        NewsPost::factory()->scheduled(now()->addWeek())->create(['slug' => ['sr' => 'buduca-vest', 'en' => 'future-news']]);
+        $post = NewsPost::factory()->published()->approved()->indexable()->create(['slug' => ['sr' => 'prava-vest', 'en' => 'real-news']]);
+        NewsPost::factory()->published()->approved()->demo()->indexable()->create(['slug' => ['sr' => 'demo-vest', 'en' => 'demo-news']]);
+        NewsPost::factory()->draft()->indexable()->create(['slug' => ['sr' => 'nacrt-vest', 'en' => 'draft-news']]);
+        NewsPost::factory()->scheduled(now()->addWeek())->indexable()->create(['slug' => ['sr' => 'buduca-vest', 'en' => 'future-news']]);
+        // Published, but "indeksiranje" left off in the admin.
+        NewsPost::factory()->published()->approved()->create(['slug' => ['sr' => 'obavestenje', 'en' => 'notice']]);
 
         $response = $this->get('/sitemap.xml');
 
@@ -69,7 +71,7 @@ class SitemapRobotsTest extends PublicTestCase
         // news: published real only
         $this->assertContains(LocalizedRoutes::url('news.show', 'sr', ['slug' => 'prava-vest']), $locs);
         $this->assertContains(LocalizedRoutes::url('news.show', 'en', ['slug' => 'real-news']), $locs);
-        foreach (['demo-vest', 'demo-news', 'nacrt-vest', 'draft-news', 'buduca-vest', 'future-news'] as $slug) {
+        foreach (['demo-vest', 'demo-news', 'nacrt-vest', 'draft-news', 'buduca-vest', 'future-news', 'obavestenje', 'notice'] as $slug) {
             $this->assertStringNotContainsString($slug, $xml);
         }
 
@@ -87,7 +89,7 @@ class SitemapRobotsTest extends PublicTestCase
     {
         config(['seo.allow_indexing' => true]);
         $this->createPages(approved: false);
-        NewsPost::factory()->published()->approved()->create(['slug' => ['sr' => 'vest', 'en' => 'news-post']]);
+        NewsPost::factory()->published()->approved()->indexable()->create(['slug' => ['sr' => 'vest', 'en' => 'news-post']]);
 
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
         $locs = $this->locs($xml);
@@ -99,6 +101,30 @@ class SitemapRobotsTest extends PublicTestCase
         $this->assertStringNotContainsString('href="'.e(LocalizedRoutes::url('gallery', 'en')).'"', $xml);
         // A news post has its own English approval.
         $this->assertContains(LocalizedRoutes::url('news.show', 'en', ['slug' => 'news-post']), $locs);
+    }
+
+    public function test_pages_and_clubs_carry_the_content_date_and_posts_their_own(): void
+    {
+        config(['seo.allow_indexing' => true, 'seo.content_updated_at' => '2026-12-13']);
+        $this->createPages();
+        NewsPost::factory()->published()->approved()->indexable()->create([
+            'slug' => ['sr' => 'nova-vest', 'en' => 'new-post'],
+            'updated_at' => '2026-12-01 09:00:00',
+        ]);
+
+        $sitemap = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->getContent());
+        $this->assertNotFalse($sitemap);
+
+        $lastmod = [];
+        foreach ($sitemap->url as $url) {
+            $lastmod[(string) $url->loc] = (string) $url->lastmod;
+        }
+
+        $this->assertSame('2026-12-13', $lastmod[LocalizedRoutes::url('home', 'sr')]);
+        $this->assertSame('2026-12-13', $lastmod[LocalizedRoutes::url('pricing', 'en')]);
+        $this->assertSame('2026-12-13', $lastmod[LocalizedRoutes::url('locations.show', 'sr', ['location' => 'big-fashion-pancevo'])]);
+        $this->assertSame('2026-12-01', $lastmod[LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-vest'])]);
+        $this->assertNotContains('', $lastmod, 'every <url> has a lastmod');
     }
 
     public function test_sitemap_is_an_empty_urlset_when_indexing_is_off(): void

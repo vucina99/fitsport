@@ -38,6 +38,9 @@ test.describe('admin', () => {
 
         await page.goto('/admin/news/create');
         await expect(page.locator('#cover')).toHaveAttribute('type', 'file');
+        // A new post stays out of Google until the editor checks "Indeksiranje".
+        await expect(page.locator('#is_indexable')).toBeVisible();
+        await expect(page.locator('#is_indexable')).not.toBeChecked();
 
         if (isMobile) {
             // On phones the CMS menu is an off-canvas panel.

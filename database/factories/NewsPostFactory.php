@@ -28,6 +28,7 @@ class NewsPostFactory extends Factory
             'status' => NewsStatus::Draft,
             'published_at' => null,
             'is_demo' => false,
+            'is_indexable' => false,
             'translation_status' => TranslationStatus::NeedsReview,
         ];
     }
@@ -35,6 +36,12 @@ class NewsPostFactory extends Factory
     public function published(): static
     {
         return $this->state(fn () => ['status' => NewsStatus::Published, 'published_at' => now()->subDay()]);
+    }
+
+    /** "Indeksiranje" checked in the admin. */
+    public function indexable(): static
+    {
+        return $this->state(fn () => ['is_indexable' => true]);
     }
 
     public function scheduled(?\DateTimeInterface $at = null): static

@@ -24,7 +24,7 @@ class NewsController extends PublicController
         // An empty or demo-only newsroom is not worth indexing.
         $seo = $this->pageSeo('news', $page, hasDemoContent: $items->contains('is_demo', true) || $items->isEmpty());
 
-        // Page 2+ is its own noindex document (canonical to itself); every post is in the sitemap.
+        // Page 2+ is its own noindex document (canonical to itself); posts marked for Google are in the sitemap.
         if ($posts->currentPage() > 1) {
             $seo->variant((string) $this->variantUrl('news', ['page' => $posts->currentPage()]));
         }
@@ -65,6 +65,8 @@ class NewsController extends PublicController
             'en' => $post->getTranslation('slug', 'en', false),
         ];
         $title = $post->getTranslation('title', $locale);
+        // Drafts, previews and demos stay "noindex, nofollow"; a live post follows the editor's choice.
+        $live = $visible && ! $post->is_demo && filled($slugs['sr']);
 
         $seo = $this->seo->forPage(
             key: 'news.show',
@@ -72,9 +74,14 @@ class NewsController extends PublicController
             title: $post->getTranslation('seo_title', $locale) ?: $title,
             description: $post->getTranslation('seo_description', $locale) ?: (string) $post->getTranslation('excerpt', $locale),
             parameters: ['sr' => ['slug' => $slugs['sr']], 'en' => ['slug' => $slugs['en'] ?: $slugs['sr']]],
-            indexable: $visible && ! $post->is_demo && filled($slugs['sr']),
+            indexable: $live,
             englishApproved: $post->isTranslationApproved() && filled($slugs['en']),
         )->ogType('article');
+
+        // The editor left "indeksiranje" off: the post stays readable, noindex with links followed.
+        if ($live && ! $post->is_indexable) {
+            $seo->excluded();
+        }
 
         if ($post->cover) {
             $seo->ogImage($post->cover->variantUrl('lg'));

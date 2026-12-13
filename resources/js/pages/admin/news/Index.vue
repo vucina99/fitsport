@@ -55,6 +55,7 @@
                             <td>
                                 <Link :href="$route('admin.news.edit', post.id)">{{ post.title }}</Link>
                                 <span v-if="post.is_demo" class="adm-pill adm-pill--demo ms-2">DEMO</span>
+                                <span v-if="post.is_indexable" class="adm-pill adm-pill--ok ms-2">Google</span>
                                 <div class="small text-muted">/novosti/{{ post.slug || '-' }}</div>
                             </td>
                             <td>
@@ -111,6 +112,7 @@ interface NewsRow {
     published_at: string | null;
     is_live: boolean;
     is_demo: boolean;
+    is_indexable: boolean;
     translation: string;
     preview_url: string | null;
 }

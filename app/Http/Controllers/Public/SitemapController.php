@@ -57,7 +57,9 @@ class SitemapController extends Controller
         $empty = $this->emptyListings();
         $entries = [];
 
-        // Pages and clubs live in code: no reliable last-modified date, so none is claimed.
+        // Pages and clubs live in code: their date is set by hand in config/seo.php.
+        $contentUpdatedAt = config('seo.content_updated_at');
+
         foreach (LocalizedRoutes::STATIC_PAGE_KEYS as $key) {
             $page = $this->pages->find($key);
             if ($page === null || ! $page->isIndexable() || in_array($key, $empty, true)) {
@@ -66,7 +68,7 @@ class SitemapController extends Controller
             $entries[] = [
                 'sr' => LocalizedRoutes::url($key, 'sr'),
                 'en' => $english ? LocalizedRoutes::url($key, 'en') : null,
-                'lastmod' => null,
+                'lastmod' => $contentUpdatedAt,
             ];
         }
 
@@ -78,11 +80,11 @@ class SitemapController extends Controller
             $entries[] = [
                 'sr' => LocalizedRoutes::url('locations.show', 'sr', $parameters),
                 'en' => $english ? LocalizedRoutes::url('locations.show', 'en', $parameters) : null,
-                'lastmod' => null,
+                'lastmod' => $contentUpdatedAt,
             ];
         }
 
-        $posts = NewsPost::query()->published()->where('is_demo', false)->latestFirst()->get();
+        $posts = NewsPost::query()->published()->where('is_demo', false)->indexable()->latestFirst()->get();
         foreach ($posts as $post) {
             $sr = $post->getTranslation('slug', 'sr', false);
             $en = $post->getTranslation('slug', 'en', false);

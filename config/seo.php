@@ -19,6 +19,13 @@ return [
     'site_name' => env('SEO_SITE_NAME', 'Fit Sport Pančevo'),
 
     /*
+    | <lastmod> in the sitemap for the pages and clubs in resources/content (Y-m-d).
+    | Move it forward when their text, prices or photos really change: Google only
+    | uses lastmod while it stays accurate. News posts use their own update date.
+    */
+    'content_updated_at' => '2026-12-13',
+
+    /*
     | Other names of the brand for the WebSite and Organization markup, so a search for
     | "fitsport" or "fit sport" is recognised as the brand. The domain is added last.
     */

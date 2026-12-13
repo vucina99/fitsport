@@ -60,6 +60,7 @@ class NewsController extends Controller
                 'published_at' => $this->localDisplay($post),
                 'is_live' => $post->isLive(),
                 'is_demo' => $post->is_demo,
+                'is_indexable' => $post->is_indexable,
                 'translation' => $post->translation_status->value,
                 'preview_url' => $this->previewUrl($post),
             ]);
@@ -104,6 +105,7 @@ class NewsController extends Controller
                 'published_at' => $post->published_at?->setTimezone($this->timezone())->format(NewsRequest::DATE_FORMAT),
                 'status' => $post->status->value,
                 'is_demo' => $post->is_demo,
+                'is_indexable' => $post->is_indexable,
                 'is_live' => $post->isLive(),
                 'translation_status' => $post->translation_status->value,
                 'preview_url' => $this->previewUrl($post),
