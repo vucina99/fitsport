@@ -122,7 +122,7 @@ return [
 
     'consent' => [
         'title' => 'Čuvamo tvoju privatnost',
-        'text' => 'Ovaj sajt koristi kolačiće za pružanje usluga, u skladu sa politikom privatnosti. Možeš da izabereš koje kolačiće prihvataš.',
+        'text' => 'Neophodne kolačiće koristimo da bi sajt radio, a analitičke i marketinške samo uz tvoj pristanak. Možeš da ih prihvatiš, odbiješ ili izabereš pojedinačno.',
         'policy_link' => 'Politika kolačića',
         'accept_all' => 'Prihvati sve',
         'reject' => 'Odbij',
@@ -133,7 +133,7 @@ return [
         'dialog_intro' => 'Izaberi koje kolačiće dozvoljavaš. Izbor možeš da promeniš bilo kada preko linka Podešavanja kolačića u dnu stranice.',
         'close' => 'Zatvori podešavanja kolačića',
         'necessary' => 'Neophodni',
-        'necessary_desc' => 'Sesija, zaštita formulara i pamćenje ovog izbora. Bez njih sajt ne radi, pa su uvek uključeni.',
+        'necessary_desc' => 'Sesija, zaštita formi i pamćenje ovog izbora. Bez njih sajt ne radi, pa su uvek uključeni.',
         'always_on' => 'Uvek uključeno',
         'analytics' => 'Analitika',
         'analytics_desc' => 'Google Analytics 4 nam pokazuje koliko ljudi posećuje sajt i koje stranice čitaju, da bismo ga poboljšali.',

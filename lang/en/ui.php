@@ -122,7 +122,7 @@ return [
 
     'consent' => [
         'title' => 'We protect your privacy',
-        'text' => 'This website uses cookies to provide its services in line with our privacy policy. You can choose which cookies you accept.',
+        'text' => 'We use essential cookies to make the site work, and analytics and marketing cookies only with your consent. You can accept them, reject them or choose individually.',
         'policy_link' => 'Cookie policy',
         'accept_all' => 'Accept all',
         'reject' => 'Reject',
