@@ -415,3 +415,95 @@ describe('tracking loader', () => {
         window.history.pushState({}, '', '/');
     });
 });
+
+describe('Google Tag Manager consent mode', () => {
+    /** What resources/views/partials/google-tag-manager.blade.php sets up in the head. */
+    function installHeadSnippet(): unknown[] {
+        const win = window as TrackingWindow;
+        const dataLayer: unknown[] = (win.dataLayer = []);
+        win.gtag = function gtag() {
+            // eslint-disable-next-line prefer-rest-params
+            dataLayer.push(arguments);
+        };
+        return dataLayer;
+    }
+
+    function consentUpdates(dataLayer: unknown[]): unknown[] {
+        return dataLayer
+            .filter(
+                (entry) => !Array.isArray(entry) && typeof entry === 'object' && entry !== null && 'length' in entry,
+            )
+            .map((entry) => Array.from(entry as ArrayLike<unknown>))
+            .filter((call) => call[0] === 'consent' && call[1] === 'update')
+            .map((call) => call[2]);
+    }
+
+    it('sends nothing while the visitor has not answered', async () => {
+        const dataLayer = installHeadSnippet();
+        wrapper = mountConsent();
+        await flushPromises();
+
+        expect(consentUpdates(dataLayer)).toEqual([]);
+        expect(dataLayer).not.toContainEqual({ event: 'fs_consent_update' });
+    });
+
+    it('grants everything after accept all and tells the container', async () => {
+        const dataLayer = installHeadSnippet();
+        wrapper = mountConsent();
+        await nextTick();
+        await wrapper.get('[data-consent="accept"]').trigger('click');
+
+        expect(consentUpdates(dataLayer)).toEqual([
+            {
+                analytics_storage: 'granted',
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+            },
+        ]);
+        expect(dataLayer).toContainEqual({ event: 'fs_consent_update' });
+        // GTM loads the tags itself: the site injects no script of its own.
+        expect(trackerScripts()).toHaveLength(0);
+    });
+
+    it('grants only analytics when only analytics is chosen', async () => {
+        const dataLayer = installHeadSnippet();
+        wrapper = mountConsent();
+        await nextTick();
+        await wrapper.get('[data-consent="settings"]').trigger('click');
+        await nextTick();
+        await wrapper.get('input[data-category="analytics"]').setValue(true);
+        await wrapper.get('[data-consent="save"]').trigger('click');
+
+        expect(consentUpdates(dataLayer)).toEqual([
+            {
+                analytics_storage: 'granted',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+            },
+        ]);
+    });
+
+    it('repeats a stored choice on load and denies again after a withdrawal', async () => {
+        setConsentCookie({ v: CONSENT_VERSION, analytics: true, marketing: true, ts: '2026-11-01T00:00:00.000Z' });
+        const dataLayer = installHeadSnippet();
+        wrapper = mountConsent();
+        await flushPromises();
+
+        expect(consentUpdates(dataLayer)).toHaveLength(1);
+
+        window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT));
+        await nextTick();
+        await wrapper.get('input[data-category="analytics"]').setValue(false);
+        await wrapper.get('input[data-category="marketing"]').setValue(false);
+        await wrapper.get('[data-consent="save"]').trigger('click');
+
+        expect(consentUpdates(dataLayer).at(-1)).toEqual({
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+        });
+    });
+});

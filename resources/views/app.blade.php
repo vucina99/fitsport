@@ -8,6 +8,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#183642">
+    {{-- Google Tag Manager: the one place it is printed; never on admin pages. --}}
+    @if (($gtmId = config('services.google_tag_manager.id')) && ! request()->is('admin', 'admin/*'))
+        @include('partials.google-tag-manager', ['gtmId' => $gtmId])
+    @endif
     {{-- Favicon: brand monogram only, square sizes in multiples of 48px (Google favicon guidelines) --}}
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('img/icons/icon-192.png') }}">

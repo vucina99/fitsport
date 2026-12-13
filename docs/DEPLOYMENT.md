@@ -56,6 +56,11 @@ The migration `2026_12_03_100000_move_site_content_to_code` (first deploy after 
 - SSR server (VPS only): `php artisan inertia:start-ssr` under Supervisor, restarted after every deploy (`php artisan inertia:stop-ssr`), with `INERTIA_SSR_ENABLED=true`. Without it pages render in the browser; the SEO head (title, description, canonical, hreflang, structured data) is still server-rendered by Blade.
 - On a VPS a permanent worker can replace the scheduled one: `php artisan queue:work --tries=3 --max-time=3600` under Supervisor/systemd.
 
+## Google Tag Manager
+- `GTM_ID` (e.g. `GTM-K599PR5R`) turns it on. It is printed once, in `resources/views/partials/google-tag-manager.blade.php` included by `app.blade.php`, early in the head of public pages; never on `/admin`.
+- Consent Mode v2: analytics and ad storage start as `denied` (or the visitor's stored answer) and the cookie notice sends `consent update` plus the dataLayer event `fs_consent_update`.
+- In the container: turn on Consent Overview (Admin → Container settings). Google tags respect consent on their own; every other tag (Meta Pixel as Custom HTML, etc.) needs "Require additional consent for tag to fire" with `ad_storage` (marketing) or `analytics_storage`. Inertia changes pages with pushState, so page views come from the GA4 "page changes based on browser history events" setting or a History Change trigger.
+
 ### Hostinger shared hosting (current)
 - No long-running processes: `INERTIA_SSR_ENABLED=false`, and the queue is emptied by the scheduler.
 - hPanel → Advanced → Cron Jobs, every minute: `/usr/bin/php /home/u285099598/domains/fitsport.co.rs/public_html/artisan schedule:run` (check the exact path in the File Manager).

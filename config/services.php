@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Container id (GTM-XXXX). Empty: no Tag Manager (local development and tests).
+    'google_tag_manager' => [
+        'id' => env('GTM_ID'),
+    ],
+
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
     ],

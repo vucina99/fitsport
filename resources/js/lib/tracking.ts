@@ -66,6 +66,8 @@ export class TrackingLoader {
             return;
         }
 
+        this.updateConsentMode(consent);
+
         if (consent?.analytics && this.ids.gaId) {
             this.enableAnalytics(this.ids.gaId);
         } else {
@@ -174,6 +176,24 @@ export class TrackingLoader {
         if (clearCookies) {
             deleteCookies(MARKETING_COOKIE_PATTERNS);
         }
+    }
+
+    /**
+     * Google Tag Manager (resources/views/partials/google-tag-manager.blade.php) starts with every
+     * storage type denied. Pass the visitor's answer on, and tell the container it changed.
+     */
+    private updateConsentMode(consent: ConsentChoice | null): void {
+        if (consent === null || typeof this.win.gtag !== 'function') {
+            return;
+        }
+        const marketing = consent.marketing ? 'granted' : 'denied';
+        this.win.gtag('consent', 'update', {
+            analytics_storage: consent.analytics ? 'granted' : 'denied',
+            ad_storage: marketing,
+            ad_user_data: marketing,
+            ad_personalization: marketing,
+        });
+        this.win.dataLayer?.push({ event: 'fs_consent_update' });
     }
 
     /** Google's documented opt-out flag: while true, gtag.js sends nothing for this id. */
