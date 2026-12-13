@@ -582,11 +582,12 @@ class SiteContentTest extends TestCase
         $this->assertSame([
             'instagram' => 'https://www.instagram.com/fitsport.pancevo/',
             'facebook' => 'https://www.facebook.com/FitSportHealthFitnessClub',
-            'tiktok' => null,
+            'tiktok' => 'https://www.tiktok.com/@fitsport.pancevo',
         ], $settings->socials());
         $this->assertNull($settings->analyticsId());
         $this->assertTrue($settings->isVerified('phone'));
-        $this->assertFalse($settings->isVerified('tiktok'));
+        $this->assertTrue($settings->isVerified('tiktok'));
+        $this->assertFalse($settings->isVerified('address'));
 
         $this->assertSame([
             '/politika-kolacica' => '/kolacici',

@@ -22,8 +22,8 @@ return [
     'socials' => [
         'instagram' => 'https://www.instagram.com/fitsport.pancevo/',
         'facebook' => 'https://www.facebook.com/FitSportHealthFitnessClub',
-        // Not on the old site; add the TikTok profile link when there is one.
-        'tiktok' => null,
+        // From the owner (13.12.2026), without the share-tracking parameters.
+        'tiktok' => 'https://www.tiktok.com/@fitsport.pancevo',
     ],
 
     // The members' app: entry through the QR gate and the One Pass instalments
@@ -40,7 +40,8 @@ return [
     'analytics_id' => null,
     'pixel_id' => null,
 
-    // Values confirmed for the Organization structured data (source: fitsport.co.rs, 21.11.2026).
-    'verified' => ['phone', 'email', 'instagram', 'facebook'],
+    // Values confirmed for the Organization structured data (source: fitsport.co.rs, 21.11.2026;
+    // TikTok from the owner, 13.12.2026).
+    'verified' => ['phone', 'email', 'instagram', 'facebook', 'tiktok'],
 
 ];

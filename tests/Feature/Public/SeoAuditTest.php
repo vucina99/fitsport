@@ -212,6 +212,7 @@ class SeoAuditTest extends PublicTestCase
         $this->assertEqualsCanonicalizing([
             'https://www.instagram.com/fitsport.pancevo/',
             'https://www.facebook.com/FitSportHealthFitnessClub',
+            'https://www.tiktok.com/@fitsport.pancevo',
         ], $organization['sameAs']);
 
         foreach (['aggregateRating', 'review', 'geo', 'address', 'foundingDate', 'numberOfEmployees'] as $unverified) {
