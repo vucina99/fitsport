@@ -57,6 +57,7 @@ The migration `2026_12_03_100000_move_site_content_to_code` (first deploy after 
 - Scheduler: cron `* * * * * php /path/artisan schedule:run` (daily retention pruning, weekly failed-job cleanup).
 
 ## Domain and redirects
+- Hostinger (shared hosting): the project sits in `public_html`, so the web root is the project root, not `public/`. The `.htaccess` in the project root serves everything from `public/`: the site answers on `https://fitsport.co.rs/` and project files (`vendor`, `composer.json`, docs, `.env`) are not reachable. Old `/public/...` URLs get a 301 to the clean address. Upload that root `.htaccess` together with the rest, and purge the Hostinger CDN cache after changing it. On a host where the web root can point at `public/`, set it there; the root `.htaccess` is then never read.
 - The canonical host is `https://fitsport.co.rs` (without www). `public/.htaccess` sends `www.fitsport.co.rs` and `http://` there with a single 301. On nginx do the same in the server block. The old site used www, so its indexed URLs reach the new pages through this redirect.
 - Old URLs: the old site used the same Serbian slugs, so only `/politika-kolacica` needs a redirect; it and the later ones are in `resources/content/redirects.php`. `/api/treninzi` answers 410.
 - After launch submit `https://fitsport.co.rs/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and inspect the home page and the Big Fashion page with URL Inspection.

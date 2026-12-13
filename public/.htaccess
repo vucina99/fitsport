@@ -6,13 +6,20 @@
     RewriteEngine On
 
     # One canonical host: http:// and www. go to https://fitsport.co.rs in a single 301.
-    # Only the live domain is matched, so local and staging hosts are untouched.
+    # Only the live domain is matched, so local and staging hosts are untouched. $1 is the
+    # path below public/, so the target is the same whether the web root is public/ or the
+    # project root (see the .htaccess there).
     RewriteCond %{HTTP_HOST} ^www\.fitsport\.co\.rs$ [NC]
-    RewriteRule ^ https://fitsport.co.rs%{REQUEST_URI} [L,R=301]
+    RewriteRule ^(.*)$ https://fitsport.co.rs/$1 [L,R=301]
     RewriteCond %{HTTP_HOST} ^fitsport\.co\.rs$ [NC]
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-    RewriteRule ^ https://fitsport.co.rs%{REQUEST_URI} [L,R=301]
+    RewriteRule ^(.*)$ https://fitsport.co.rs/$1 [L,R=301]
+    # "/public/..." typed or indexed directly (the project root .htaccess serves public/
+    # without it in the URL): 301 to the clean address.
+    RewriteCond %{HTTP_HOST} ^fitsport\.co\.rs$ [NC]
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/public(/|\s|\?) [NC]
+    RewriteRule ^(.*)$ https://fitsport.co.rs/$1 [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

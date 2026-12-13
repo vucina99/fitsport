@@ -1,0 +1,14 @@
+# Hosting where the whole project sits in the web root (Hostinger public_html):
+# every request is served from public/, so the site answers on https://fitsport.co.rs/
+# and nothing outside public/ (vendor, composer.json, docs, .env) can be opened.
+# Where the web root already points at public/ this file is never read.
+
+# "/public" without a slash never reaches the rewrite below (Apache would add the slash
+# first), so it is answered here.
+<If "%{HTTP_HOST} =~ /^(www\.)?fitsport\.co\.rs$/i">
+    RedirectMatch 301 ^/public$ https://fitsport.co.rs/
+</If>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -190,14 +190,27 @@ class SeoGuidelinesTest extends PublicTestCase
     {
         // Apache rewrites run before Laravel; a second slash rule there would turn
         // "/old-url/" into a two-hop chain. The middleware handles slashes instead.
-        // The only redirects there move http:// and www. to the canonical host, path untouched.
+        // The only redirects there move http://, www. and /public/ to the canonical host,
+        // keeping the path below public/ as it is.
         $htaccess = (string) file_get_contents(public_path('.htaccess'));
 
         preg_match_all('/^\s*RewriteRule\b.*R=30\d.*$/m', $htaccess, $redirects);
-        $this->assertNotEmpty($redirects[0]);
+        $this->assertCount(3, $redirects[0]);
         foreach ($redirects[0] as $rule) {
-            $this->assertMatchesRegularExpression('#^\s*RewriteRule \^ https://fitsport\.co\.rs%\{REQUEST_URI\} \[L,R=301\]$#', $rule);
+            $this->assertMatchesRegularExpression('#^\s*RewriteRule \^\(\.\*\)\$ https://fitsport\.co\.rs/\$1 \[L,R=301\]$#', $rule);
         }
+    }
+
+    public function test_a_project_root_web_root_serves_only_public(): void
+    {
+        // Hostinger keeps the whole project in public_html: everything is served from public/
+        // and "/public/..." URLs (indexed before the fix) go to the clean address.
+        $root = (string) file_get_contents(base_path('.htaccess'));
+        $this->assertStringContainsString('RewriteRule ^(.*)$ public/$1 [L]', $root);
+        $this->assertStringContainsString('RedirectMatch 301 ^/public$ https://fitsport.co.rs/', $root);
+
+        $public = (string) file_get_contents(public_path('.htaccess'));
+        $this->assertStringContainsString('RewriteCond %{THE_REQUEST} ^[A-Z]+\s/public(/|\s|\?) [NC]', $public);
     }
 
     public function test_only_the_live_domain_is_sent_to_the_canonical_https_host(): void
