@@ -61,6 +61,31 @@ class GoogleTagManagerTest extends PublicTestCase
         $this->assertStringNotContainsString('googletagmanager.com', $html);
     }
 
+    public function test_the_container_is_on_by_default_in_production_only(): void
+    {
+        $backup = [$_SERVER, $_ENV];
+
+        try {
+            unset($_SERVER['GTM_ID'], $_ENV['GTM_ID']);
+            putenv('GTM_ID');
+
+            foreach (['production' => 'GTM-K599PR5R', 'local' => null, 'testing' => null] as $environment => $expected) {
+                $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = $environment;
+                $config = require config_path('services.php');
+                $this->assertSame($expected, $config['google_tag_manager']['id'], $environment);
+            }
+
+            // GTM_ID in .env wins, and an empty value turns it off on the live site too.
+            $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = 'production';
+            $_SERVER['GTM_ID'] = $_ENV['GTM_ID'] = 'GTM-OTHER1';
+            $this->assertSame('GTM-OTHER1', (require config_path('services.php'))['google_tag_manager']['id']);
+            $_SERVER['GTM_ID'] = $_ENV['GTM_ID'] = '';
+            $this->assertEmpty((require config_path('services.php'))['google_tag_manager']['id']);
+        } finally {
+            [$_SERVER, $_ENV] = $backup;
+        }
+    }
+
     public function test_the_head_reads_the_same_consent_cookie_version_as_the_banner(): void
     {
         preg_match('/export const CONSENT_VERSION = (\d+);/', (string) file_get_contents(resource_path('js/lib/consent.ts')), $version);

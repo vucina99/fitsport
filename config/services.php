@@ -28,9 +28,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Container id (GTM-XXXX). Empty: no Tag Manager (local development and tests).
+    // Container id (GTM-XXXX). On by default in production only, so local development and
+    // tests never send data; GTM_ID overrides it (an empty value turns it off).
     'google_tag_manager' => [
-        'id' => env('GTM_ID'),
+        'id' => env('GTM_ID', env('APP_ENV') === 'production' ? 'GTM-K599PR5R' : null),
     ],
 
     'anthropic' => [
