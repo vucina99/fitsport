@@ -208,6 +208,9 @@ class SeoGuidelinesTest extends PublicTestCase
         $root = (string) file_get_contents(base_path('.htaccess'));
         $this->assertStringContainsString('RewriteRule ^(.*)$ public/$1 [L]', $root);
         $this->assertStringContainsString('RedirectMatch 301 ^/public$ https://fitsport.co.rs/', $root);
+        $this->assertStringContainsString('RewriteRule ^public$ https://fitsport.co.rs/ [L,R=301]', $root);
+        // Hostinger's LiteSpeed ignores <If> blocks, so nothing may depend on one.
+        $this->assertStringNotContainsString('<If ', $root);
 
         $public = (string) file_get_contents(public_path('.htaccess'));
         $this->assertStringContainsString('RewriteCond %{THE_REQUEST} ^[A-Z]+\s/public(/|\s|\?) [NC]', $public);

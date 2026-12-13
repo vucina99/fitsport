@@ -52,9 +52,15 @@ The migration `2026_12_03_100000_move_site_content_to_code` (first deploy after 
 
 ## Processes
 - Web server document root: `public/`. Apache `.htaccess` already redirects trailing slashes; the app also handles them.
-- Queue worker (mails, translation drafts): `php artisan queue:work --tries=3 --max-time=3600` under Supervisor/systemd.
-- SSR server: `php artisan inertia:start-ssr` (or `node bootstrap/ssr/ssr.js`) under Supervisor; restart it after every deploy (`php artisan inertia:stop-ssr`). If it is down, pages still render client side and the SEO head is still server-rendered by Blade.
-- Scheduler: cron `* * * * * php /path/artisan schedule:run` (daily retention pruning, weekly failed-job cleanup).
+- Scheduler: cron `* * * * * php /path/artisan schedule:run`. Every minute it empties the mail queue (`queue:work --stop-when-empty`), daily it prunes old messages and complaints, weekly it cleans failed jobs. Without this cron the form notifications are never sent (the messages are still saved in the admin).
+- SSR server (VPS only): `php artisan inertia:start-ssr` under Supervisor, restarted after every deploy (`php artisan inertia:stop-ssr`), with `INERTIA_SSR_ENABLED=true`. Without it pages render in the browser; the SEO head (title, description, canonical, hreflang, structured data) is still server-rendered by Blade.
+- On a VPS a permanent worker can replace the scheduled one: `php artisan queue:work --tries=3 --max-time=3600` under Supervisor/systemd.
+
+### Hostinger shared hosting (current)
+- No long-running processes: `INERTIA_SSR_ENABLED=false`, and the queue is emptied by the scheduler.
+- hPanel → Advanced → Cron Jobs, every minute: `/usr/bin/php /home/u285099598/domains/fitsport.co.rs/public_html/artisan schedule:run` (check the exact path in the File Manager).
+- SMTP: `MAIL_HOST=smtp.hostinger.com`, `MAIL_PORT=465`, `MAIL_SCHEME=smtps`, user and password of the mailbox from hPanel → Emails.
+- After changing `.env` run `php artisan config:cache` (or delete `bootstrap/cache/config.php`).
 
 ## Domain and redirects
 - Hostinger (shared hosting): the project sits in `public_html`, so the web root is the project root, not `public/`. The `.htaccess` in the project root serves everything from `public/`: the site answers on `https://fitsport.co.rs/` and project files (`vendor`, `composer.json`, docs, `.env`) are not reachable. Old `/public/...` URLs get a 301 to the clean address. Upload that root `.htaccess` together with the rest, and purge the Hostinger CDN cache after changing it. On a host where the web root can point at `public/`, set it there; the root `.htaccess` is then never read.
