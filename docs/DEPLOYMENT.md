@@ -7,20 +7,22 @@
 - Redis is optional. When available set `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`, `SESSION_DRIVER=redis`.
 
 ## Environment (`.env`)
-Copy `.env.example` and set at least:
+`.env.production` in the project root (not in git) is the ready production file: upload it to the server as `.env` and fill in the values marked TODO (database, SMTP, first admin). It sets at least:
 
 | Key | Value |
 |---|---|
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
 | `APP_KEY` | `php artisan key:generate` (once, keep it stable: IP hashes depend on it) |
-| `APP_URL` | `https://www.fitsport.co.rs` (canonical host, HTTPS is forced in production) |
+| `APP_URL` | `https://fitsport.co.rs` (canonical host without www, HTTPS is forced in production) |
 | `DB_*` | MySQL credentials (never commit them) |
 | `MAIL_*`, `MAIL_FROM_ADDRESS` | real SMTP account |
 | `FITSPORT_COMPLAINT_EMAIL`, `FITSPORT_CONTACT_EMAIL` | where notifications go |
 | `FITSPORT_SHOW_DEMO` | `false` in production |
 | `FITSPORT_ENGLISH_APPROVED` | `true` once the English copy in `resources/content` has been reviewed; until then English pages stay noindex |
 | `SEO_ALLOW_INDEXING` | `true` only on the live domain, `false` on staging |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `LOG_LEVEL` | `warning` (with `LOG_STACK=daily`) |
 | `INERTIA_SSR_ENABLED` | `true` |
 | `TRANSLATION_PROVIDER` | `null` (manual) or `anthropic` with `ANTHROPIC_API_KEY` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | only for the first `db:seed`, remove afterwards |
@@ -35,6 +37,8 @@ php artisan storage:link
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 The site's content (clubs, prices, timetable, FAQ, gallery, page copy, redirects) lives in `resources/content` and ships with the code: a deploy is all it takes to change it. Only news, messages, complaints and user accounts live in the database.
+
+Do not upload `public/hot` (it exists only while `npm run dev` runs locally; on the server it makes every page load scripts from a dev server that is not there), the local `.env`, `node_modules` or `storage/logs`. If you upload files by FTP instead of git, build locally with `npm run build` first and upload `public/build` and `bootstrap/ssr`.
 
 ## Every deploy
 ```bash
@@ -53,9 +57,9 @@ The migration `2026_12_03_100000_move_site_content_to_code` (first deploy after 
 - Scheduler: cron `* * * * * php /path/artisan schedule:run` (daily retention pruning, weekly failed-job cleanup).
 
 ## Domain and redirects
-- Choose one canonical host (`https://www.fitsport.co.rs`) and 301 the apex `fitsport.co.rs` and `http://` to it at the web server or CDN.
+- The canonical host is `https://fitsport.co.rs` (without www). `public/.htaccess` sends `www.fitsport.co.rs` and `http://` there with a single 301. On nginx do the same in the server block. The old site used www, so its indexed URLs reach the new pages through this redirect.
 - Old URLs: the old site used the same Serbian slugs, so only `/politika-kolacica` needs a redirect; it and the later ones are in `resources/content/redirects.php`. `/api/treninzi` answers 410.
-- After launch submit `https://www.fitsport.co.rs/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and inspect the home page and the Big Fashion page with URL Inspection.
+- After launch submit `https://fitsport.co.rs/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and inspect the home page and the Big Fashion page with URL Inspection.
 
 ## Performance
 Measured locally on 2026-11-22 with Playwright (Pixel 7 profile, 4x CPU slowdown, ~1.6 Mbit/s and 150 ms latency, gzip enabled): LCP 1.9 to 2.5 s, CLS 0.00 on home, Big Fashion, pricing and schedule. These are lab numbers, not field data; check PageSpeed Insights and the Search Console Core Web Vitals report after launch.
@@ -64,17 +68,7 @@ The numbers depend on the web server doing two things:
 - Compress text responses (gzip or Brotli) for HTML, CSS, JS, JSON, SVG and XML. Without it the public CSS is 213 KB instead of about 33 KB.
 - Serve `/build/*` (hashed file names) with `Cache-Control: public, max-age=31536000, immutable`.
 
-Apache example (`public/.htaccess` or vhost):
-```apache
-<IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml application/xml
-</IfModule>
-<IfModule mod_headers.c>
-    <LocationMatch "^/build/">
-        Header set Cache-Control "public, max-age=31536000, immutable"
-    </LocationMatch>
-</IfModule>
-```
+On Apache both are already in `public/.htaccess` (they need `mod_deflate`, `mod_headers` and `mod_setenvif`, which are on by default on most hosts). On nginx enable `gzip` for those types and add a `location /build/` block with the same `Cache-Control` header.
 Also enable OPcache in PHP-FPM (`opcache.enable=1`, `opcache.validate_timestamps=0` in production, reset on deploy).
 
 What the app already does: SSR HTML, the two needed font files preloaded, admin-only Bootstrap components kept out of the public CSS, lazy-loaded page chunks and below-the-fold images, width/height on images.

@@ -190,9 +190,24 @@ class SeoGuidelinesTest extends PublicTestCase
     {
         // Apache rewrites run before Laravel; a second slash rule there would turn
         // "/old-url/" into a two-hop chain. The middleware handles slashes instead.
+        // The only redirects there move http:// and www. to the canonical host, path untouched.
         $htaccess = (string) file_get_contents(public_path('.htaccess'));
 
-        $this->assertDoesNotMatchRegularExpression('/^\s*RewriteRule\b.*R=30[18]/m', $htaccess);
+        preg_match_all('/^\s*RewriteRule\b.*R=30\d.*$/m', $htaccess, $redirects);
+        $this->assertNotEmpty($redirects[0]);
+        foreach ($redirects[0] as $rule) {
+            $this->assertMatchesRegularExpression('#^\s*RewriteRule \^ https://fitsport\.co\.rs%\{REQUEST_URI\} \[L,R=301\]$#', $rule);
+        }
+    }
+
+    public function test_only_the_live_domain_is_sent_to_the_canonical_https_host(): void
+    {
+        $htaccess = (string) file_get_contents(public_path('.htaccess'));
+
+        $this->assertStringContainsString('RewriteCond %{HTTP_HOST} ^www\.fitsport\.co\.rs$ [NC]', $htaccess);
+        $this->assertStringContainsString('RewriteCond %{HTTP_HOST} ^fitsport\.co\.rs$ [NC]', $htaccess);
+        // Behind a TLS-terminating proxy the scheme check must not loop.
+        $this->assertStringContainsString('RewriteCond %{HTTP:X-Forwarded-Proto} !=https', $htaccess);
     }
 
     public function test_admin_paths_with_a_trailing_slash_are_normalized_too(): void

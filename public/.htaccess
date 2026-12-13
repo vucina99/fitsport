@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # One canonical host: http:// and www. go to https://fitsport.co.rs in a single 301.
+    # Only the live domain is matched, so local and staging hosts are untouched.
+    RewriteCond %{HTTP_HOST} ^www\.fitsport\.co\.rs$ [NC]
+    RewriteRule ^ https://fitsport.co.rs%{REQUEST_URI} [L,R=301]
+    RewriteCond %{HTTP_HOST} ^fitsport\.co\.rs$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://fitsport.co.rs%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -20,4 +29,17 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Compress text responses (the public CSS is ~213 KB raw, ~33 KB gzipped).
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml application/manifest+json
+</IfModule>
+
+# Built assets have hashed file names: cache them for a year.
+<IfModule mod_headers.c>
+    <IfModule mod_setenvif.c>
+        SetEnvIf Request_URI "^/build/" FITSPORT_BUILD_ASSET
+        Header set Cache-Control "public, max-age=31536000, immutable" env=FITSPORT_BUILD_ASSET
+    </IfModule>
 </IfModule>
