@@ -8,6 +8,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#183642">
+    @if ($siteVerification = config('seo.google_site_verification'))
+        <meta name="google-site-verification" content="{{ $siteVerification }}">
+    @endif
     {{-- Google Tag Manager: the one place it is printed; never on admin pages. --}}
     @if (($gtmId = config('services.google_tag_manager.id')) && ! request()->is('admin', 'admin/*'))
         @include('partials.google-tag-manager', ['gtmId' => $gtmId])

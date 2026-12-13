@@ -18,6 +18,9 @@ return [
 
     'site_name' => env('SEO_SITE_NAME', 'Fit Sport Pančevo'),
 
+    // Google Search Console ownership (HTML tag method). The token is public; empty turns it off.
+    'google_site_verification' => env('GOOGLE_SITE_VERIFICATION', '5-Pp90AeGkzb1xTtxVupsj5bHEXG7En37VpI23bSi8Y'),
+
     /*
     | <lastmod> in the sitemap for the pages and clubs in resources/content (Y-m-d).
     | Move it forward when their text, prices or photos really change: Google only
