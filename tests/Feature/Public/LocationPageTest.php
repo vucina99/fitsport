@@ -169,7 +169,7 @@ class LocationPageTest extends PublicTestCase
         // FitPass shows as its own card; the group class note stays a plain note.
         $this->assertSame('fitpass', $day['noteKind']);
         // PriceList.vue shows the FitPass app icon on that card.
-        $this->assertFileExists(public_path('img/fitpass/fitpass-app-icon.png'));
+        $this->assertFileExists(public_path('img/fitpass/fitpass-app-icon-120.webp'));
         $this->assertSame('info', $group['noteKind']);
         $this->assertStringNotContainsString('MMA', json_encode($props['location'], JSON_UNESCAPED_UNICODE));
 

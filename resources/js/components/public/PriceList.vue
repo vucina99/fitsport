@@ -23,7 +23,7 @@
             >
                 <!-- The official FitPass app icon (App Store, 04.12.2026). -->
                 <img
-                    src="/img/fitpass/fitpass-app-icon.png"
+                    src="/img/fitpass/fitpass-app-icon-120.webp"
                     alt="FitPass"
                     class="fs-fitpass-card__logo"
                     width="40"

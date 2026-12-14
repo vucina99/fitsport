@@ -299,7 +299,7 @@ describe('OnePass page', () => {
         expect(panel.find('.fs-opphone__qr svg path').attributes('d')).toMatch(/^M0 0h1v1h-1z/);
         // The app screen carries the GoFitness logo, not the name in plain text.
         const logo = panel.get('img.fs-opphone__app');
-        expect(logo.attributes('src')).toBe('/img/partneri/GoFitness.png');
+        expect(logo.attributes('src')).toBe('/img/partneri/GoFitness-360.webp');
         expect(logo.attributes('alt')).toBe('');
         expect(wrapper.find('button.fs-btn--dark').exists()).toBe(false);
     });
@@ -512,7 +512,7 @@ describe('PriceList with One Pass', () => {
         expect(yes.find('.fs-pricegroup__note').exists()).toBe(false);
         const card = yes.find('.fs-fitpass-card');
         const logo = card.find('img.fs-fitpass-card__logo');
-        expect(logo.attributes('src')).toBe('/img/fitpass/fitpass-app-icon.png');
+        expect(logo.attributes('src')).toBe('/img/fitpass/fitpass-app-icon-120.webp');
         expect(logo.attributes('alt')).toBe('FitPass');
         // Only the sentence, no separate heading.
         expect(card.find('strong').exists()).toBe(false);

@@ -12,4 +12,57 @@
 @import 'bootstrap/scss/forms';
 @import 'bootstrap/scss/transitions';
 @import 'bootstrap/scss/helpers';
+
+// The utility API would print ~80 KB of classes the templates never use, all of it in the
+// render-blocking stylesheet. Keep only the utility groups the Vue/Blade templates use, and
+// only padding-top with breakpoint variants (pt-lg-*). Need another group or a responsive
+// variant? Add its key from bootstrap/scss/_utilities.scss here.
+$fs-used-utilities: (
+    'align',
+    'display',
+    'border',
+    'border-top',
+    'border-bottom',
+    'border-start',
+    'border-color',
+    'border-width',
+    'width',
+    'flex-wrap',
+    'justify-content',
+    'align-items',
+    'margin-top',
+    'margin-end',
+    'margin-bottom',
+    'margin-start',
+    'padding-top',
+    'gap',
+    'font-weight',
+    'text-align',
+    'text-transform',
+    'white-space',
+    'word-wrap',
+    'color',
+    'visibility'
+);
+$fs-responsive-utilities: ('padding-top');
+$fs-utilities: ();
+
+@each $key, $utility in $utilities {
+    @if index($fs-used-utilities, $key) {
+        $fs-utilities: map-merge(
+            $fs-utilities,
+            (
+                $key: map-merge(
+                        $utility,
+                        (
+                            responsive: index($fs-responsive-utilities, $key) != null,
+                        )
+                    ),
+            )
+        );
+    }
+}
+
+$utilities: $fs-utilities;
+
 @import 'bootstrap/scss/utilities/api';

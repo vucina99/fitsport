@@ -141,10 +141,10 @@
                             <div class="fs-opphone__screen">
                                 <img
                                     class="fs-opphone__app"
-                                    src="/img/partneri/GoFitness.png"
+                                    src="/img/partneri/GoFitness-360.webp"
                                     alt=""
-                                    width="805"
-                                    height="132"
+                                    width="360"
+                                    height="59"
                                     loading="lazy"
                                     decoding="async"
                                 />
