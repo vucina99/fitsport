@@ -100,7 +100,7 @@ return [
         'choose' => 'Izaberi prodavnicu za svoj telefon',
         'ios_small' => 'Preuzmi sa',
         'ios' => 'App Store',
-        'android_small' => 'Nabavi na',
+        'android_small' => 'Preuzmi sa',
         'android' => 'Google Play',
         'ios_label' => 'Preuzmi aplikaciju GoFitness sa App Store-a, otvara se u novom tabu',
         'android_label' => 'Preuzmi aplikaciju GoFitness sa Google Play prodavnice, otvara se u novom tabu',
