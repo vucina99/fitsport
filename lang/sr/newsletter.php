@@ -6,7 +6,7 @@ return [
         'subject' => 'Potvrdi prijavu na Fit Sport novosti',
         'preheader' => 'Još jedan klik i stižu ti obaveštenja o novostima iz naših teretana.',
         'title' => 'Potvrdi svoju prijavu',
-        'body' => 'Neko, verovatno ti, prijavio je ovu adresu za obaveštenja o novostima sa sajta Fit Sport Pančevo. Klikni na dugme da potvrdiš prijavu.',
+        'body' => 'Primili smo zahtev za prijavu ove adrese na FIT SPORT Pančevo novosti. Potvrdi prijavu klikom na dugme ispod.',
         'button' => 'Potvrđujem prijavu',
         'expires' => 'Link važi :days dana.',
         'ignore' => 'Ako se nisi ti prijavio, samo zanemari ovaj mejl. Bez potvrde ti nećemo slati ništa.',

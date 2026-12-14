@@ -6,7 +6,7 @@ return [
         'subject' => 'Confirm your Fit Sport news subscription',
         'preheader' => 'One more click and you will hear about news from our gyms.',
         'title' => 'Confirm your subscription',
-        'body' => 'Someone, most likely you, signed this address up for news updates from the Fit Sport Pančevo website. Click the button to confirm.',
+        'body' => 'We received a request to subscribe this address to FIT SPORT Pančevo news. Confirm your subscription by clicking the button below.',
         'button' => 'Confirm subscription',
         'expires' => 'The link is valid for :days days.',
         'ignore' => 'If this was not you, just ignore this e-mail. Without confirmation we will not send you anything.',
