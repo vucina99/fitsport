@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LocationController;
 use App\Http\Controllers\Public\NewsController;
+use App\Http\Controllers\Public\NewsletterController;
 use App\Http\Controllers\Public\OnePassController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PartnerController;
@@ -60,6 +61,16 @@ foreach (LocalizedRoutes::LOCALES as $locale) {
             Route::post($slug('feedback'), [FeedbackController::class, 'store'])
                 ->middleware('throttle:public-forms')
                 ->name('feedback.store');
+            Route::post($slug('newsletter'), [NewsletterController::class, 'store'])
+                ->middleware('throttle:public-forms')
+                ->name('newsletter');
+            Route::get($slug('newsletter.confirm'), [NewsletterController::class, 'confirm'])
+                ->middleware('throttle:newsletter-links')
+                ->name('newsletter.confirm');
+            // POST also answers one-click unsubscribe from mail apps (RFC 8058), so it is exempt from CSRF.
+            Route::match(['get', 'post'], $slug('newsletter.unsubscribe'), [NewsletterController::class, 'unsubscribe'])
+                ->middleware('throttle:newsletter-links')
+                ->name('newsletter.unsubscribe');
             Route::get($slug('privacy'), [PageController::class, 'legal'])->defaults('pageKey', 'privacy')->name('privacy');
             Route::get($slug('cookies'), [PageController::class, 'legal'])->defaults('pageKey', 'cookies')->name('cookies');
         });

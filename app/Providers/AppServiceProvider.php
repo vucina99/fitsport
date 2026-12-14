@@ -7,6 +7,7 @@ use App\Contracts\TranslationProvider;
 use App\Models\Complaint;
 use App\Models\ContactMessage;
 use App\Models\Media;
+use App\Models\NewsletterSubscriber;
 use App\Models\NewsPost;
 use App\Models\User;
 use App\Observers\RichTextObserver;
@@ -79,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Media::class, ContentPolicy::class);
         Gate::policy(Complaint::class, InboxPolicy::class);
         Gate::policy(ContactMessage::class, InboxPolicy::class);
+        Gate::policy(NewsletterSubscriber::class, InboxPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
 
         // Use as `can:access-admin` middleware on every /admin route.

@@ -287,7 +287,7 @@ return [
             'en' => 'How Fit Sport collects, uses and stores the personal data of website visitors, and what rights you have.',
         ],
         'body' => [
-            'sr' => '<p>Ova politika privatnosti objašnjava kako obrađujemo podatke o ličnosti kada koristiš sajt fitsport.co.rs. Doneta je u skladu sa Zakonom o zaštiti podataka o ličnosti ("Službeni glasnik RS", br. 87/2018, u daljem tekstu: ZZPL) i Zakonom o elektronskim komunikacijama. Poslednja izmena: 12. decembar 2026.</p>'
+            'sr' => '<p>Ova politika privatnosti objašnjava kako obrađujemo podatke o ličnosti kada koristiš sajt fitsport.co.rs. Doneta je u skladu sa Zakonom o zaštiti podataka o ličnosti ("Službeni glasnik RS", br. 87/2018, u daljem tekstu: ZZPL) i Zakonom o elektronskim komunikacijama. Poslednja izmena: 14. decembar 2026.</p>'
                 .'<h2>1. Rukovalac podacima</h2>'
                 .'<p>Rukovalac je Fit Sport, Miloša Obrenovića 12, lokal 23 (TC Big Fashion), 26000 Pančevo. Za sva pitanja o obradi podataka i za ostvarivanje prava piši na <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a> ili pozovi +381 13 332 303.</p>'
                 .'<h2>2. Koje podatke obrađujemo i zašto</h2>'
@@ -301,6 +301,11 @@ return [
                 .'<li><strong>Svrha:</strong> da razmotrimo prijavu, odgovorimo ti i unapredimo uslugu.</li>'
                 .'<li><strong>Pravni osnov:</strong> legitimni interes da rešavamo primedbe članova i posetilaca (član 12. stav 1. tačka 6) ZZPL), a kada prijava predstavlja reklamaciju potrošača, i ispunjenje zakonske obaveze iz Zakona o zaštiti potrošača (član 12. stav 1. tačka 3) ZZPL).</li>'
                 .'<li><strong>Rok čuvanja:</strong> 36 meseci od rešavanja prijave, ili duže ako to nalaže zakon.</li></ul>'
+                .'<h3>Newsletter (obaveštenja o novostima)</h3>'
+                .'<ul><li><strong>Podaci:</strong> e-mail adresa, jezik sajta na kome si se prijavio, vreme prijave, potvrde i odjave.</li>'
+                .'<li><strong>Svrha:</strong> da ti pošaljemo kratko obaveštenje kada na sajtu objavimo novu vest. Prijava postaje aktivna tek kada potvrdiš adresu klikom na link iz mejla.</li>'
+                .'<li><strong>Pravni osnov:</strong> tvoj pristanak (član 12. stav 1. tačka 1) ZZPL), koji u svakom trenutku povlačiš linkom za odjavu na dnu svakog mejla.</li>'
+                .'<li><strong>Rok čuvanja:</strong> dok se ne odjaviš. Nepotvrđene prijave brišemo posle 7 dana, a adrese posle odjave u roku od 30 dana.</li></ul>'
                 .'<h3>Zaštita sajta i formi</h3>'
                 .'<ul><li><strong>Podaci:</strong> IP adresa, koju ne čuvamo u izvornom obliku, već samo kao jednosmerni kriptografski otisak, i podaci o vremenu slanja forme.</li>'
                 .'<li><strong>Svrha:</strong> sprečavanje zloupotrebe formi, automatskih poruka i napada na sajt.</li>'
@@ -340,7 +345,7 @@ return [
                 .'<p>Ne donosimo odluke isključivo na osnovu automatizovane obrade, uključujući profilisanje, koje bi proizvele pravne posledice po tebe.</p>'
                 .'<h2>9. Izmene politike</h2>'
                 .'<p>Ovu politiku možemo izmeniti kada se promeni način rada sajta ili propisi. Važeća verzija uvek je objavljena na ovoj stranici, sa datumom poslednje izmene na vrhu.</p>',
-            'en' => '<p>This privacy policy explains how we process personal data when you use the fitsport.co.rs website. It has been adopted in accordance with the Serbian Personal Data Protection Act (Official Gazette of RS, No. 87/2018, the "PDPA") and the Electronic Communications Act. Last updated: 12 December 2026.</p>'
+            'en' => '<p>This privacy policy explains how we process personal data when you use the fitsport.co.rs website. It has been adopted in accordance with the Serbian Personal Data Protection Act (Official Gazette of RS, No. 87/2018, the "PDPA") and the Electronic Communications Act. Last updated: 14 December 2026.</p>'
                 .'<h2>1. Data controller</h2>'
                 .'<p>The controller is Fit Sport, Miloša Obrenovića 12, unit 23 (Big Fashion centre), 26000 Pančevo, Serbia. For any question about data processing or to exercise your rights, email <a href="mailto:kontakt@fitsport.co.rs">kontakt@fitsport.co.rs</a> or call +381 13 332 303.</p>'
                 .'<h2>2. What data we process and why</h2>'
@@ -354,6 +359,11 @@ return [
                 .'<li><strong>Purpose:</strong> to review your report, reply to you and improve our service.</li>'
                 .'<li><strong>Legal basis:</strong> our legitimate interest in resolving complaints and remarks from members and visitors (Article 12(1)(6) PDPA) and, where the report is a consumer complaint, compliance with a legal obligation under the Consumer Protection Act (Article 12(1)(3) PDPA).</li>'
                 .'<li><strong>Retention:</strong> 36 months after the report is resolved, or longer where the law requires it.</li></ul>'
+                .'<h3>Newsletter (news updates)</h3>'
+                .'<ul><li><strong>Data:</strong> your email address, the language of the site you signed up on, and when you subscribed, confirmed and unsubscribed.</li>'
+                .'<li><strong>Purpose:</strong> to send you a short note when we publish a new story on the website. The subscription only starts once you confirm your address through the link in our email.</li>'
+                .'<li><strong>Legal basis:</strong> your consent (Article 12(1)(1) PDPA), which you can withdraw at any time through the unsubscribe link at the bottom of every email.</li>'
+                .'<li><strong>Retention:</strong> until you unsubscribe. Unconfirmed sign-ups are deleted after 7 days and addresses are deleted within 30 days of unsubscribing.</li></ul>'
                 .'<h3>Website and form security</h3>'
                 .'<ul><li><strong>Data:</strong> your IP address, which we do not store in its original form but only as a one-way cryptographic fingerprint, and data on when the form was sent.</li>'
                 .'<li><strong>Purpose:</strong> preventing form abuse, automated messages and attacks on the website.</li>'

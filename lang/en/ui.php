@@ -431,6 +431,33 @@ return [
         'demo_note' => 'Posts marked DEMO are sample content, not real Fit Sport announcements.',
     ],
 
+    'newsletter' => [
+        'title' => 'Newsletter',
+        'text' => 'Sign up for our newsletter and be the first to hear about new offers, changes in how we operate and everything happening at Fit Sport. We only write with important news, and unsubscribing takes one click.',
+        'email' => 'Your e-mail address',
+        'button' => 'Subscribe',
+        'sending' => 'Sending...',
+        'consent' => 'I agree that Fit Sport may use my e-mail address only to tell me about news.',
+        'errors' => [
+            'consent' => 'We need your consent to subscribe you.',
+        ],
+        'success_title' => 'Check your inbox',
+        'success_text' => 'We have sent you an e-mail with a confirmation link. Your subscription starts once you click it.',
+        'another' => 'Use another address',
+        'pages' => [
+            'confirmed_title' => 'Subscription confirmed',
+            'confirmed_text' => 'From now on we will let you know about every new story on the site. The unsubscribe link is at the bottom of every e-mail.',
+            'invalid_title' => 'This link is no longer valid',
+            'invalid_text' => 'The link has expired or the address has since been unsubscribed. Sign up again on the news page and we will send you a new one.',
+            'unsubscribe_title' => 'Unsubscribe from the newsletter',
+            'unsubscribe_text' => 'Do you want to stop receiving news updates from the site?',
+            'unsubscribe_button' => 'Yes, unsubscribe me',
+            'unsubscribed_title' => 'You have been unsubscribed',
+            'unsubscribed_text' => 'We will not e-mail you about news any more. If you change your mind, you can sign up again on the news page.',
+            'to_news' => 'Go to news',
+        ],
+    ],
+
     'gallery' => [
         'empty' => 'Photos of the space are coming soon. Until then, come and see it in person.',
         'open' => 'Enlarge photo',

@@ -432,6 +432,33 @@ return [
         'demo_note' => 'Objave označene oznakom DEMO su primer sadržaja i nisu stvarna obaveštenja Fit Sporta.',
     ],
 
+    'newsletter' => [
+        'title' => 'Newsletter',
+        'text' => 'Prijavi se na naš newsletter i saznaj prvi za nove akcije, promene u radu i sva aktuelna dešavanja unutar Fit Sporta. Javljamo se sa važnim informacijama, a odjava je na jedan klik.',
+        'email' => 'Tvoja mejl adresa',
+        'button' => 'Prijavi me',
+        'sending' => 'Šaljem...',
+        'consent' => 'Slažem se da Fit Sport koristi moju mejl adresu samo za obaveštenja o novostima.',
+        'errors' => [
+            'consent' => 'Za prijavu je potrebna tvoja saglasnost.',
+        ],
+        'success_title' => 'Proveri svoj inbox',
+        'success_text' => 'Poslali smo ti mejl sa linkom za potvrdu. Prijava je aktivna kada klikneš na njega.',
+        'another' => 'Prijavi drugu adresu',
+        'pages' => [
+            'confirmed_title' => 'Prijava je potvrđena',
+            'confirmed_text' => 'Od sada ti javljamo svaku novu vest sa sajta. Link za odjavu je na dnu svakog mejla.',
+            'invalid_title' => 'Link više ne važi',
+            'invalid_text' => 'Link je istekao ili je adresa u međuvremenu odjavljena. Prijavi se ponovo na stranici sa novostima i poslaćemo ti novi.',
+            'unsubscribe_title' => 'Odjava sa newslettera',
+            'unsubscribe_text' => 'Želiš da ti više ne šaljemo obaveštenja o novostima sa sajta?',
+            'unsubscribe_button' => 'Da, odjavi me',
+            'unsubscribed_title' => 'Odjava je uspela',
+            'unsubscribed_text' => 'Više ti nećemo slati mejlove o novostima. Ako se predomisliš, prijava je uvek na stranici sa novostima.',
+            'to_news' => 'Idi na novosti',
+        ],
+    ],
+
     'gallery' => [
         'empty' => 'Fotografije prostora stižu uskoro. Do tada nas poseti uživo.',
         'open' => 'Uvećaj fotografiju',

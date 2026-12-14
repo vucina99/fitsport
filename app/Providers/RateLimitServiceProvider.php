@@ -20,6 +20,9 @@ class RateLimitServiceProvider extends ServiceProvider
             Limit::perHour((int) config('fitsport.rate_limits.forms_per_hour', 12))->by('form-hour:'.$request->ip()),
         ]);
 
+        // Newsletter confirm/unsubscribe links: generous for people, a wall for token guessing.
+        RateLimiter::for('newsletter-links', fn (Request $request) => Limit::perMinute(20)->by('newsletter:'.$request->ip()));
+
         // Admin login: per email+IP and per IP, so one address cannot be hammered.
         RateLimiter::for('admin-login', fn (Request $request) => [
             Limit::perMinute(5)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip()),

@@ -37,6 +37,10 @@ final class LocalizedRoutes
         'feedback' => ['sr' => 'zalbe-i-sugestije', 'en' => 'feedback'],
         'privacy' => ['sr' => 'politika-privatnosti', 'en' => 'privacy-policy'],
         'cookies' => ['sr' => 'kolacici', 'en' => 'cookies'],
+        // Newsletter: the sign-up form posts here; the links in the e-mails open the other two.
+        'newsletter' => ['sr' => 'newsletter', 'en' => 'newsletter'],
+        'newsletter.confirm' => ['sr' => 'newsletter/potvrda/{token}', 'en' => 'newsletter/confirm/{token}'],
+        'newsletter.unsubscribe' => ['sr' => 'newsletter/odjava/{token}', 'en' => 'newsletter/unsubscribe/{token}'],
     ];
 
     /** Pages with their own copy and SEO in resources/content/pages.php. */

@@ -56,6 +56,26 @@ describe('News listing', () => {
 
         expect(wrapper.text()).toContain('news.empty');
         expect(wrapper.find('nav.fs-pager').exists()).toBe(false);
+        expect(wrapper.find('.fs-newsletter').exists()).toBe(true);
+    });
+
+    it('closes with the orange newsletter band, on every page of the list', () => {
+        const first = mountPage(News, {
+            props: { page: pagePayload(), posts: [post(1), post(2)] },
+        });
+        const band = first.element.lastElementChild;
+        expect(band?.classList.contains('fs-newsletter')).toBe(true);
+        expect(band?.classList.contains('fs-ctaband')).toBe(true);
+        expect(first.findAll('.fs-ctaband')).toHaveLength(1);
+
+        const later = mountPage(News, {
+            props: {
+                page: pagePayload(),
+                posts: [post(4)],
+                pagination: { current: 2, last: 2, prev: '/novosti', next: null },
+            },
+        });
+        expect(later.find('.fs-newsletter').exists()).toBe(true);
     });
 });
 

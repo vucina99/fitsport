@@ -4,10 +4,11 @@ use App\Http\Controllers\Admin\ComplaintController;
 use App\Http\Controllers\Admin\ComplaintWorkflowController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\NewsController;
+use App\Http\Controllers\Admin\NewsletterSubscriberController;
 use Illuminate\Support\Facades\Route;
 
 // Loaded inside the authenticated admin group (prefix "admin", name "admin.").
-// News (with its cover photo), contact messages and complaints.
+// News (with its cover photo), contact messages, complaints and newsletter subscribers.
 
 Route::resource('news', NewsController::class)->except('show')->parameters(['news' => 'post']);
 
@@ -28,3 +29,7 @@ Route::prefix('complaints')->name('complaints.')->group(function () {
     Route::post('{complaint}/priority', [ComplaintWorkflowController::class, 'priority'])->name('priority');
     Route::post('{complaint}/assign', [ComplaintWorkflowController::class, 'assign'])->name('assign');
 });
+
+// Newsletter subscribers: list for staff, deletion for administrators.
+Route::get('newsletter', [NewsletterSubscriberController::class, 'index'])->name('newsletter.index');
+Route::delete('newsletter/{subscriber}', [NewsletterSubscriberController::class, 'destroy'])->name('newsletter.destroy');

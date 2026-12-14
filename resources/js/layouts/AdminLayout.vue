@@ -149,6 +149,7 @@ export default defineComponent({
                             badge: this.badges.complaints,
                             requires: 'useInbox',
                         },
+                        { label: 'Newsletter', route: 'admin.newsletter.index', requires: 'useInbox' },
                     ],
                 },
                 {

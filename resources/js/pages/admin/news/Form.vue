@@ -140,7 +140,8 @@
                                 <option value="published">Objavljeno</option>
                             </select>
                             <div id="status-help" class="form-text">
-                                Objava i zakazivanje su mogući tek kada je engleski prevod odobren.
+                                Objava i zakazivanje su mogući tek kada je engleski prevod odobren. Kada vest prvi put
+                                postane javno vidljiva, jednom se šalje pretplatnicima newslettera (demo vesti nikad).
                             </div>
                         </div>
                         <div>

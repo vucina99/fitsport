@@ -235,7 +235,7 @@
             </div>
         </section>
 
-        <CtaBand />
+        <NewsletterBand />
     </div>
 </template>
 
@@ -243,9 +243,9 @@
 import { Link } from '@inertiajs/vue3';
 import { defineComponent, type PropType } from 'vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
-import CtaBand from '@/components/public/CtaBand.vue';
 import MapLink from '@/components/public/MapLink.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
+import NewsletterBand from '@/components/public/NewsletterBand.vue';
 import OnePassBand from '@/components/public/OnePassBand.vue';
 import ProgramGrid from '@/components/public/ProgramGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
@@ -263,7 +263,7 @@ import type { SiteInfo, SiteLocation } from '@/types/models';
 
 export default defineComponent({
     name: 'HomePage',
-    components: { Link, ArrowIcon, CtaBand, MapLink, NewsCard, OnePassBand, ProgramGrid },
+    components: { Link, ArrowIcon, MapLink, NewsCard, NewsletterBand, OnePassBand, ProgramGrid },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },

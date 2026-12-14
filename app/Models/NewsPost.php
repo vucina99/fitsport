@@ -36,6 +36,7 @@ class NewsPost extends Model implements HasRichText
         return [
             'status' => NewsStatus::class,
             'published_at' => 'datetime',
+            'newsletter_sent_at' => 'datetime',
             'is_demo' => 'boolean',
             'is_indexable' => 'boolean',
         ];

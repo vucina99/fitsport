@@ -54,7 +54,14 @@ describe('AdminLayout navigation by role', () => {
         const wrapper = mountLayout('admin');
 
         // Everything else on the site changes through code (owner, 03.12.2026).
-        expect(navLabels(wrapper)).toEqual(['Kontrolna tabla', 'Poruke', 'Žalbe i sugestije', 'Novosti', 'Korisnici']);
+        expect(navLabels(wrapper)).toEqual([
+            'Kontrolna tabla',
+            'Poruke',
+            'Žalbe i sugestije',
+            'Newsletter',
+            'Novosti',
+            'Korisnici',
+        ]);
         expect(wrapper.findAll('.adm-side__group').map((g) => g.text())).toEqual([
             'Pregled',
             'Prijemno sanduče',
@@ -64,13 +71,19 @@ describe('AdminLayout navigation by role', () => {
     });
 
     it('hides users from editors', () => {
-        expect(navLabels(mountLayout('editor'))).toEqual(['Kontrolna tabla', 'Poruke', 'Žalbe i sugestije', 'Novosti']);
+        expect(navLabels(mountLayout('editor'))).toEqual([
+            'Kontrolna tabla',
+            'Poruke',
+            'Žalbe i sugestije',
+            'Newsletter',
+            'Novosti',
+        ]);
     });
 
     it('shows only the dashboard and the inbox to reception, with empty groups removed', () => {
         const wrapper = mountLayout('reception');
 
-        expect(navLabels(wrapper)).toEqual(['Kontrolna tabla', 'Poruke', 'Žalbe i sugestije']);
+        expect(navLabels(wrapper)).toEqual(['Kontrolna tabla', 'Poruke', 'Žalbe i sugestije', 'Newsletter']);
         expect(wrapper.findAll('.adm-side__group').map((g) => g.text())).toEqual(['Pregled', 'Prijemno sanduče']);
     });
 

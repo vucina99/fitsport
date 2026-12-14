@@ -28,6 +28,12 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
 
+        // One-click unsubscribe comes from mail apps without a session; the secret token is the proof.
+        $middleware->preventRequestForgery(except: [
+            'newsletter/odjava/*',
+            'en/newsletter/unsubscribe/*',
+        ]);
+
         $middleware->alias([
             'locale' => SetLocale::class,
             'admin' => EnsureUserIsAdmin::class,

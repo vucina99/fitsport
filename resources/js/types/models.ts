@@ -93,6 +93,8 @@ export interface SiteTracking {
 export interface FlashMessages {
     success?: string | null;
     error?: string | null;
+    /** Newsletter sign-up result: 'pending' means the confirmation e-mail is on its way. */
+    newsletter?: 'pending' | null;
 }
 
 export interface AdminUser {

@@ -60,6 +60,8 @@
                 <ContentPagination :pagination="pagination" />
             </div>
         </section>
+
+        <NewsletterBand />
     </div>
 </template>
 
@@ -70,6 +72,7 @@ import ContentPagination from '@/components/content/ContentPagination.vue';
 import EmptyState from '@/components/content/EmptyState.vue';
 import ArtFrame, { type ArtImage } from '@/components/public/ArtFrame.vue';
 import NewsCard from '@/components/public/NewsCard.vue';
+import NewsletterBand from '@/components/public/NewsletterBand.vue';
 import PageHead from '@/components/public/PageHead.vue';
 import ArrowIcon from '@/components/ui/ArrowIcon.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
@@ -77,7 +80,7 @@ import type { NewsItem, PagePayload, Pagination } from '@/types/content';
 
 export default defineComponent({
     name: 'NewsPage',
-    components: { Link, ArrowIcon, ArtFrame, ContentPagination, EmptyState, NewsCard, PageHead },
+    components: { Link, ArrowIcon, ArtFrame, ContentPagination, EmptyState, NewsCard, NewsletterBand, PageHead },
     layout: PublicLayout,
     props: {
         page: { type: Object as PropType<PagePayload>, required: true },

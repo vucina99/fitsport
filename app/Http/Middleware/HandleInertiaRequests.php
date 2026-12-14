@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $hasSession ? $request->session()->get('success') : null,
                 'error' => fn () => $hasSession ? $request->session()->get('error') : null,
+                'newsletter' => fn () => $hasSession ? $request->session()->get('newsletter') : null,
             ],
             'auth' => [
                 'user' => fn () => $hasSession ? $request->user()?->only(['id', 'name', 'email']) : null,
