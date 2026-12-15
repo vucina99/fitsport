@@ -99,12 +99,12 @@ return [
             'en' => ['Technogym equipment', 'Strength area', 'Free weights', 'Cardio area', 'Functional area', 'Group classes', 'Trial session by arrangement', 'Free parking'],
         ],
         'seo_title' => [
-            'sr' => 'Fit Sport Big Fashion | Teretana u TC Big Fashion, Pančevo',
-            'en' => 'Fit Sport Big Fashion | Gym at Big Fashion, Pančevo',
+            'sr' => 'Fit Sport Big Fashion | Teretana u Pančevu',
+            'en' => 'Fit Sport Big Fashion | Gym in Pančevo',
         ],
         'seo_description' => [
-            'sr' => 'Teretana od 1.000 m² u TC Big Fashion, Miloša Obrenovića 12 u Pančevu. Technogym sprave, grupni treninzi i besplatan parking. Radimo svaki dan 06:00-23:00.',
-            'en' => 'A 1,000 m² gym in the Big Fashion centre, Miloša Obrenovića 12, Pančevo. Technogym machines, group classes and free parking. Open daily 06:00-23:00.',
+            'sr' => 'Teretana od 1.000 m² u TC Big Fashion u Pančevu, Miloša Obrenovića 12. Technogym sprave, grupni treninzi i besplatan parking.',
+            'en' => 'A 1,000 m² gym in the Big Fashion centre in Pančevo, Miloša Obrenovića 12. Technogym machines, group classes and free parking.',
         ],
         'hours' => [
             1 => ['06:00', '23:00'], 2 => ['06:00', '23:00'], 3 => ['06:00', '23:00'], 4 => ['06:00', '23:00'],

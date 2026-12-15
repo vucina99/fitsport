@@ -37,10 +37,10 @@ return [
             'sr' => '<p>Fit Sport je deo Pančeva već <strong>14 godina</strong>. Za to vreme kroz našu teretanu prošlo je <strong>više od 14.000 vežbača</strong>. Mnogi su baš kod nas <em>prvi put trenirali</em>, a danas i sami dočekuju poznata lica i imaju svoj omiljeni termin za trening. Tu atmosferu želimo da sačuvamo u svakoj našoj teretani.</p><p>Danas možeš da treniraš na <strong>tri lokacije u Pančevu</strong>. Naći ćeš nas u <strong>Big Fashion</strong> centru, u <strong>centru grada</strong> u prostoru nekadašnjeg Octagona, a spremili smo i treću teretanu na <strong>Misi</strong>, gde te čeka <strong>1.200&nbsp;m²</strong> prostora za trening. Uz <strong>Fit Sport One Pass</strong> jedna članarina važi u sve tri teretane, pa možeš da treniraš <em>tamo gde ti tog dana najviše odgovara</em>.</p><p>Naše teretane opremili smo vrhunskim i najsavremenijim spravama svetskih brendova <strong>Technogym, Nautilus, Matrix, Precor i Concept2</strong>. Na raspolaganju su ti oprema za trening snage i kardio, grupni programi i rad sa personalnim trenerom. Ako <em>tek počinješ</em>, naši treneri su tu da ti pokažu kako da podesiš sprave i pravilno izvodiš vežbe, kao i da ti daju savet i sugestiju.</p><p><strong>Izaberi svoju teretanu i zakaži probni trening.</strong></p>',
             'en' => '<p>Fit Sport has been part of Pančevo for <strong>14 years</strong>. In that time <strong>more than 14,000 people</strong> have trained with us. For many of them it was <em>their first time training</em>, and today they greet familiar faces and have their own favourite time slot. That is the atmosphere we want to keep in every one of our gyms.</p><p>Today you can train at <strong>three locations in Pančevo</strong>. You will find us in the <strong>Big Fashion</strong> centre, in the <strong>city centre</strong> in the premises of the former Octagon, and we have also opened a third gym in <strong>Misa</strong>, with <strong>1,200&nbsp;m²</strong> of training space waiting for you. With <strong>Fit Sport One Pass</strong> one membership is valid at all three gyms, so you can train <em>wherever suits you best that day</em>.</p><p>We have equipped our gyms with top-quality, state-of-the-art machines from world brands: <strong>Technogym, Nautilus, Matrix, Precor and Concept2</strong>. Strength and cardio equipment, group classes and sessions with a personal trainer are all at your disposal. If you are <em>just starting out</em>, our coaches are there to show you how to set up the machines and do the exercises correctly, and to give you advice and tips.</p><p><strong>Choose your gym and book a trial session.</strong></p>',
         ],
-        'seo_title' => ['sr' => 'Teretana Pančevo | Fit Sport, tri teretane i jedna članarina', 'en' => 'Gym in Pančevo | Fit Sport, three gyms and one membership'],
+        'seo_title' => ['sr' => 'Fit Sport - Teretana Pančevo | 3 lokacije, 1 članarina', 'en' => 'Fit Sport - Gym in Pančevo | 3 locations, 1 membership'],
         'seo_description' => [
-            'sr' => 'Tri Fit Sport teretane u Pančevu: u TC Big Fashion, u centru grada (bivši Octagon) i na Misi. Jedna članarina važi u sve tri. Svaki dan 06:00-23:00.',
-            'en' => 'Three Fit Sport gyms in Pančevo: Big Fashion, the town centre (formerly Octagon) and Misa. One membership covers all three. Open daily 06:00-23:00.',
+            'sr' => 'Treniraj u Fit Sport teretanama u Pančevu uz jednu članarinu za sve 3 lokacije: Big Fashion, Centar i Misa. Svakog dana od 06 do 23h.',
+            'en' => 'Train at the Fit Sport gyms in Pančevo with one membership for all 3 locations: Big Fashion, Centar and Misa. Open every day from 06:00 to 23:00.',
         ],
     ],
 
@@ -88,10 +88,10 @@ return [
             'sr' => '<p>Kod paketa na 6 i 12 meseci mesečna članarina se automatski naplaćuje putem <strong>GoFitness</strong> aplikacije. Ako imaš bilo kakvo pitanje u vezi sa članarinom, pozovi nas ili nam piši putem kontakt forme.</p>',
             'en' => '<p>With the 6- and 12-month packages, the monthly membership fee is charged automatically through the <strong>GoFitness</strong> app. If you have any questions about your membership, call us or write to us using the contact form.</p>',
         ],
-        'seo_title' => ['sr' => 'Cene teretane u Pančevu | Fit Sport cenovnik', 'en' => 'Gym prices in Pančevo | Fit Sport price list'],
+        'seo_title' => ['sr' => 'Cenovnik teretane u Pančevu | Fit Sport', 'en' => 'Gym price list in Pančevo | Fit Sport'],
         'seo_description' => [
-            'sr' => 'Cene u Fit Sport teretanama u Pančevu: Fit Sport One Pass od 3.000 dinara mesečno, studenti 2.600, dnevni trening 700 dinara. Važi u sve tri teretane.',
-            'en' => 'Prices at the Fit Sport gyms in Pančevo: Fit Sport One Pass from 3,000 dinars a month, students 2,600, a day pass 700 dinars. Valid at all three gyms.',
+            'sr' => 'Cene članarina u Pančevu. Fit Sport One Pass od 3.000 RSD mesečno uz godišnji ugovor, studentska članarina 2.600 RSD i dnevni trening 700 RSD.',
+            'en' => 'Membership prices in Pančevo. Fit Sport One Pass from 3,000 RSD a month on a 12-month agreement, student membership 2,600 RSD and a day pass 700 RSD.',
         ],
     ],
 
