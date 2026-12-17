@@ -44,10 +44,37 @@ class SeoFocusTest extends PublicTestCase
         }
     }
 
-    public function test_english_versions_of_the_chosen_pages_are_indexed_with_hreflang(): void
+    public function test_english_is_out_of_the_index_by_default_so_google_shows_serbian(): void
     {
-        // Owner, 12.12.2026: the English copy is approved for search, so it is on by default.
-        $this->assertTrue((require config_path('seo.php'))['english_approved']);
+        // Owner, 17.12.2026: the English pages were shown in results instead of the Serbian ones.
+        $this->assertFalse((require config_path('seo.php'))['english_approved']);
+        config(['seo.english_approved' => false]);
+
+        foreach (self::INDEXED_PAGES as $key) {
+            $sr = $this->get(LocalizedRoutes::url($key, 'sr'))->assertOk();
+            $this->assertSame('index, follow, max-image-preview:large', $this->robots($sr), "sr {$key}");
+            $this->assertSame([], $this->hreflangs($sr), "sr {$key}");
+
+            $en = $this->get(LocalizedRoutes::url($key, 'en'))->assertOk();
+            $this->assertSame('noindex', $this->robots($en), "en {$key}");
+            $this->assertSame([], $this->hreflangs($en), "en {$key}");
+        }
+
+        foreach (self::INDEXED_CLUBS as $slug) {
+            $en = $this->get(LocalizedRoutes::url('locations.show', 'en', ['location' => $slug]))->assertOk();
+            $this->assertSame('noindex', $this->robots($en), "en {$slug}");
+        }
+
+        $xml = $this->get('/sitemap.xml')->getContent();
+        $this->assertStringContainsString('<loc>'.LocalizedRoutes::url('pricing', 'sr').'</loc>', $xml);
+        $this->assertStringNotContainsString('/en', $xml);
+
+        // English is not hidden with robots.txt: Google has to crawl the pages to see their noindex.
+        $this->assertStringNotContainsString('/en', $this->get('/robots.txt')->getContent());
+    }
+
+    public function test_english_versions_of_the_chosen_pages_are_indexed_with_hreflang_when_switched_on(): void
+    {
         config(['seo.english_approved' => true]);
 
         foreach (LocalizedRoutes::STATIC_PAGE_KEYS as $key) {

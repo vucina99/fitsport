@@ -8,13 +8,13 @@ return [
     'allow_indexing' => (bool) env('SEO_ALLOW_INDEXING', env('APP_ENV') === 'production'),
 
     /*
-    | English pages from resources/content are indexed (with hreflang and in the
-    | sitemap) only while this is on. The owner approved the English copy for
-    | search on 12.12.2026; set FITSPORT_ENGLISH_APPROVED=false to take English
-    | out of the index again. News posts have their own per-post English approval
-    | in the admin.
+    | English pages are indexed (with hreflang and in the sitemap) only while this
+    | is on. Off covers the pages from resources/content and the news posts, whose
+    | per-post English approval in the admin then no longer matters for search.
+    | Owner, 17.12.2026: English stays on the site but out of Google, because the
+    | English pages were shown in results instead of the Serbian ones.
     */
-    'english_approved' => (bool) env('FITSPORT_ENGLISH_APPROVED', true),
+    'english_approved' => (bool) env('FITSPORT_ENGLISH_APPROVED', false),
 
     'site_name' => env('SEO_SITE_NAME', 'Fit Sport Pančevo'),
 

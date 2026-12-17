@@ -29,12 +29,15 @@ final class SeoBuilder
             $urls[$candidate] = LocalizedRoutes::url($key, $candidate, $parameters[$candidate] ?? []);
         }
 
-        $localeIndexable = $indexable && ($locale === 'sr' || $englishApproved);
-
         $seo = SeoData::make($this->title($title), $this->description($description))
             ->canonical($urls[$locale])
-            ->noindex(! $localeIndexable)
+            ->noindex(! $indexable)
             ->ogImage($this->absolute(config('seo.default_og_image')));
+
+        // A finished English page kept out of the index: Google still follows its links to the Serbian pages.
+        if ($indexable && $locale !== 'sr' && ! $englishApproved) {
+            $seo->excluded();
+        }
 
         // Reciprocal hreflang only when both language versions are indexable.
         if ($indexable && $englishApproved) {

@@ -277,7 +277,7 @@ class SeoAuditTest extends PublicTestCase
         $this->assertSame([], $this->hreflangs($sr));
 
         $en = $this->get(LocalizedRoutes::url('locations.show', 'en', ['location' => 'big-fashion-pancevo']));
-        $this->assertSame('noindex, nofollow', $this->robots($en));
+        $this->assertSame('noindex', $this->robots($en));
         $this->assertSame(LocalizedRoutes::url('locations.show', 'en', ['location' => 'big-fashion-pancevo']), $this->canonical($en));
     }
 

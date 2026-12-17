@@ -26,7 +26,7 @@ class NewsTest extends PublicTestCase
 
     public function test_serbian_slug_renders_article_with_reciprocal_hreflang(): void
     {
-        config(['seo.allow_indexing' => true]);
+        config(['seo.allow_indexing' => true, 'seo.english_approved' => true]);
         $this->newsPost();
 
         $response = $this->show('sr', 'nova-sprava');
@@ -78,9 +78,25 @@ class NewsTest extends PublicTestCase
         $this->show('sr', 'ne-postoji')->assertNotFound();
     }
 
+    public function test_english_article_stays_noindex_while_english_is_out_of_the_index(): void
+    {
+        // Owner, 17.12.2026: an approved translation is not enough while seo.english_approved is off.
+        config(['seo.allow_indexing' => true, 'seo.english_approved' => false]);
+        $this->newsPost();
+
+        $sr = $this->show('sr', 'nova-sprava');
+        $this->assertSame('index, follow, max-image-preview:large', $this->robots($sr));
+        $this->assertSame([], $this->hreflangs($sr));
+
+        $en = $this->show('en', 'new-machine');
+        $en->assertOk();
+        $this->assertSame('noindex', $this->robots($en));
+        $this->assertSame([], $this->hreflangs($en));
+    }
+
     public function test_english_article_is_noindex_until_translation_is_approved(): void
     {
-        config(['seo.allow_indexing' => true]);
+        config(['seo.allow_indexing' => true, 'seo.english_approved' => true]);
         $this->newsPost(['translation_status' => 'needs_review']);
 
         $sr = $this->show('sr', 'nova-sprava');
@@ -89,7 +105,7 @@ class NewsTest extends PublicTestCase
 
         $en = $this->show('en', 'new-machine');
         $en->assertOk();
-        $this->assertSame('noindex, nofollow', $this->robots($en));
+        $this->assertSame('noindex', $this->robots($en));
         $this->assertSame([], $this->hreflangs($en));
     }
 
@@ -120,7 +136,7 @@ class NewsTest extends PublicTestCase
 
     public function test_an_indexed_post_has_a_canonical_and_reciprocal_hreflang_in_each_language(): void
     {
-        config(['seo.allow_indexing' => true]);
+        config(['seo.allow_indexing' => true, 'seo.english_approved' => true]);
         $this->newsPost();
         $expected = [
             'sr-RS' => LocalizedRoutes::url('news.show', 'sr', ['slug' => 'nova-sprava']),

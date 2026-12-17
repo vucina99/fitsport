@@ -93,7 +93,7 @@ class SitemapController extends Controller
             }
             $entries[] = [
                 'sr' => LocalizedRoutes::url('news.show', 'sr', ['slug' => $sr]),
-                'en' => $post->isTranslationApproved() && $en ? LocalizedRoutes::url('news.show', 'en', ['slug' => $en]) : null,
+                'en' => $english && $post->isTranslationApproved() && $en ? LocalizedRoutes::url('news.show', 'en', ['slug' => $en]) : null,
                 'lastmod' => $post->updated_at?->toDateString(),
             ];
         }

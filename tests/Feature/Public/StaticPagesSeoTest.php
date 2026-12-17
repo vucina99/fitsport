@@ -134,7 +134,7 @@ class StaticPagesSeoTest extends PublicTestCase
 
         $en = $this->get(LocalizedRoutes::url('about', 'en'));
         $en->assertOk();
-        $this->assertSame('noindex, nofollow', $this->robots($en));
+        $this->assertSame('noindex', $this->robots($en));
         $this->assertSame([], $this->hreflangs($en));
         $this->assertSame([], $this->jsonLd($en), 'no structured data on noindex pages');
         // EN copy is still shown to visitors

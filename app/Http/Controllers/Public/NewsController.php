@@ -75,7 +75,7 @@ class NewsController extends PublicController
             description: $post->getTranslation('seo_description', $locale) ?: (string) $post->getTranslation('excerpt', $locale),
             parameters: ['sr' => ['slug' => $slugs['sr']], 'en' => ['slug' => $slugs['en'] ?: $slugs['sr']]],
             indexable: $live,
-            englishApproved: $post->isTranslationApproved() && filled($slugs['en']),
+            englishApproved: config('seo.english_approved') && $post->isTranslationApproved() && filled($slugs['en']),
         )->ogType('article');
 
         // The editor left "indeksiranje" off: the post stays readable, noindex with links followed.

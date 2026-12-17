@@ -99,8 +99,10 @@ class SitemapRobotsTest extends PublicTestCase
         $this->assertNotContains(LocalizedRoutes::url('locations.show', 'en', ['location' => 'big-fashion-pancevo']), $locs);
         // An SR-only entry carries no hreflang pointing to the English URL.
         $this->assertStringNotContainsString('href="'.e(LocalizedRoutes::url('gallery', 'en')).'"', $xml);
-        // A news post has its own English approval.
-        $this->assertContains(LocalizedRoutes::url('news.show', 'en', ['slug' => 'news-post']), $locs);
+        // The switch covers news too, even with an approved translation (owner, 17.12.2026).
+        $this->assertContains(LocalizedRoutes::url('news.show', 'sr', ['slug' => 'vest']), $locs);
+        $this->assertNotContains(LocalizedRoutes::url('news.show', 'en', ['slug' => 'news-post']), $locs);
+        $this->assertStringNotContainsString('hreflang="en"', $xml);
     }
 
     public function test_pages_and_clubs_carry_the_content_date_and_posts_their_own(): void

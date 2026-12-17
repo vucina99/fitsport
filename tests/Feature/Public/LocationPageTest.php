@@ -59,7 +59,7 @@ class LocationPageTest extends PublicTestCase
         $en = $this->show('big-fashion-pancevo', 'en');
         $en->assertOk();
         $this->assertSame('en', $this->htmlLang($en));
-        $this->assertSame('noindex, nofollow', $this->robots($en));
+        $this->assertSame('noindex', $this->robots($en));
         $this->assertSame([], $this->hreflangs($en));
         $this->assertSame('Big Fashion', $this->props($en)['location']['name']);
     }
