@@ -21,7 +21,9 @@ return [
 
     'socials' => [
         'instagram' => 'https://www.instagram.com/fitsport.pancevo/',
-        'facebook' => 'https://www.facebook.com/FitSportHealthFitnessClub',
+        // From the owner (18.12.2026), the id form of facebook.com/p/FitSport-61597229099462
+        // so a page rename does not break it.
+        'facebook' => 'https://www.facebook.com/profile.php?id=61597229099462',
         // From the owner (13.12.2026), without the share-tracking parameters.
         'tiktok' => 'https://www.tiktok.com/@fitsport.pancevo',
     ],

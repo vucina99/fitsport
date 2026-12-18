@@ -581,7 +581,7 @@ class SiteContentTest extends TestCase
         $this->assertSame('kontakt@fitsport.co.rs', $settings->email());
         $this->assertSame([
             'instagram' => 'https://www.instagram.com/fitsport.pancevo/',
-            'facebook' => 'https://www.facebook.com/FitSportHealthFitnessClub',
+            'facebook' => 'https://www.facebook.com/profile.php?id=61597229099462',
             'tiktok' => 'https://www.tiktok.com/@fitsport.pancevo',
         ], $settings->socials());
         $this->assertNull($settings->analyticsId());

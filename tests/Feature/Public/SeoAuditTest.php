@@ -211,7 +211,7 @@ class SeoAuditTest extends PublicTestCase
         $this->assertSame('kontakt@fitsport.co.rs', $organization['email']);
         $this->assertEqualsCanonicalizing([
             'https://www.instagram.com/fitsport.pancevo/',
-            'https://www.facebook.com/FitSportHealthFitnessClub',
+            'https://www.facebook.com/profile.php?id=61597229099462',
             'https://www.tiktok.com/@fitsport.pancevo',
         ], $organization['sameAs']);
 
